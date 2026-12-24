@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useRouter } from 'expo-router'
-import { View, Text, TextInput, TouchableOpacity, StyleSheet } from 'react-native'
+import { View, TouchableOpacity, StyleSheet } from 'react-native'
+import { Text, TextInput } from '../../components/texto'
 import { Ionicons } from '@expo/vector-icons'
 import { OnbScreen, BotonPrimario, Enlace } from '../../components/onb'
 import { borrador, cerrarPaso, mensajeDeAlta, SERVICIOS_SUGERIDOS } from '../../lib/onboarding'

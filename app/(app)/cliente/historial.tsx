@@ -11,7 +11,8 @@
  * más reciente sin calificar sube y es el único objeto oscuro de la pantalla.
  * Una sola, la última: pedir cinco reseñas a la vez no consigue ninguna.
  */
-import { View, Text, FlatList, StyleSheet, ActivityIndicator, TouchableOpacity, TextInput, Alert } from 'react-native'
+import { View, FlatList, StyleSheet, ActivityIndicator, TouchableOpacity, Alert } from 'react-native'
+import { Text, TextInput } from '../../../components/texto'
 import { useState, useCallback } from 'react'
 import { useRecargaAlEnfocar } from '../../../lib/recarga'
 import { getSesion } from '../../../lib/storage'

@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
   push:
     branches: [claude/app-status-2o0mdy]
-    paths: ['.github/workflows/iphone.yml', '.maestro/**', 'app.json', 'package-lock.json']
+    paths: ['.github/workflows/iphone.yml', '.maestro/**', 'app.json', 'package-lock.json', 'components/texto.tsx']
 
 concurrency: { group: iphone, cancel-in-progress: true }
 permissions: { contents: read }

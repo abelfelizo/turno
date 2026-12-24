@@ -3,7 +3,8 @@
  * propio fichero, components/poste.tsx, porque solo sirve para medir tiempo.
  */
 import { ReactNode, useEffect, useRef } from 'react'
-import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, Image, ViewStyle, TextStyle, StyleProp, Animated, Easing, useColorScheme } from 'react-native'
+import { View, TouchableOpacity, StyleSheet, ActivityIndicator, Image, ViewStyle, TextStyle, StyleProp, Animated, Easing, useColorScheme } from 'react-native'
+import { Text } from './texto'
 import { Ionicons } from '@expo/vector-icons'
 import * as Updates from 'expo-updates'
 import { COLORS, THEME, Theme, RADIO, FONTS, TYPE, ESTADO_COLOR, GLASS, SOBRE, NUMEROS } from '../constants'
@@ -318,7 +319,7 @@ export function VersionBundle({ tinta }: { tinta?: boolean } = {}) {
     const id = Updates.updateId
     const creado = Updates.createdAt
     linea = emb
-      ? 'Bundle original del APK · sin actualizaciones aplicadas'
+      ? 'Versión original instalada · sin actualizaciones aplicadas'
       : `Actualización aplicada${creado ? ' · ' + creado.toLocaleString() : ''}`
     detalle = [
       Updates.channel ? `canal ${Updates.channel}` : null,

@@ -12,7 +12,8 @@
  * barbero apunta ahí lo que el cliente le contó a él. Si el dueño lo lee, el
  * barbero deja de escribirlo.
  */
-import { View, Text, FlatList, StyleSheet, ActivityIndicator, TouchableOpacity, TextInput, Linking } from 'react-native'
+import { View, FlatList, StyleSheet, ActivityIndicator, TouchableOpacity, Linking } from 'react-native'
+import { Text, TextInput } from '../../../components/texto'
 import { Ionicons } from '@expo/vector-icons'
 import { useState, useCallback, useRef } from 'react'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'

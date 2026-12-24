@@ -7,7 +7,8 @@
  * siguiente, y se dice con esas palabras antes de guardar.
  */
 import { useEffect, useState } from 'react'
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native'
+import { View, StyleSheet, TouchableOpacity } from 'react-native'
+import { Text } from './texto'
 import { hora12 } from '../lib/format'
 import { COLORS, FONTS, GLASS, NUMEROS } from '../constants'
 import Hoja from './hoja'

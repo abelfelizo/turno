@@ -1,7 +1,9 @@
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, ActivityIndicator, Alert, ScrollView } from 'react-native'
+import { View, TouchableOpacity, StyleSheet, ActivityIndicator, Alert, ScrollView } from 'react-native'
+import { Text, TextInput } from '../../components/texto'
 import { StatusBar } from 'expo-status-bar'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'expo-router'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { sinConexion } from '../../lib/onboarding'
 import { enviarCodigo, verificarCodigo, entrarConClave, esDemostracion } from '../../lib/auth'
 import { ENCENDIDA as PUERTA_PRUEBAS } from '../../lib/pruebas'
@@ -17,6 +19,7 @@ function mensajeDeCorreo(e: any): string {
 }
 
 export default function Login() {
+  const arriba = useSafeAreaInsets().top
   const router = useRouter()
   const [paso, setPaso] = useState<'email' | 'codigo' | 'clave'>('email')
   const [email, setEmail] = useState('')
@@ -71,7 +74,7 @@ export default function Login() {
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: SOBRE.tinta.fondo }}
-      contentContainerStyle={s.c}
+      contentContainerStyle={[s.c, { paddingTop: arriba + 28 }]}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="interactive"
       automaticallyAdjustKeyboardInsets

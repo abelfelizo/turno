@@ -13,7 +13,8 @@
  * que doce cuatros, y no es lo mismo sentarse con uno que con el otro.
  */
 import { useEffect, useState } from 'react'
-import { View, Text, StyleSheet, ActivityIndicator } from 'react-native'
+import { View, StyleSheet, ActivityIndicator } from 'react-native'
+import { Text } from './texto'
 import { getResenasDe, getResumenResenas, type ResumenResenas } from '../lib/db'
 import { COLORS, FONTS, GLASS } from '../constants'
 import { Display } from './ui'

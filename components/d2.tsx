@@ -3,7 +3,8 @@
  * pestañas de periodo y cifras (docs/diseno-turno/REGLAS.md).
  */
 import { ReactNode } from 'react'
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native'
+import { View, StyleSheet, TouchableOpacity } from 'react-native'
+import { Text } from './texto'
 import { COLORS, FONTS, GLASS, NUMEROS, RADIO } from '../constants'
 
 export function Encabezado({ titulo, sub, derecha }: { titulo: string; sub?: string | null; derecha?: ReactNode }) {

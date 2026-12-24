@@ -17,10 +17,8 @@
  * le reclama el premio.
  */
 import { useCallback, useState } from 'react'
-import {
-  View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator,
-  RefreshControl, Linking, Alert,
-} from 'react-native'
+import { View, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, RefreshControl, Linking, Alert } from 'react-native'
+import { Text } from '../../../components/texto'
 import { useRouter } from 'expo-router'
 import { useRecargaAlEnfocar } from '../../../lib/recarga'
 import { Ionicons } from '@expo/vector-icons'

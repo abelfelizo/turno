@@ -10,7 +10,8 @@
  * Las preferencias se editan aquí mismo. Eran una pantalla aparte para cuatro
  * campos: un viaje de ida y vuelta por nada.
  */
-import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, ScrollView, Alert, TextInput } from 'react-native'
+import { View, StyleSheet, TouchableOpacity, ActivityIndicator, ScrollView, Alert } from 'react-native'
+import { Text, TextInput } from '../../../components/texto'
 import { useEffect, useState, useCallback } from 'react'
 import { useRouter } from 'expo-router'
 import { useRecargaAlEnfocar } from '../../../lib/recarga'

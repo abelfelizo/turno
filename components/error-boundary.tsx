@@ -1,5 +1,6 @@
 import { Component, ReactNode } from 'react'
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native'
+import { View, TouchableOpacity, StyleSheet } from 'react-native'
+import { Text } from './texto'
 import { COLORS, FONTS, SOBRE, BOTON_CLARO, RADIO } from '../constants'
 import { reportError } from '../lib/reporting'
 

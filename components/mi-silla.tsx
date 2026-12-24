@@ -21,7 +21,8 @@
  *
  * Tableros: lienzo de diseño, «D2B · Mi silla» y sus ocho hojas.
  */
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, RefreshControl, Alert, Platform } from 'react-native'
+import { View, StyleSheet, TouchableOpacity, ScrollView, RefreshControl, Alert, Platform } from 'react-native'
+import { Text } from './texto'
 import { useEffect, useState, useCallback, useRef } from 'react'
 import { useRouter } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'

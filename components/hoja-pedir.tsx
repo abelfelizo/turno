@@ -24,7 +24,8 @@
  * El motivo lo escribe el servidor (migración 74) con las mismas palabras con
  * las que rechazaría el turno: el letrero y la puerta dicen lo mismo.
  */
-import { View, Text, StyleSheet, TouchableOpacity, Modal, ScrollView, Animated } from 'react-native'
+import { View, StyleSheet, TouchableOpacity, Modal, ScrollView, Animated } from 'react-native'
+import { Text } from './texto'
 import { Ionicons } from '@expo/vector-icons'
 import { dinero } from '../lib/format'
 import { aceptaFila, aceptaCitas, filaAbierta, fraseFila, porQueNo } from '../lib/atencion'

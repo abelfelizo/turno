@@ -14,7 +14,8 @@
  * Es de ESTA silla —la del local en el que estás—. Quien trabaja en dos
  * locales ve abajo, en «Todo», la suma de los dos.
  */
-import { View, Text, ScrollView, StyleSheet, ActivityIndicator, RefreshControl, TouchableOpacity } from 'react-native'
+import { View, ScrollView, StyleSheet, ActivityIndicator, RefreshControl, TouchableOpacity } from 'react-native'
+import { Text } from '../../../components/texto'
 import { useEffect, useState, useCallback, useRef } from 'react'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { getSesion } from '../../../lib/storage'

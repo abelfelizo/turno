@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'expo-router'
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native'
+import { View, TouchableOpacity, StyleSheet } from 'react-native'
+import { Text } from '../../components/texto'
 import { OnbScreen, Campo, BotonPrimario } from '../../components/onb'
 import { borrador, cerrarPaso, mensajeDeAlta, telefonoValido, ERROR_TELEFONO } from '../../lib/onboarding'
 import { crearNegocio, getMiPerfil, getMiUsuario } from '../../lib/db'

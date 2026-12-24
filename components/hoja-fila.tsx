@@ -1,4 +1,5 @@
-import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, Modal, Alert, ScrollView, Animated } from 'react-native'
+import { View, StyleSheet, TouchableOpacity, ActivityIndicator, Modal, Alert, ScrollView, Animated } from 'react-native'
+import { Text } from './texto'
 import { useEffect, useState } from 'react'
 import { Ionicons } from '@expo/vector-icons'
 import { entrarACola, entrarAColaDoble, getResumenFila, getConfiguracion, getMiUsuario } from '../lib/db'

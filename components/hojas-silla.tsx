@@ -20,7 +20,8 @@
  *   · con alguien sentado, «sacar» es «se fue sin terminar», y se dice que no
  *     cuenta como visita: es la diferencia entre cobrar y no cobrar.
  */
-import { View, Text, StyleSheet, TouchableOpacity, TextInput, ActivityIndicator, Linking } from 'react-native'
+import { View, StyleSheet, TouchableOpacity, ActivityIndicator, Linking } from 'react-native'
+import { Text, TextInput } from './texto'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'

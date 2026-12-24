@@ -14,7 +14,8 @@
  *   · lo que pasa en una silla ocupada, que lo cierra quien corta (76).
  */
 import { rato } from '../../../lib/silla'
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet, ActivityIndicator, RefreshControl, Alert, Share } from 'react-native'
+import { View, ScrollView, TouchableOpacity, StyleSheet, ActivityIndicator, RefreshControl, Alert, Share } from 'react-native'
+import { Text } from '../../../components/texto'
 import { useEffect, useState, useCallback } from 'react'
 import { useRouter } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'

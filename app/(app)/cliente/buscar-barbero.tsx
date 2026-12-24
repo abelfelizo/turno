@@ -16,7 +16,8 @@
  * buscador abierto invita a escribir «barbería» y llevarse cien nombres que
  * no le sirven a nadie.
  */
-import { View, Text, StyleSheet, TextInput, TouchableOpacity, ActivityIndicator, Alert, ScrollView } from 'react-native'
+import { View, StyleSheet, TouchableOpacity, ActivityIndicator, Alert, ScrollView } from 'react-native'
+import { Text, TextInput } from '../../../components/texto'
 import { useState } from 'react'
 import { useRouter, Stack } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'

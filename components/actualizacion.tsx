@@ -30,7 +30,8 @@
  * entrando a la fila— sería quitarle la pantalla de las manos a la persona.
  * Avisar y dejar que decida cuesta un toque y no interrumpe nada.
  */
-import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator } from 'react-native'
+import { View, TouchableOpacity, StyleSheet, ActivityIndicator } from 'react-native'
+import { Text } from './texto'
 import { useState } from 'react'
 import { useUpdates, reloadAsync } from 'expo-updates'
 import { Ionicons } from '@expo/vector-icons'

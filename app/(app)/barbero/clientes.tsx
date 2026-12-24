@@ -12,7 +12,8 @@
  * Se puede llegar con un cliente concreto (`?cliente=…`) desde Mi silla o la
  * agenda: se abre su ficha directamente.
  */
-import { View, Text, FlatList, StyleSheet, ActivityIndicator, TouchableOpacity, TextInput, Alert, Linking } from 'react-native'
+import { View, FlatList, StyleSheet, ActivityIndicator, TouchableOpacity, Alert, Linking } from 'react-native'
+import { Text, TextInput } from '../../../components/texto'
 import { Ionicons } from '@expo/vector-icons'
 import { useEffect, useState, useCallback, useRef } from 'react'
 import { useLocalSearchParams, useRouter } from 'expo-router'

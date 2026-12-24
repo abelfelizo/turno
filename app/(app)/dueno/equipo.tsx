@@ -13,7 +13,8 @@
  * Las decisiones sobre UNA persona —servicios, horario, suspender, desvincular—
  * viven en su ficha (dueno/barbero). Aquí solo se abre.
  */
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet, ActivityIndicator, RefreshControl, Alert, Share, TextInput } from 'react-native'
+import { View, ScrollView, TouchableOpacity, StyleSheet, ActivityIndicator, RefreshControl, Alert, Share } from 'react-native'
+import { Text, TextInput } from '../../../components/texto'
 import { useState, useCallback } from 'react'
 import { useRouter } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'

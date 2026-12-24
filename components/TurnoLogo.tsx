@@ -1,5 +1,6 @@
 /** EL LOGO DE TURNO: un ticket con el talón del poste. */
-import { View, Text } from 'react-native'
+import { View } from 'react-native'
+import { Text } from './texto'
 import Svg, { Defs, Pattern, Rect, ClipPath, Path, G, Line } from 'react-native-svg'
 import { useId } from 'react'
 import { FONTS, POSTE } from '../constants'

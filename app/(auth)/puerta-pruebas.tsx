@@ -1,4 +1,5 @@
-import { View, Text, ScrollView, StyleSheet, TouchableOpacity, ActivityIndicator, Alert } from 'react-native'
+import { View, ScrollView, StyleSheet, TouchableOpacity, ActivityIndicator, Alert } from 'react-native'
+import { Text } from '../../components/texto'
 import { StatusBar } from 'expo-status-bar'
 import { useState } from 'react'
 import { useRouter } from 'expo-router'

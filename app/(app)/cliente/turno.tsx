@@ -22,7 +22,8 @@
  * sí lo lleva — sin el estado de las sillas o sin las citas la pantalla
  * enseña menos, pero lo que enseña es verdad.
  */
-import { View, Text, StyleSheet, TouchableOpacity, Alert, ScrollView, RefreshControl } from 'react-native'
+import { View, StyleSheet, TouchableOpacity, Alert, ScrollView, RefreshControl } from 'react-native'
+import { Text } from '../../../components/texto'
 import { useEffect, useState, useCallback, useRef } from 'react'
 import { useRouter, useLocalSearchParams } from 'expo-router'
 import { useRecargaAlEnfocar } from '../../../lib/recarga'

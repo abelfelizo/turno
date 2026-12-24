@@ -14,7 +14,8 @@
  * campo de búsqueda es un estorbo.
  */
 import { useState } from 'react'
-import { View, Text, TouchableOpacity, StyleSheet, TextInput, ScrollView } from 'react-native'
+import { View, TouchableOpacity, StyleSheet, ScrollView } from 'react-native'
+import { Text, TextInput } from './texto'
 import { Ionicons } from '@expo/vector-icons'
 import { COLORS, FONTS, GLASS, RADIO } from '../constants'
 import { Display } from './ui'

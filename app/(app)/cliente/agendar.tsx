@@ -1,4 +1,5 @@
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet, ActivityIndicator, Alert } from 'react-native'
+import { View, ScrollView, TouchableOpacity, StyleSheet, ActivityIndicator, Alert } from 'react-native'
+import { Text } from '../../../components/texto'
 import { useEffect, useState, useCallback, useRef } from 'react'
 import { useRecargaAlEnfocar } from '../../../lib/recarga'
 import { useRouter, Stack, useLocalSearchParams } from 'expo-router'

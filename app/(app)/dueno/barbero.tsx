@@ -1,4 +1,5 @@
-import { View, Text, ScrollView, StyleSheet, ActivityIndicator, TouchableOpacity, TextInput, Switch, Alert } from 'react-native'
+import { View, ScrollView, StyleSheet, ActivityIndicator, TouchableOpacity, Switch, Alert } from 'react-native'
+import { Text, TextInput } from '../../../components/texto'
 import { useEffect, useState, useCallback } from 'react'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'

@@ -13,7 +13,8 @@
  * ti, y lleno y girando significa que te toca.
  */
 import { rato } from '../lib/silla'
-import { View, Text, StyleSheet, TouchableOpacity, Animated } from 'react-native'
+import { View, StyleSheet, TouchableOpacity, Animated } from 'react-native'
+import { Text } from './texto'
 import { useEffect, useRef, useState } from 'react'
 import { Ionicons } from '@expo/vector-icons'
 import { COLORS, FONTS, GLASS, SOBRE, BOTON_CLARO, RADIO, NUMEROS } from '../constants'

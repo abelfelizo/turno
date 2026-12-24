@@ -8,7 +8,8 @@
  *
  * El poste sale con alguien en la silla y mide lo que lleva el corte.
  */
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native'
+import { View, StyleSheet, TouchableOpacity } from 'react-native'
+import { Text } from './texto'
 import { useEffect, useState } from 'react'
 import { Ionicons } from '@expo/vector-icons'
 import { COLORS, FONTS, SOBRE, BOTON_CLARO, RADIO } from '../constants'

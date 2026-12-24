@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocalSearchParams, useRouter } from 'expo-router'
-import { ActivityIndicator, Alert, AppState, Text, StyleSheet } from 'react-native'
+import { ActivityIndicator, Alert, AppState, StyleSheet } from 'react-native'
+import { Text } from '../../components/texto'
 import { OnbScreen, BotonPrimario, Enlace, Panel } from '../../components/onb'
 import { cerrarSesion } from '../../lib/auth'
 import { confirmarEliminarCuenta } from '../../lib/cuenta'

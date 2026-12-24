@@ -1,4 +1,5 @@
-import { BackHandler, View, Text, ScrollView, StyleSheet, ActivityIndicator, TouchableOpacity, Switch, TextInput, Alert, Share } from 'react-native'
+import { BackHandler, View, ScrollView, StyleSheet, ActivityIndicator, TouchableOpacity, Switch, Alert, Share } from 'react-native'
+import { Text, TextInput } from '../../../components/texto'
 import { useEffect, useState, useCallback } from 'react'
 import { useRouter } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'

@@ -2,7 +2,8 @@
  * PRIVACIDAD. Dice lo que la app hace de verdad; si cambia lo que se guarda o
  * quién lo ve, cambia este texto. La copia pública en la web tiene que decir lo mismo.
  */
-import { ScrollView, View, Text, StyleSheet, TouchableOpacity } from 'react-native'
+import { ScrollView, View, StyleSheet, TouchableOpacity } from 'react-native'
+import { Text } from '../components/texto'
 import { useRouter } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'

@@ -20,7 +20,8 @@
  * alargar y adelantar son de quien pone el horario; el bloqueo se MODIFICA en
  * su sitio para no abrir un hueco a una reserva).
  */
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet, ActivityIndicator, RefreshControl, Alert, TextInput, Share } from 'react-native'
+import { View, ScrollView, TouchableOpacity, StyleSheet, ActivityIndicator, RefreshControl, Alert, Share } from 'react-native'
+import { Text, TextInput } from './texto'
 import { useEffect, useState, useCallback, useRef } from 'react'
 import { Ionicons } from '@expo/vector-icons'
 import { useRouter } from 'expo-router'

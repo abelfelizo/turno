@@ -14,7 +14,8 @@
  * no ve la facturación de sus inquilinos: su negocio se mide en visitas. Si
  * además atiende, su silla sí es dinero suyo, y se enseña aparte con su nombre.
  */
-import { View, Text, ScrollView, StyleSheet, ActivityIndicator, RefreshControl } from 'react-native'
+import { View, ScrollView, StyleSheet, ActivityIndicator, RefreshControl } from 'react-native'
+import { Text } from '../../../components/texto'
 import { useEffect, useState, useCallback, useRef } from 'react'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { getSesion } from '../../../lib/storage'

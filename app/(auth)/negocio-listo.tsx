@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'expo-router'
-import { Share, Text, StyleSheet } from 'react-native'
+import { Share, StyleSheet } from 'react-native'
+import { Text } from '../../components/texto'
 import { OnbScreen, BotonPrimario, Enlace, Panel } from '../../components/onb'
 import { borrador, resetBorrador } from '../../lib/onboarding'
 import { getHorariosPerfil, getMiUsuario } from '../../lib/db'

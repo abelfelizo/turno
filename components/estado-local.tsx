@@ -18,7 +18,8 @@
  * pantalla: una tarjeta que informa y además opera acaba siendo las dos cosas
  * a medias. Aquí solo se mira.
  */
-import { View, Text, StyleSheet } from 'react-native'
+import { View, StyleSheet } from 'react-native'
+import { Text } from './texto'
 import { COLORS, FONTS, SOBRE, RADIO } from '../constants'
 import { relojesDeSilla, hora12 } from '../lib/format'
 import { PuntoVivo } from './ui'
