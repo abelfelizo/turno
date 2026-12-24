@@ -1412,6 +1412,19 @@ export async function getHistorialCliente(cliente_id: string, negocio_id: string
   return data || []
 }
 
+/**
+ * Las visitas de un cliente vistas desde la silla: las tuyas y, si administras,
+ * las de tus empleados. Sin precio (migración 128): al empleado no le toca.
+ */
+export async function getVisitasDeCliente(cliente_id: string, negocio_id: string) {
+  const { data, error } = await supabase.rpc('turno_visitas_de_cliente', { p_cliente: cliente_id, p_negocio: negocio_id })
+  if (error) throw error
+  return ((data as any[]) || []).map(v => ({
+    id: v.id, fecha: v.fecha, origen: v.origen, perfil_id: v.perfil_id,
+    turno_servicios: { nombre: v.servicio }, turno_perfiles: { turno_usuarios: { nombre: v.barbero } },
+  }))
+}
+
 
 // ── DATOS QUE SIGUEN AL BARBERO (agregados por persona, todos sus locales) ──
 export async function getMisEstadisticas() {
@@ -1636,22 +1649,20 @@ async function todas(tanda: (a: number, b: number) => PromiseLike<{ data: any[] 
  *
  * Estadísticas necesita desglosar —de dónde vino cada cliente, qué servicio—
  * y los agregados del servidor solo devuelven totales; `turno_mis_visitas`
- * trae las últimas veinte, que no alcanzan para contar un mes. La política de
- * lectura (`turno_manda_en_la_silla`) es la misma que usa el agregado del
- * período, así que esto no enseña nada que aquel no contara ya.
+ * trae las últimas veinte, que no alcanzan para contar un mes. Va por función y
+ * no por la tabla porque al empleado el servidor le manda el precio vacío.
  */
 export async function getVisitasPerfil(perfil_id: string, desde: string, hasta: string) {
-  return todas((a, b) => supabase.from(T('historial_visitas'))
-    .select('id, fecha, origen, precio_cobrado, cliente_id, servicio_id, created_at, turno_servicios(nombre)')
-    .eq('perfil_id', perfil_id).gte('fecha', desde).lte('fecha', hasta)
-    .order('fecha', { ascending: false }).order('created_at', { ascending: false }).order('id').range(a, b))
+  const filas = await todas((a, b) => supabase
+    .rpc('turno_visitas_de_silla', { p_perfil: perfil_id, p_desde: desde, p_hasta: hasta }).range(a, b))
+  return filas.map(v => ({ ...v, turno_servicios: { nombre: v.servicio } }))
 }
 
 /**
  * Las visitas del LOCAL entre dos fechas, para las estadísticas del dueño.
  *
  * No hace falta filtrar a mano qué sillas cuentan: la política de lectura
- * (`turno_manda_en_la_silla`) ya le da al administrador exactamente las que
+ * (`turno_ve_lo_cobrado`) ya le da al administrador exactamente las que
  * manda —la suya y las de sus empleados— y le esconde las que alquila, cuyo
  * dinero es del inquilino. Lo alquilado se cuenta aparte, en número de
  * visitas, con `getStatsPeriodoNegocio`.

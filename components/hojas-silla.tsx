@@ -30,7 +30,7 @@ import { ordinal } from './tarjeta-turno'
 import { COLORS, FONTS, GLASS, RADIO } from '../constants'
 import { dinero, fechaDeISO } from '../lib/format'
 import {
-  getCanjeActivoCliente, getFidelidad, getTarjetaCliente, getPreferenciasCliente, getNotaBarbero, getHistorialCliente,
+  getCanjeActivoCliente, getFidelidad, getTarjetaCliente, getPreferenciasCliente, getNotaBarbero, getVisitasDeCliente,
 } from '../lib/db'
 import {
   walkIn, cabeAntesDeLaCita, partirCola, enElLocal, nombreDe, primerNombre, hora12, sumarMinutos, CITA_ABIERTA,
@@ -526,7 +526,7 @@ function Ficha({ f, sesion, moneda, setHoja }: Props & { f: Extract<HojaSilla, {
     Promise.all([
       getPreferenciasCliente(f.clienteId, sesion.negocio_id).catch(() => 'fallo'),
       sesion.usuario_id ? getNotaBarbero(sesion.usuario_id, f.clienteId).catch(() => '') : Promise.resolve(''),
-      getHistorialCliente(f.clienteId, sesion.negocio_id).catch(() => []),
+      getVisitasDeCliente(f.clienteId, sesion.negocio_id).catch(() => []),
       getFidelidad(sesion.negocio_id, sesion.perfil_id).catch(() => null),
     ]).then(async ([prefs, nota, hist, fid]) => {
       const t: any = fid?.activo ? await getTarjetaCliente(f.clienteId, sesion.negocio_id, fid.perfil ?? null).catch(() => null) : null

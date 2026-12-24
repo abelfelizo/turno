@@ -19,7 +19,7 @@ import { useLocalSearchParams } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { getSesion } from '../../../lib/storage'
 import {
-  getClientesDelLocal, getNotaBarbero, getNotasBarbero, guardarNotaBarbero, getClientesPorRecuperar, getHistorialCliente,
+  getClientesDelLocal, getNotaBarbero, getNotasBarbero, guardarNotaBarbero, getClientesPorRecuperar, getVisitasDeCliente,
   getTarjetaCliente, getFidelidad, getPreferenciasCliente, getNegocioById, getMiPerfil,
 } from '../../../lib/db'
 import { fechaDeISO } from '../../../lib/format'
@@ -117,7 +117,7 @@ export default function Clientes() {
     setActivo(c); setNota(''); setNotaLeida(false); setFicha(null); setCargandoFicha(true)
     const [n, hist, pts, fid, prefs] = await Promise.all([
       usuarioId ? getNotaBarbero(usuarioId, c.cliente_id).catch(() => null) : Promise.resolve(null),
-      negocioId ? getHistorialCliente(c.cliente_id, negocioId).catch(() => []) : Promise.resolve([]),
+      negocioId ? getVisitasDeCliente(c.cliente_id, negocioId).catch(() => []) : Promise.resolve([]),
       negocioId ? getTarjetaCliente(c.cliente_id, negocioId, perfilId).catch(() => null) : Promise.resolve(null),
       negocioId ? getFidelidad(negocioId, perfilId).catch(() => null) : Promise.resolve(null),
       negocioId ? getPreferenciasCliente(c.cliente_id, negocioId).catch(() => null) : Promise.resolve(null),

@@ -203,6 +203,10 @@ export const avisos = {
       delante === 0 ? `Eres el siguiente en ${local}.` : `Quedan ${delante} delante de ti en ${local}.`,
       { tipo: 'turno' }),
 
+  clienteFueraDeLaFila: (clienteId: string, local: string) =>
+    enviarPush(clienteId, 'Saliste de la fila', `${local} te sacó de la fila. Puedes volver a entrar cuando quieras.`,
+      { tipo: 'turno' }),
+
   clienteCitaCancelada: (clienteId: string, local: string, cuando: string) =>
     enviarPush(clienteId, 'Se canceló tu cita', `${local} canceló la de ${cuando}.`, { tipo: 'cita' }),
 

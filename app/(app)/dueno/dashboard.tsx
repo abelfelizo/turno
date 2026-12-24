@@ -22,7 +22,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { getSesion, guardarSesion } from '../../../lib/storage'
 import {
   getNegocioById, getColaActiva, getSolicitudesPendientes, getEstadisticasNegocio, getPerfilesNegocio,
-  getConfiguracion, asignarCola, llamarA, getEstadoLocal, getLocalOperativo, marcarNoEsta,
+  getConfiguracion, asignarCola, llamarA, getEstadoLocal, getLocalOperativo, marcarNoEsta, sacarDeCola,
 } from '../../../lib/db'
 import { suscribirCola, desuscribir } from '../../../lib/realtime'
 import { avisos } from '../../../lib/notificaciones'
@@ -225,6 +225,21 @@ export default function MiLocal() {
     return conEmpleados && !!x && (x.p.suspendido || !x.alDia || x.cerrada)
   }
 
+  const puedeSacar = (item: any) => {
+    if (item?.estado !== 'en_fila') return false
+    if (!item.perfil_id || item.perfil_id === perfilPropio) return true
+    const rol = equipo.find((p: any) => p.id === item.perfil_id)?.rol
+    return rol ? rol === 'empleado' : conEmpleados
+  }
+  const confirmarSacar = (item: any) => Alert.alert(`¿Sacar a ${nombreDe(item)} de la fila?`,
+    'Deja de esperar y los demás suben. Podrá volver a entrar cuando quiera.', [
+      { text: 'Volver', style: 'cancel' },
+      { text: 'Sí, sacarlo', style: 'destructive', onPress: () => op(async () => {
+        await sacarDeCola(item.id)
+        if (item.cliente_id) avisos.clienteFueraDeLaFila(item.cliente_id, negocio?.nombre ?? 'El local')
+      }, 'No se pudo sacar') },
+    ])
+
   const codigo = negocio?.codigo_acceso ?? null
 
   return (
@@ -404,6 +419,11 @@ export default function MiLocal() {
             ))}
             {candidatos(sel).length === 0 && <Nota tono="gris">No hay ninguna silla trabajando que haga este servicio.</Nota>}
           </>
+        )}
+
+        {/* Sacarlo es de quien reparte la fila. En la silla alquilada, no. */}
+        {puedeSacar(sel) && (
+          <Opcion t="Sacarlo de la fila" d="Se le avisa. No cuenta como visita." rojo disabled={ocupado} onPress={() => confirmarSacar(sel)} />
         )}
 
         {(sel?.estado === 'llamado' || sel?.estado === 'en_camino') && (

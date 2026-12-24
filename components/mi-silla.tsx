@@ -469,7 +469,10 @@ export default function MiSilla() {
           quitarAusente: item => op(() => marcarNoEsta(item.id), 'No se pudo'),
           cambiarServicio: (item, sv) => op(() => cambiarServicioCola(item.id, sv.id), 'No se pudo cambiar'),
           devolver: item => op(() => devolverAFila(item.id), 'No se pudo devolver'),
-          sacar: item => op(() => sacarDeCola(item.id), 'No se pudo sacar'),
+          sacar: item => op(async () => {
+            await sacarDeCola(item.id)
+            if (item.cliente_id && item.estado !== 'atendiendo') avisos.clienteFueraDeLaFila(item.cliente_id, local)
+          }, 'No se pudo sacar'),
           escribir: item => item?.turno_usuarios?.telefono && escribirCliente(item.turno_usuarios.telefono, nombreDe(item)),
           avisar: item => item?.turno_usuarios?.telefono && avisarTurno(item.turno_usuarios.telefono, nombreDe(item), local),
           verFicha: item => setHoja({ tipo: 'ficha', clienteId: item.cliente_id, nombre: nombreDe(item), telefono: item?.turno_usuarios?.telefono, volver: hoja }),

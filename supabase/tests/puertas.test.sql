@@ -596,10 +596,12 @@ begin
   if v_int >= 1 then ok:=ok+1;
   else fallos:=fallos||E'\n  x '||c||' - vio '||v_int||': SE CERRÓ DE MÁS'; end if;
 
-  n:=n+1; c:='tabla · y el BARBERO sigue viendo lo de su silla';
+  -- Desde la 128 el EMPLEADO lee sus visitas por función, sin precio: la tabla
+  -- lleva lo cobrado y RLS no sabe esconder una columna.
+  n:=n+1; c:='función · y el BARBERO sigue viendo lo de su silla';
   perform set_config('request.jwt.claims', json_build_object('sub', a_bar::text)::text, true);
   set local role authenticated;
-  select count(*) into v_int from turno_historial_visitas where perfil_id = p_bar;
+  select count(*) into v_int from turno_visitas_de_silla(p_bar, current_date - 3650, current_date) x where x.precio_cobrado is null;
   reset role;
   if v_int >= 1 then ok:=ok+1;
   else fallos:=fallos||E'\n  x '||c||' - vio '||v_int||': SE CERRÓ DE MÁS'; end if;
