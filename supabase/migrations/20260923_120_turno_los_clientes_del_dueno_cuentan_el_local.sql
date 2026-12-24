@@ -2,7 +2,7 @@
 -- 120 · LOS CLIENTES DEL DUEÑO CUENTAN EL LOCAL, NO SOLO SU SILLA
 -- ═══════════════════════════════════════════════════════════════════════════
 --
--- PREPARADA el 23 sep, SIN APLICAR. Se aplica solo con visto bueno.
+-- Preparada el 23 sep; aplicada el 24 dic, después de la 127 (usa `de_renta`, de la 124).
 -- Solo AÑADE una función: no cambia ni borra nada de lo que ya existe.
 -- Vuelta atrás: supabase/rollback_120_los_clientes_del_dueno.sql
 --
@@ -57,7 +57,8 @@ begin
       join turno_perfiles pr on pr.id = h.perfil_id
      where h.negocio_id = p_negocio
        and (pr.usuario_id = public.turno_uid()
-            or not public.turno_perfil_autonomo(pr.id))
+            -- Lo hecho mientras rentaba sigue siendo suyo aunque hoy sea empleado (124).
+            or (not h.de_renta and not public.turno_perfil_autonomo(pr.id)))
   ),
   agg as (
     select v.cliente_id,
