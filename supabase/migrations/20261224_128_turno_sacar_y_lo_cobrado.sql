@@ -1,7 +1,6 @@
 -- 128 · EL MOSTRADOR SACA DE LA FILA, Y LO COBRADO ES DEL LOCAL
 --
--- 🔴 PENDIENTE DE APLICAR EN PRODUCCIÓN. La app de esta rama ya la necesita:
---    sin ella fallan Estadísticas del barbero y las visitas de la ficha del cliente.
+-- APLICADA en producción el 24 de diciembre de 2026.
 --
 --   1 · A quien espera por un empleado no lo podía sacar nadie: al empleado se
 --       le decía «la reparte la barbería» y a la barbería «la maneja el barbero».
