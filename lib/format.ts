@@ -58,6 +58,12 @@ export function fechaDeISO(iso: string): Date {
   return new Date(y, (m || 1) - 1, d || 1)
 }
 
+/** Las frases del servidor traen la hora en 24 («abre de 08:00 a 20:00»); aquí
+ *  todo lo demás se escribe con AM y PM. */
+export function horasLegibles<T extends string | null | undefined>(t: T): T {
+  return (t ? t.replace(/\b([01]\d|2[0-3]):([0-5]\d)\b/g, x => hora12(x)) : t) as T
+}
+
 /** Suma (o resta) días sobre una fecha ISO local. */
 export function sumarDias(iso: string, n: number): string {
   const d = fechaDeISO(iso)

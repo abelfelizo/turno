@@ -29,7 +29,7 @@ import PanelBadge from '../../../components/panel-badge'
 const PERIODOS = [{ k: 'hoy', l: 'Hoy' }, { k: '7d', l: '7 días' }, { k: '30d', l: '30 días' }, { k: 'todo', l: 'Todo' }] as const
 type PeriodoK = typeof PERIODOS[number]['k']
 const DIAS: Record<PeriodoK, number> = { hoy: 1, '7d': 7, '30d': 30, todo: 0 }
-const TITULO: Record<PeriodoK, string> = { hoy: 'HOY', '7d': 'Últimos 7 días', '30d': 'Últimos 30 días', todo: 'Desde siempre' }
+const TITULO: Record<PeriodoK, string> = { hoy: 'Hoy', '7d': 'Últimos 7 días', '30d': 'Últimos 30 días', todo: 'Desde siempre' }
 const ANTES: Record<PeriodoK, string> = { hoy: 'ayer', '7d': 'los 7 días antes', '30d': 'los 30 días antes', todo: '' }
 /** Lo que la API devuelve como mucho en una lista (max_rows de Supabase). */
 const CORTE_API = 1000
@@ -132,7 +132,7 @@ export default function EstadisticasLocal() {
         {esRentado ? (
           <>
             <View style={{ marginTop: 22 }}>
-              <Text style={s.lbl}>VISITAS EN TU LOCAL · {TITULO[periodo]}</Text>
+              <Text style={s.lbl}>Visitas en tu local · {TITULO[periodo]}</Text>
               <Text style={s.grande} numberOfLines={1}>{renta + nVisitas}</Text>
               <Text style={s.sub}>Lo que cobra cada quien es suyo: aquí se cuentan servicios, no dinero ajeno.</Text>
             </View>
@@ -158,7 +158,7 @@ export default function EstadisticasLocal() {
         ) : (
           <>
             <View style={{ marginTop: 22 }}>
-              <Text style={s.lbl}>INGRESOS DEL LOCAL · {TITULO[periodo]}</Text>
+              <Text style={s.lbl}>Ingresos del local · {TITULO[periodo]}</Text>
               <Text style={s.grande} numberOfLines={1} adjustsFontSizeToFit>{dinero(ingresos, moneda)}</Text>
               {cambio != null && (
                 <View style={s.chip}>
@@ -170,7 +170,7 @@ export default function EstadisticasLocal() {
               <Cifras items={[
                 { n: nVisitas, l: nVisitas === 1 ? 'visita' : 'visitas' },
                 { n: st?.clientes ?? 0, l: 'clientes', color: COLORS.blue },
-                { n: Math.round(st?.ticket ?? 0).toLocaleString(), l: `ticket${moneda ? ' ' + moneda : ''}` },
+                { n: dinero(Math.round(st?.ticket ?? 0), moneda), l: 'por visita' },
               ]} />
             </View>
 
@@ -180,7 +180,7 @@ export default function EstadisticasLocal() {
                 {porSilla.map((x, i) => (
                   <View key={`${x.nombre}-${i}`} style={s.silla}>
                     <View style={s.sillaTop}>
-                      <Text style={s.sillaN} numberOfLines={1}>{x.nombre}{x.tu ? <Text style={s.tu}>  TÚ</Text> : null}</Text>
+                      <Text style={s.sillaN} numberOfLines={1}>{x.nombre}{x.tu ? <Text style={s.tu}>  (tú)</Text> : null}</Text>
                       <Text style={s.sillaP}>{dinero(x.dinero, moneda)}</Text>
                     </View>
                     <View style={s.sillaBarra}><View style={[s.sillaLlena, { width: `${(x.dinero / maxSilla) * 100}%` }]} /></View>

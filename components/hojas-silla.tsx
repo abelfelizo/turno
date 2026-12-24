@@ -35,6 +35,7 @@ import {
 import {
   walkIn, cabeAntesDeLaCita, partirCola, enElLocal, nombreDe, primerNombre, hora12, sumarMinutos, CITA_ABIERTA,
   type DatosSilla,
+  rato,
 } from '../lib/silla'
 
 export type HojaSilla =
@@ -156,7 +157,7 @@ function Cobrar({ item, servicios, moneda, sesion, ocupado, acciones, setHoja }:
   return (
     <>
       <Titulo>{nombreDe(item)}</Titulo>
-      <Sub>{[item.turno_servicios?.nombre ?? sv?.nombre, enSilla ? `${enSilla} min en la silla` : null].filter(Boolean).join(' · ')}</Sub>
+      <Sub>{[item.turno_servicios?.nombre ?? sv?.nombre, enSilla ? `${rato(enSilla)} en la silla` : null].filter(Boolean).join(' · ')}</Sub>
 
       <Dato l="Servicio" v={`${item.turno_servicios?.nombre ?? sv?.nombre ?? 'Servicio'} ›`}
         onPress={() => setHoja({ tipo: 'servicios', item, volver: { tipo: 'cobrar', item } })} />
@@ -505,7 +506,7 @@ function Local({ locales, negocioId, acciones, setHoja }: Props) {
           <TouchableOpacity key={l.negocio_id} style={[s.local, aqui && s.localAqui]} disabled={aqui}
             onPress={() => acciones.cambiarLocal(l)} activeOpacity={0.75} accessibilityRole="button">
             <Text style={s.localN} numberOfLines={1}>{l.nombre}</Text>
-            {aqui ? <Text style={s.aqui}>AQUÍ</Text> : <Ionicons name="chevron-forward" size={17} color={COLORS.textLight} />}
+            {aqui ? <Text style={s.aqui}>Estás aquí</Text> : <Ionicons name="chevron-forward" size={17} color={COLORS.textLight} />}
           </TouchableOpacity>
         )
       })}
@@ -523,7 +524,7 @@ function Ficha({ f, sesion, moneda, setHoja }: Props & { f: Extract<HojaSilla, {
     if (!sesion?.negocio_id) return
     let vivo = true
     Promise.all([
-      getPreferenciasCliente(f.clienteId, sesion.negocio_id).catch(() => null),
+      getPreferenciasCliente(f.clienteId, sesion.negocio_id).catch(() => 'fallo'),
       sesion.usuario_id ? getNotaBarbero(sesion.usuario_id, f.clienteId).catch(() => '') : Promise.resolve(''),
       getHistorialCliente(f.clienteId, sesion.negocio_id).catch(() => []),
       getFidelidad(sesion.negocio_id, sesion.perfil_id).catch(() => null),
@@ -532,7 +533,7 @@ function Ficha({ f, sesion, moneda, setHoja }: Props & { f: Extract<HojaSilla, {
       // «Contigo»: el historial del local trae las visitas con cualquier
       // barbero; aquí interesan las tuyas.
       const mias = (hist as any[]).filter(h => !h.perfil_id || h.perfil_id === sesion.perfil_id)
-      if (vivo) setD({ prefs, nota, mias, fid: fid?.activo ? { meta: fid.meta, disp: (t?.visitas_totales ?? 0) - (t?.visitas_canjeadas ?? 0) } : null })
+      if (vivo) setD({ prefs: prefs === 'fallo' ? null : prefs, sinPrefs: prefs === 'fallo', nota, mias, fid: fid?.activo ? { meta: fid.meta, disp: (t?.visitas_totales ?? 0) - (t?.visitas_canjeadas ?? 0) } : null })
     })
     return () => { vivo = false }
   }, [f.clienteId, sesion?.negocio_id, sesion?.perfil_id, sesion?.usuario_id])
@@ -548,6 +549,7 @@ function Ficha({ f, sesion, moneda, setHoja }: Props & { f: Extract<HojaSilla, {
             {d.mias.length === 0 ? 'Todavía no ha venido contigo.'
               : `${d.mias.length} ${d.mias.length === 1 ? 'visita' : 'visitas'} contigo · la última, el ${fechaCorta(d.mias[0].fecha)}`}
           </Sub>
+          {d.sinPrefs && <Nota tono="rojo">No pudimos leer sus preferencias. Pregúntale si tiene alergias.</Nota>}
           {!!gusto && <Dato l="Cómo le gusta" v={gusto} />}
           {!!d.prefs?.alergias && <Dato l="Alergias" v={d.prefs.alergias} color={COLORS.redDark} />}
           {!!d.prefs?.notas && <Dato l="Lo que pide" v={d.prefs.notas} />}

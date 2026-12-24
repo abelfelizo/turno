@@ -13,6 +13,7 @@
  *   · el horario de cada silla (alargar inventa disponibilidad, migración 88);
  *   · lo que pasa en una silla ocupada, que lo cierra quien corta (76).
  */
+import { rato } from '../../../lib/silla'
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet, ActivityIndicator, RefreshControl, Alert, Share } from 'react-native'
 import { useEffect, useState, useCallback } from 'react'
 import { useRouter } from 'expo-router'
@@ -167,10 +168,10 @@ export default function MiLocal() {
       p, e, alDia,
       tu: p.id === perfilPropio,
       nombre: p.turno_usuarios?.nombre ?? 'Profesional',
-      color: p.suspendido || !alDia ? COLORS.textLight : COLOR_SILLA[e?.estado ?? 'inactivo'] ?? COLORS.textLight,
+      color: p.suspendido || !alDia || (e?.fila_abierta === false && e?.estado === 'libre') ? COLORS.textLight : COLOR_SILLA[e?.estado ?? 'inactivo'] ?? COLORS.textLight,
       cerrada: e?.fila_abierta === false,
       motivo: e?.fila_motivo ?? null,
-      libreA: r?.fin ? (r.tarde ? `pasado ${Math.abs(r.faltan ?? 0)} min` : `libre ~${r.fin}`) : null,
+      libreA: r?.fin ? (r.tarde ? `pasado ${rato(Math.abs(r.faltan ?? 0))}` : `libre ~${r.fin}`) : null,
       esperan: e?.en_cola ?? 0,
     }
   })
@@ -192,6 +193,15 @@ export default function MiLocal() {
     if (cola.some(q => q.perfil_id && q.perfil_id === item.perfil_id && ['llamado', 'en_camino', 'atendiendo'].includes(q.estado))) return false
     const suya = enFila.filter(q => !q.espera_a_id && (!item.perfil_id || q.perfil_id === item.perfil_id || !q.perfil_id))
     return suya[0]?.id === item.id
+  }
+  const nombreDe = (item: any) => String(item?.turno_usuarios?.nombre ?? 'este cliente').split(' ')[0]
+  /** Las sillas que pueden recibirlo ya: libres y sin nadie llamado. */
+  const desocupadas = (item: any) => candidatos(item).filter(x => x.e?.estado === 'libre'
+    && !cola.some(q => q.perfil_id === x.p.id && ['llamado', 'en_camino', 'atendiendo'].includes(q.estado)))
+  const llamar = async (item: any) => {
+    const r: any = await llamarA(item.id)
+    const min = r?.expira_at ? Math.max(1, Math.round((new Date(r.expira_at).getTime() - Date.now()) / 60000)) : 10
+    if (item.cliente_id) avisos.clienteTuTurno(item.cliente_id, negocio?.nombre ?? 'el local', min)
   }
   const puedePasar = (item: any) => {
     if (item?.estado !== 'en_fila') return false
@@ -246,7 +256,7 @@ export default function MiLocal() {
             <Text style={s.panelN} allowFontScaling={false}>{esperando}</Text>
             <Text style={s.panelT}>
               {esperando === 1 ? 'persona esperando' : 'personas esperando'}
-              {masEspera ? `. La que más lleva, ${masEspera} min` : ''}
+              {masEspera ? `. La que más lleva, ${rato(masEspera)}` : ''}
             </Text>
             <Text style={s.panelD}>
               {atendidosHoy === 1 ? '1 atendido hoy' : `${atendidosHoy} atendidos hoy`} · {abiertas} de {sillas.length} {sillas.length === 1 ? 'silla abierta' : 'sillas abiertas'}
@@ -322,7 +332,7 @@ export default function MiLocal() {
                       {[c.turno_servicios?.nombre ?? 'Servicio',
                         c.turno_perfiles?.turno_usuarios?.nombre ?? null,
                         c.espera_a_id ? 'espera su otro servicio' : null,
-                        min && c.estado === 'en_fila' ? `lleva ${min} min` : null].filter(Boolean).join(' · ')}
+                        min && c.estado === 'en_fila' ? `lleva ${rato(min)}` : null].filter(Boolean).join(' · ')}
                     </Text>
                   </View>
                   {sinAsignar && config?.asignacion_por_dueno
@@ -349,15 +359,21 @@ export default function MiLocal() {
         )}
         {/* LLAMARLO DESDE EL MOSTRADOR. Solo al primero de su silla: el orden lo
             lleva la fila y el servidor rechaza adelantar a alguien. */}
-        {esPrimero(sel) && (
+        {esPrimero(sel) && sel.perfil_id && (
           <View style={{ marginTop: 12 }}>
-            <BotonRojo texto={`Llamar a ${(sel.turno_usuarios?.nombre ?? 'este cliente').split(' ')[0]}`} ocupado={ocupado}
-              onPress={() => op(async () => {
-                const r: any = await llamarA(sel.id)
-                const min = r?.expira_at ? Math.max(1, Math.round((new Date(r.expira_at).getTime() - Date.now()) / 60000)) : 10
-                if (sel.cliente_id) avisos.clienteTuTurno(sel.cliente_id, negocio?.nombre ?? 'el local', min)
-              }, 'No se pudo llamar')} />
+            <BotonRojo texto={`Llamar a ${nombreDe(sel)}`} ocupado={ocupado} onPress={() => op(() => llamar(sel), 'No se pudo llamar')} />
           </View>
+        )}
+        {/* Sin silla no se le llama: vería «Te toca» sin saber con quién. */}
+        {esPrimero(sel) && !sel.perfil_id && (
+          <>
+            <Seccion>{`Llamar a ${nombreDe(sel)}. ¿Con quién pasa?`}</Seccion>
+            {desocupadas(sel).map(x => (
+              <Opcion key={x.p.id} t={x.nombre + (x.tu ? ' (tú)' : '')} d="Libre ahora" disabled={ocupado}
+                onPress={() => op(async () => { await asignarCola(sel.id, x.p.id); await llamar(sel) }, 'No se pudo llamar')} />
+            ))}
+            {desocupadas(sel).length === 0 && <Nota tono="gris">Ahora mismo no hay ninguna silla libre para este servicio.</Nota>}
+          </>
         )}
         {sel?.estado === 'en_fila' && !sel?.espera_a_id && !esPrimero(sel) && (
           <Nota tono="gris">Hay alguien antes en esa fila. El orden no se salta.</Nota>
@@ -366,7 +382,7 @@ export default function MiLocal() {
             suya está suspendida o cerrada, que es cuando se quedaría parado. */}
         {puedePasar(sel) && (
           <>
-            <Seccion>{sel?.perfil_id ? 'Pasárselo a otra silla' : 'Asignar a'}</Seccion>
+            <Seccion>{sel?.perfil_id ? 'Pasárselo a otra silla' : 'Asignarlo sin llamar'}</Seccion>
             {candidatos(sel).filter(x => x.p.id !== sel?.perfil_id).map(x => (
               <Opcion key={x.p.id} t={x.nombre + (x.tu ? ' (tú)' : '')} d={estadoTexto(x.e) + (x.esperan ? ` · ${x.esperan} en su fila` : '')}
                 disabled={ocupado} onPress={() => op(() => asignarCola(sel.id, x.p.id), 'No se pudo asignar')} />

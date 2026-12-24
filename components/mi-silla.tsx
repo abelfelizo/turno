@@ -43,6 +43,7 @@ import { useRecargaAlEnfocar } from '../lib/recarga'
 import {
   modoDeSilla, partirCola, citaDeAhora, citasQueQuedan, pausaDe, bloqueoActual, enElLocal,
   nombreDe, primerNombre, hora12, sumarMinutos, MOTIVO_PAUSA, type Accion, type DatosSilla,
+  rato,
 } from '../lib/silla'
 import { COLORS, FONTS, GLASS, RADIO, NUMEROS } from '../constants'
 import { NoCargo } from './ui'
@@ -491,7 +492,7 @@ function Fila({ pos, q, ahoraMs, onMas }: { pos?: number; q: any; ahoraMs: numbe
   const espera = q.created_at ? Math.max(0, Math.floor((ahoraMs - new Date(q.created_at).getTime()) / 60000)) : null
   const origen = q.tipo_cola === 'fisica' ? null : 'por la app'
   const meta = [q.turno_servicios?.nombre ?? 'Servicio', origen,
-    q.en_camino_at && !q.llego_at ? 'viene en camino' : espera != null ? `espera ${espera} min` : null].filter(Boolean).join(' · ')
+    q.en_camino_at && !q.llego_at ? 'viene en camino' : espera != null ? `espera ${rato(espera)}` : null].filter(Boolean).join(' · ')
   return (
     <View style={s.fila}>
       <Text style={s.pos}>{pos ?? ''}</Text>

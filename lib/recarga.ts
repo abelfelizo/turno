@@ -24,6 +24,7 @@
  * lo último que haya, que es lo único que importa.
  */
 import { useCallback, useRef } from 'react'
+import { AppState } from 'react-native'
 import { useFocusEffect } from 'expo-router'
 
 export function useRecargaAlEnfocar(cargar: () => Promise<unknown>) {
@@ -45,6 +46,12 @@ export function useRecargaAlEnfocar(cargar: () => Promise<unknown>) {
     }
   }, [])
 
-  useFocusEffect(useCallback(() => { void correr() }, [correr]))
+  // Y al volver a la app desde el bolsillo: la pantalla enseñaba la fila de hace
+  // una hora como si fuera la de ahora.
+  useFocusEffect(useCallback(() => {
+    void correr()
+    const sub = AppState.addEventListener('change', e => { if (e === 'active') void correr() })
+    return () => sub.remove()
+  }, [correr]))
   return correr
 }

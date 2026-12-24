@@ -95,7 +95,7 @@ export default function BarberoPendiente() {
     try {
       const ss = await getSesion()
       if (!ss?.usuario_id || !ss?.negocio_id) { router.replace('/'); return }
-      const perfil = await getMiPerfil(ss.usuario_id, ss.negocio_id).catch(() => null)
+      const perfil = await getMiPerfil(ss.usuario_id, ss.negocio_id)
       if (perfil?.aprobado) { router.replace('/'); return }
       // Puede haber llegado una invitación mientras esperabas.
       await mirar()

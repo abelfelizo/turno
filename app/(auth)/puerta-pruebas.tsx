@@ -62,7 +62,7 @@ export default function PuertaPruebas() {
 
       {REPARTO.map(bloque => (
         <View key={bloque.grupo} style={{ marginTop: 22 }}>
-          <Text style={s.grupo}>{bloque.grupo.toUpperCase()}</Text>
+          <Text style={s.grupo}>{bloque.grupo}</Text>
           {bloque.gente.map(p => (
             <TouchableOpacity key={p.email} style={s.ficha} activeOpacity={0.8}
               onPress={() => entrar(p.email)} disabled={entrando !== null}>

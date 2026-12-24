@@ -22,9 +22,9 @@ export const INICIO_DE_PANEL: Record<PanelActivo, string> = {
 
 /** Cómo se llama cada panel cuando hay que nombrarlo en pantalla. */
 export const NOMBRE_DE_PANEL: Record<PanelActivo, string> = {
-  cliente: 'CLIENTE',
-  barberia: 'BARBERÍA',
-  silla: 'MI SILLA',
+  cliente: 'Cliente',
+  barberia: 'Mi local',
+  silla: 'Mi silla',
 }
 
 /**

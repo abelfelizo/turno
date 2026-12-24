@@ -22,12 +22,12 @@ export function useOpcionesTabs() {
     tabBarActiveTintColor: COLORS.ink,
     tabBarInactiveTintColor: COLORS.text3,
     tabBarStyle: {
-      height: 58 + abajo, paddingTop: 7, paddingBottom: abajo,
+      height: 64 + abajo, paddingTop: 7, paddingBottom: abajo,
       backgroundColor: COLORS.surface,
       borderTopWidth: 1, borderTopColor: COLORS.border,
       elevation: 0, shadowOpacity: 0,
     },
-    tabBarLabelStyle: { fontSize: 11, lineHeight: 14, fontFamily: FONTS.semibold, marginTop: 1 },
+    tabBarLabelStyle: { fontSize: 11, lineHeight: 16, fontFamily: FONTS.semibold, marginTop: 1 },
     tabBarAllowFontScaling: false,
   }
 }

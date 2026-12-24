@@ -14,7 +14,7 @@
  */
 import { View, Text, FlatList, StyleSheet, ActivityIndicator, TouchableOpacity, TextInput, Linking } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useRef } from 'react'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { getSesion } from '../../../lib/storage'
 import { getClientesDelLocalAdmin, getHistorialCliente, getPreferenciasCliente, getNegocioById } from '../../../lib/db'
@@ -82,7 +82,9 @@ export default function ClientesDelLocal() {
   }, [])
   const correr = useRecargaAlEnfocar(cargar)
 
+  const abierta = useRef<string | null>(null)
   async function abrir(c: any) {
+    abierta.current = c.cliente_id
     setActivo(c); setFicha(null)
     if (!negocioId) return
     const [hist, prefs] = await Promise.all([
@@ -91,6 +93,7 @@ export default function ClientesDelLocal() {
       // que no atiende no la lee, y eso está bien: no le va a pasar la máquina.
       getPreferenciasCliente(c.cliente_id, negocioId).catch(() => null),
     ])
+    if (abierta.current !== c.cliente_id) return
     setFicha({ historial: hist as any[], prefs })
   }
 
@@ -125,7 +128,7 @@ export default function ClientesDelLocal() {
   if (fallo) return <View style={s.center}><NoCargo que="los clientes del local" onReintentar={() => { setLoading(true); void correr() }} /></View>
 
   const linea = (c: any) => c.visitas === 0
-    ? `Nunca ha venido${c.desde ? ` · se unió el ${fechaCorta(c.desde)}` : ''}`
+    ? `${delLocal ? 'Nunca ha venido' : 'Sin visitas en tu silla'}${c.desde ? ` · se unió el ${fechaCorta(c.desde)}` : ''}`
     : [`${c.visitas} ${c.visitas === 1 ? 'visita' : 'visitas'}`, `última el ${fechaCorta(c.ultima)}`, c.barbero ? `con ${c.barbero.split(' ')[0]}` : null]
         .filter(Boolean).join(' · ')
 

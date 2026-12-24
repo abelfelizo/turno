@@ -43,7 +43,9 @@ export async function registrarPush(): Promise<string | null> {
       projectId ? { projectId } : undefined,
     )).data
 
-    await supabase.rpc('turno_guardar_push_token', { p_token: token, p_plataforma: Platform.OS })
+    const { error } = await supabase.rpc('turno_guardar_push_token', { p_token: token, p_plataforma: Platform.OS })
+    // Sin guardarse no llega nada: decir «activados» sería mentira.
+    if (error) throw error
     return token
   } catch (e) {
     // Esperado en Expo Go / simulador / sin permiso. No es un error fatal:
@@ -129,20 +131,23 @@ export async function programarRecordatoriosCitas(
 
 /**
  * Envía un push a un usuario (vía edge function turno-enviar-push).
- * Fire-and-forget: nunca lanza, solo loguea.
+ * Nunca lanza. Contesta si había algún teléfono al que mandarlo.
  */
 export async function enviarPush(
   usuarioId: string,
   titulo: string,
   cuerpo: string,
   data?: Record<string, unknown>,
-): Promise<void> {
+): Promise<boolean> {
   try {
-    await supabase.functions.invoke('turno-enviar-push', {
+    const { data: r, error } = await supabase.functions.invoke('turno-enviar-push', {
       body: { usuario_id: usuarioId, titulo, cuerpo, data },
     })
+    if (error) throw error
+    return Number(r?.sent ?? 0) > 0
   } catch (e) {
-    reportError(e, { where: 'enviarPush', usuarioId })
+    reportError(e, { where: 'enviarPush' })
+    return false
   }
 }
 

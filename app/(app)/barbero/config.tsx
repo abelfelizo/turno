@@ -7,13 +7,14 @@ import { guardarReglasBarbero, getSuscripcionDe, type SuscripcionDe, getConfigur
 import { elegirYSubirImagen } from '../../../lib/imagenes'
 import { cerrarSesion } from '../../../lib/auth'
 import { estadoAvisos, registrarPush } from '../../../lib/notificaciones'
-import { hora12 } from '../../../lib/format'
+import { hora12, dinero } from '../../../lib/format'
 import { planDeMiSilla } from '../../../lib/pricing'
 import { aceptaCitas, aceptaFila } from '../../../lib/atencion'
 import { COLORS, FONTS, GLASS, SOBRE, RADIO } from '../../../constants'
 import { Display, Avatar, NoCargo } from '../../../components/ui'
 import CambiarRol from '../../../components/cambiar-rol'
 import { Encabezado, Rotulo } from '../../../components/d2'
+import HorarioDeUnDia, { type HorarioDia } from '../../../components/horario-dia'
 import Hoja from '../../../components/hoja'
 import PanelBadge from '../../../components/panel-badge'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -81,7 +82,6 @@ export default function Config() {
   const [svModal, setSvModal] = useState<any | 'nuevo' | null>(null)
   const [svN, setSvN] = useState(''); const [svD, setSvD] = useState(30); const [svP, setSvP] = useState('')
   const [hrModal, setHrModal] = useState<any | null>(null)
-  const [hrIni, setHrIni] = useState(9); const [hrFin, setHrFin] = useState(18); const [hrBuf, setHrBuf] = useState(10)
   const [busy, setBusy] = useState(false)
   // perfil público (personalización del barbero)
   const [esp, setEsp] = useState(''); const [bio, setBio] = useState(''); const [msg, setMsg] = useState('')
@@ -91,6 +91,7 @@ export default function Config() {
   const [rolMembresia, setRolMembresia] = useState<string | null>(null)
   const [negocioNombre, setNegocioNombre] = useState<string | null>(null)
   const [cfgLocal, setCfgLocal] = useState<any>(null)
+  const [moneda, setMoneda] = useState('')
   const [cfgLocalTipo, setCfgLocalTipo] = useState<string | null>(null)
   const [reglasBusy, setReglasBusy] = useState(false)
   const [premio, setPremio] = useState('')
@@ -148,7 +149,7 @@ export default function Config() {
         getBarberoNegocios(ss.usuario_id),
         getNegocioById(ss.negocio_id!),
       ])
-      setCfgLocalTipo((neg as any)?.tipo ?? null)
+      setCfgLocalTipo((neg as any)?.tipo ?? null); setMoneda((neg as any)?.moneda ?? '')
       setLocales(locs as any[])
       setNegocioNombre((locs as any[]).find((l: any) => l.negocio_id === ss.negocio_id)?.nombre ?? null)
     }
@@ -300,13 +301,12 @@ export default function Config() {
 
   function horarioDe(n: number) { return horarios.find(h => h.dia_semana === n) }
   function abrirHorario(n: number) {
-    const h = horarioDe(n)
-    setHrModal({ n, h }); setHrIni(h ? parseInt(h.hora_inicio) : 9); setHrFin(h ? parseInt(h.hora_fin) : 18); setHrBuf(h?.tiempo_entre_clientes ?? 0)
+    setHrModal({ n, h: horarioDe(n) })
   }
   /** Ponerlo en los siete días sin abrir el cuadro siete veces. Solo toca los
    *  días ya abiertos: crear horarios que el barbero no ha definido sería
    *  inventarle una jornada. */
-  async function aplicarRespiroATodos() {
+  async function aplicarRespiroATodos(hrBuf: number) {
     if (!sesion?.perfil_id) return
     setBusy(true)
     try {
@@ -323,11 +323,11 @@ export default function Config() {
     finally { setBusy(false) }
   }
 
-  async function guardarHr(activo: boolean) {
+  async function guardarHr(datos: HorarioDia) {
     if (!hrModal) return
     setBusy(true)
     try {
-      await guardarHorario({ id: hrModal.h?.id, perfil_id: sesion.perfil_id, dia_semana: hrModal.n, hora_inicio: `${String(hrIni).padStart(2, '0')}:00`, hora_fin: `${String(hrFin).padStart(2, '0')}:00`, tiempo_entre_clientes: hrBuf, activo })
+      await guardarHorario({ id: hrModal.h?.id, perfil_id: sesion.perfil_id, dia_semana: hrModal.n, ...datos })
       setHrModal(null); cargar()
     } catch (e: any) { Alert.alert('Error', e.message) } finally { setBusy(false) }
   }
@@ -381,7 +381,9 @@ export default function Config() {
   }
   function eliminarMiCuenta() {
     Alert.alert('Eliminar cuenta',
-      'Esto borra tus datos personales, cancela tus citas y turnos futuros y desvincula tus perfiles. No se puede deshacer.',
+      rolMembresia === 'dueno'
+        ? 'Esto borra tus datos y cancela tus citas y turnos. Si nadie más administra el local, también se cierra para todos. No se puede deshacer.'
+        : 'Esto borra tus datos personales, cancela tus citas y turnos futuros y desvincula tus perfiles. No se puede deshacer.',
       [{ text: 'Cancelar' }, { text: 'Eliminar', style: 'destructive', onPress: async () => {
         try { await eliminarCuenta(); await cerrarSesion(); await limpiarSesion(); router.replace('/(auth)/login') }
         catch (e: any) { Alert.alert('Error', e.message ?? 'Intenta de nuevo.') }
@@ -498,7 +500,7 @@ export default function Config() {
           ? `${suscripcion.estado === 'prueba' ? 'Prueba' : 'Activa'} · ${suscripcion.dias_restantes} días`
           : '—' },
     { k: 'otros', g: 'donde', t: 'Otros', icono: 'ellipsis-horizontal', ver: true,
-      v: 'Cerrar sesión, dejar el local, eliminar cuenta' },
+      v: 'Sesión, avisos, privacidad y tu cuenta' },
   ]
 
   return (
@@ -699,7 +701,7 @@ export default function Config() {
             <TouchableOpacity style={{ flex: 1 }} onPress={() => abrirServicio(sv)} disabled={empleado}>
               <Text style={s.servName}>{sv.nombre}</Text><Text style={s.servMeta}>{sv.duracion_min} min</Text>
             </TouchableOpacity>
-            <Text style={s.servPrecio}>{sv.precio}</Text>
+            <Text style={s.servPrecio}>{dinero(sv.precio, moneda)}</Text>
             {empleado
               ? <Text style={s.servEstado}>{sv.activo ? 'Activo' : 'Inactivo'}</Text>
               : <Switch value={sv.activo} onValueChange={() => toggleSv(sv)} trackColor={{ true: COLORS.ink, false: COLORS.disabled }} thumbColor={COLORS.bg} ios_backgroundColor={COLORS.disabled} />}
@@ -741,7 +743,7 @@ export default function Config() {
                   si fuera un día de seis horas al revés. */}
               <Text style={[s.diaH, !abierto && { color: COLORS.textLight }]}>
                 {abierto
-                  ? `${hora12(h.hora_inicio)} – ${hora12(h.hora_fin)}${h.hora_fin < h.hora_inicio ? ' +1' : ''}`
+                  ? `${hora12(h.hora_inicio)} – ${hora12(h.hora_fin)}${h.hora_fin < h.hora_inicio ? ' (día siguiente)' : ''}`
                   : 'Cerrado'}
               </Text>
             </TouchableOpacity>
@@ -1019,14 +1021,16 @@ export default function Config() {
           <Ionicons name="chevron-forward" size={18} color={COLORS.textLight} />
         </TouchableOpacity>
 
-        <TouchableOpacity style={s.cuentaFila} onPress={dejarEsteLocal}>
+        {/* Quien administra el local no lo «deja»: se quedaría sin nadie. Lo cierra
+            desde los Ajustes del local. */}
+        {rolMembresia !== 'dueno' && <TouchableOpacity style={s.cuentaFila} onPress={dejarEsteLocal}>
           <View style={s.cuentaIcono}><Ionicons name="exit-outline" size={18} color={COLORS.textMid} /></View>
           <View style={{ flex: 1 }}>
             <Text style={s.cuentaT}>Dejar {negocioNombre ?? 'este local'}</Text>
             <Text style={s.cuentaD}>Se cancelan tus citas futuras y sales de la fila. Tu historial y tu código de barbero te siguen.</Text>
           </View>
           <Ionicons name="chevron-forward" size={18} color={COLORS.textLight} />
-        </TouchableOpacity>
+        </TouchableOpacity>}
 
   
       {/* AVISOS. Reportado: "aún no he recibido la primera notificación". En la
@@ -1050,12 +1054,21 @@ export default function Config() {
         {!avisosOn && <Ionicons name="chevron-forward" size={18} color={COLORS.textLight} />}
       </TouchableOpacity>
 
+      <TouchableOpacity style={s.cuentaFila} onPress={() => router.push('/privacidad')} accessibilityRole="button">
+        <View style={s.cuentaIcono}><Ionicons name="shield-checkmark-outline" size={18} color={COLORS.textMid} /></View>
+        <View style={{ flex: 1 }}>
+          <Text style={s.cuentaT}>Privacidad</Text>
+          <Text style={s.cuentaD}>Qué guardamos, para qué y quién lo ve.</Text>
+        </View>
+        <Ionicons name="chevron-forward" size={18} color={COLORS.textLight} />
+      </TouchableOpacity>
+
       <Text style={[s.sec, { marginTop: 22 }]}>Sin vuelta atrás</Text>
         <TouchableOpacity style={s.cuentaBorrar} onPress={eliminarMiCuenta}>
           <Ionicons name="trash-outline" size={18} color={COLORS.redText} />
           <View style={{ flex: 1 }}>
             <Text style={s.cuentaBorrarT}>Eliminar mi cuenta</Text>
-            <Text style={s.cuentaBorrarD}>Borra tus datos, cancela todo lo que tengas abierto y no se puede deshacer.</Text>
+            <Text style={s.cuentaBorrarD}>{rolMembresia === 'dueno' ? 'Borra tus datos, cancela todo lo que tengas abierto y cierra el local si nadie más lo administra. No se puede deshacer.' : 'Borra tus datos, cancela todo lo que tengas abierto y no se puede deshacer.'}</Text>
           </View>
         </TouchableOpacity>
         </>
@@ -1090,62 +1103,8 @@ export default function Config() {
           <TouchableOpacity onPress={() => setSvModal(null)}><Text style={s.cerrar}>Cancelar</Text></TouchableOpacity>
         </Hoja>
 
-      {/* Modal horario */}
-      <Hoja visible={!!hrModal} onClose={() => setHrModal(null)}>
-          <Display size={22}>{DIAS.find(d => d.n === hrModal?.n)?.l}</Display>
-          <Text style={s.flabel}>Apertura</Text>
-          <View style={s.stepRow}>
-            <TouchableOpacity style={s.stepBtn} onPress={() => setHrIni(Math.max(0, hrIni - 1))}><Text style={s.stepT}>−</Text></TouchableOpacity>
-            <Text style={s.stepVal}>{hora12(`${String(hrIni).padStart(2, '0')}:00`)}</Text>
-            <TouchableOpacity style={s.stepBtn} onPress={() => setHrIni(Math.min(23, hrIni + 1))}><Text style={s.stepT}>+</Text></TouchableOpacity>
-          </View>
-          {/* TURNOS DE MADRUGADA (migración 113). El botón − topaba en
-              `hrIni + 1`: con esa cuenta, un local abierto de 9 de la noche a 3
-              de la mañana —normal en Navidad y Nochevieja— no se podía ni
-              escribir. Ahora el cierre da la vuelta al reloj y, cuando queda
-              por detrás de la apertura, se dice con todas las letras de qué día
-              es. Cierre igual a apertura sigue significando día cerrado, así
-              que ése es el único valor que se salta. */}
-          <Text style={s.flabel}>Cierre</Text>
-          <View style={s.stepRow}>
-            <TouchableOpacity style={s.stepBtn}
-              onPress={() => setHrFin(f => { const x = f - 1 < 0 ? 24 : f - 1; return x === hrIni ? (x - 1 < 0 ? 24 : x - 1) : x })}>
-              <Text style={s.stepT}>−</Text>
-            </TouchableOpacity>
-            <Text style={s.stepVal}>{hora12(`${String(hrFin % 24).padStart(2, '0')}:00`)}</Text>
-            <TouchableOpacity style={s.stepBtn}
-              onPress={() => setHrFin(f => { const x = f + 1 > 24 ? 0 : f + 1; return x === hrIni ? (x + 1 > 24 ? 0 : x + 1) : x })}>
-              <Text style={s.stepT}>+</Text>
-            </TouchableOpacity>
-          </View>
-          {(hrFin % 24) <= hrIni && (
-            <Text style={s.cruza}>
-              Cierras a las {hora12(`${String(hrFin % 24).padStart(2, '0')}:00`)} del día siguiente.
-              Tu fila sigue abierta toda la madrugada.
-            </Text>
-          )}
-          {/* El respiro es POR DÍA: el sábado no se trabaja como el martes. Pero
-              nada lo decía, así que parecía global — y ponerlo en los siete días
-              obligaba a abrir este cuadro siete veces. De ahí el atajo. */}
-          <Text style={s.flabel}>Respiro entre clientes · solo este día</Text>
-          <View style={s.stepRow}>
-            <TouchableOpacity style={s.stepBtn} onPress={() => setHrBuf(Math.max(0, hrBuf - 5))}><Text style={s.stepT}>−</Text></TouchableOpacity>
-            <Text style={s.stepVal}>{hrBuf === 0 ? 'Sin respiro' : `${hrBuf} min`}</Text>
-            <TouchableOpacity style={s.stepBtn} onPress={() => setHrBuf(Math.min(60, hrBuf + 5))}><Text style={s.stepT}>+</Text></TouchableOpacity>
-          </View>
-          <Text style={s.bufNota}>
-            {hrBuf === 0
-              ? 'Los clientes van pegados, uno detrás de otro. Es como trabaja la mayoría.'
-              : `Se dejan ${hrBuf} minutos libres entre un cliente y el siguiente. En una jornada de 9 horas son casi ${Math.round(hrBuf * 9 * 60 / 45 / 60)} h de silla vacía.`}
-          </Text>
-          <TouchableOpacity style={s.aplicarTodos} onPress={aplicarRespiroATodos} disabled={busy}>
-            <Ionicons name="copy-outline" size={16} color={COLORS.ink} />
-            <Text style={s.aplicarTodosT}>Usar este respiro todos los días</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={s.mbtn} onPress={() => guardarHr(true)} disabled={busy}>{busy ? <ActivityIndicator color={COLORS.onInk} /> : <Text style={s.mbtnT}>Abrir este día</Text>}</TouchableOpacity>
-          <TouchableOpacity style={s.mbtnGhost} onPress={() => guardarHr(false)} disabled={busy}><Text style={s.mbtnGhostT}>Marcar cerrado</Text></TouchableOpacity>
-          <TouchableOpacity onPress={() => setHrModal(null)}><Text style={s.cerrar}>Cancelar</Text></TouchableOpacity>
-        </Hoja>
+      <HorarioDeUnDia visible={!!hrModal} dia={DIAS.find(d => d.n === hrModal?.n)?.l ?? ''} actual={hrModal?.h}
+        ocupado={busy} onCerrar={() => setHrModal(null)} onGuardar={guardarHr} onRespiroATodos={aplicarRespiroATodos} />
     </ScrollView>
   )
 }

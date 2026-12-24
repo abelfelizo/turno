@@ -22,7 +22,7 @@ import {
   getClientesDelLocal, getNotaBarbero, getNotasBarbero, guardarNotaBarbero, getClientesPorRecuperar, getHistorialCliente,
   getTarjetaCliente, getFidelidad, getPreferenciasCliente, getNegocioById, getMiPerfil,
 } from '../../../lib/db'
-import { dinero, fechaDeISO } from '../../../lib/format'
+import { fechaDeISO } from '../../../lib/format'
 import { escribirCliente } from '../../../lib/whatsapp'
 import { enviarPush } from '../../../lib/notificaciones'
 import { useRecargaAlEnfocar } from '../../../lib/recarga'
@@ -68,7 +68,6 @@ export default function Clientes() {
   const [cargandoFicha, setCargandoFicha] = useState(false)
   const [guardando, setGuardando] = useState(false)
   const [notas, setNotas] = useState<Record<string, string>>({})
-  const [moneda, setMoneda] = useState('')
   const [ficha, setFicha] = useState<{ historial: any[]; puntos: any; prefs: any; meta: number; premio: string } | null>(null)
 
   // La lista va sin `.catch`: desde la migración 117 una lista vacía es una
@@ -88,7 +87,7 @@ export default function Clientes() {
         ss.negocio_id ? getMiPerfil(ss.usuario_id, ss.negocio_id).catch(() => null) : Promise.resolve(null),
       ])
       setClientes(cl); setRecuperar(rec as any[])
-      setMoneda((neg as any)?.moneda ?? ''); setLocal((neg as any)?.nombre ?? '')
+      setLocal((neg as any)?.nombre ?? '')
       setNotas(nts as Record<string, string>)
       setRevisita((pf as any)?.revisita_dias ?? 30)
     } catch {
@@ -109,16 +108,22 @@ export default function Clientes() {
     abrir(conocido ?? { cliente_id: cliente, nombre: nombreParam || 'Cliente', telefono: telParam || '' })
   }, [cliente, nombreParam, telParam, negocioId, usuarioId, clientes])
 
+  // Qué ficha está abierta AHORA. Abrir dos seguidas lanza dos lecturas, y la
+  // primera podía llegar al final: la nota de uno se guardaba en la del otro.
+  const abierta = useRef<string | null>(null)
+  const [notaLeida, setNotaLeida] = useState(false)
   async function abrir(c: any) {
-    setActivo(c); setNota(''); setFicha(null); setCargandoFicha(true)
+    abierta.current = c.cliente_id
+    setActivo(c); setNota(''); setNotaLeida(false); setFicha(null); setCargandoFicha(true)
     const [n, hist, pts, fid, prefs] = await Promise.all([
-      usuarioId ? getNotaBarbero(usuarioId, c.cliente_id).catch(() => '') : Promise.resolve(''),
+      usuarioId ? getNotaBarbero(usuarioId, c.cliente_id).catch(() => null) : Promise.resolve(null),
       negocioId ? getHistorialCliente(c.cliente_id, negocioId).catch(() => []) : Promise.resolve([]),
       negocioId ? getTarjetaCliente(c.cliente_id, negocioId, perfilId).catch(() => null) : Promise.resolve(null),
       negocioId ? getFidelidad(negocioId, perfilId).catch(() => null) : Promise.resolve(null),
       negocioId ? getPreferenciasCliente(c.cliente_id, negocioId).catch(() => null) : Promise.resolve(null),
     ])
-    setNota(n || '')
+    if (abierta.current !== c.cliente_id) return
+    setNota(n || ''); setNotaLeida(n !== null)
     setFicha({
       historial: hist as any[],
       // La tarjeta que le toca a ESTE barbero: si alquila su asiento lleva su
@@ -133,7 +138,7 @@ export default function Clientes() {
 
   /** Guardar una nota no puede fallar en silencio: si no se puede, se dice. */
   async function guardar() {
-    if (!activo) return
+    if (!activo || !notaLeida || guardando) return
     const uid = usuarioId ?? (await getSesion())?.usuario_id ?? null
     if (!uid) { Alert.alert('No se pudo guardar', 'No encuentro tu sesión. Vuelve a entrar e inténtalo otra vez.'); return }
     if (!activo.cliente_id) { Alert.alert('No se pudo guardar', 'A este cliente le falta la ficha; ábrelo desde la lista.'); return }
@@ -164,9 +169,11 @@ export default function Clientes() {
     const cuerpo = `Hace tiempo que no te vemos por ${local || 'la barbería'}. ¿Te guardamos un turno?`
     Alert.alert(`Avisar a ${destino.length}`, `Les llega esto al teléfono:\n\n«${cuerpo}»`, [
       { text: 'Ahora no', style: 'cancel' },
-      { text: 'Mandar', onPress: () => {
-        for (const r of destino) enviarPush(r.cliente_id, '¿Te guardamos un turno? 💈', cuerpo, { tipo: 'turno' })
-        Alert.alert('Enviado', `Les llegó a quienes tienen los avisos activados.`)
+      { text: 'Mandar', onPress: async () => {
+        const ok = (await Promise.all(destino.map(r => enviarPush(r.cliente_id, '¿Te guardamos un turno?', cuerpo, { tipo: 'turno' })))).filter(Boolean).length
+        Alert.alert(ok ? 'Enviado' : 'No se envió', ok === destino.length
+          ? 'Les llega a todos.'
+          : `Le llega a ${ok} de ${destino.length}. Los demás no tienen los avisos activados: escríbeles por WhatsApp.`)
       } },
     ])
   }
@@ -361,16 +368,16 @@ export default function Clientes() {
                         <Text style={s.meta} numberOfLines={1}>con {h.turno_perfiles.turno_usuarios.nombre}</Text>
                       )}
                     </View>
-                    <Text style={s.visitaP}>{dinero(h.precio_cobrado, moneda)}</Text>
                   </View>
                 ))}
               </>
             )}
 
             <Rotulo>Tu nota · solo tú la ves</Rotulo>
-            <TextInput style={s.input} placeholder="Cómo le gusta, qué hablaron, qué recordar…" placeholderTextColor={COLORS.textLight} selectionColor={COLORS.ink}
+            {!notaLeida && <Text style={s.meta}>No pudimos leer tu nota. Cierra y abre la ficha otra vez para editarla.</Text>}
+            <TextInput editable={notaLeida} style={s.input} placeholder="Cómo le gusta, qué hablaron, qué recordar…" placeholderTextColor={COLORS.textLight} selectionColor={COLORS.ink}
               value={nota} onChangeText={setNota} multiline />
-            <TouchableOpacity style={s.guardar} onPress={guardar} disabled={guardando} accessibilityRole="button">
+            <TouchableOpacity style={s.guardar} onPress={guardar} disabled={guardando || !notaLeida} accessibilityRole="button">
               {guardando ? <ActivityIndicator color={COLORS.onInk} /> : <Text style={s.guardarT}>Guardar nota</Text>}
             </TouchableOpacity>
           </>
@@ -455,7 +462,6 @@ const s = StyleSheet.create({
   visita: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11, borderTopWidth: 1, borderTopColor: GLASS.border },
   visitaF: { width: 58, fontFamily: FONTS.monoBold, fontSize: 17, color: COLORS.ink },
   visitaS: { fontFamily: FONTS.semibold, fontSize: 14, color: COLORS.ink },
-  visitaP: { fontFamily: FONTS.monoBold, fontSize: 16, color: COLORS.ink },
   input: { borderWidth: 1, borderColor: GLASS.border, backgroundColor: GLASS.fillStrong, padding: 14, marginTop: 12, minHeight: 90, fontFamily: FONTS.regular, fontSize: 15, color: COLORS.ink, textAlignVertical: 'top', borderRadius: RADIO.caja, overflow: 'hidden' },
   guardar: { height: 52, backgroundColor: COLORS.ink, alignItems: 'center', justifyContent: 'center', marginTop: 12, borderRadius: RADIO.boton },
   guardarT: { fontFamily: FONTS.semibold, fontSize: 16, color: COLORS.onInk, letterSpacing: 0 },

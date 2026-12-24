@@ -28,7 +28,7 @@ export default function Login() {
     if (codigo.trim().length < 6) { Alert.alert('Código incompleto', 'Escribe el código completo que te enviamos.'); return }
     setCargando(true)
     try { await verificarCodigo(email, codigo); router.replace('/') }
-    catch (e: any) { Alert.alert('Código incorrecto', e.message ?? 'Revisa el código.') }
+    catch (e: any) { Alert.alert('Código incorrecto', 'Revisa el código o pide uno nuevo: caducan en unos minutos.') }
     finally { setCargando(false) }
   }
 
@@ -51,7 +51,7 @@ export default function Login() {
         <TurnoLogo negative size={34} />
       </View>
 
-      <Text style={s.kicker}>App de reservas · Barbería</Text>
+      
       {/* Sin override de lineHeight: Display ya usa size×1.18, que la letra de titular necesita
           para no recortar los ascendentes (un 64 sobre fuente 68 cortaba "Reserva"). */}
       <Display size={68} color={SOBRE.tinta.t1}>Reserva{'\n'}tu <Text style={{ color: SOBRE.tinta.rojo }}>corte</Text></Display>
@@ -59,10 +59,13 @@ export default function Login() {
       {paso === 'email' ? (
         <>
           <Text style={s.sub}>Entra o crea tu cuenta con tu correo. Te enviaremos un código.</Text>
-          <TextInput style={s.input} placeholder="tucorreo@ejemplo.com" placeholderTextColor={SOBRE.tinta.t3} keyboardAppearance="dark" selectionColor={SOBRE.tinta.t1}
+          <TextInput style={s.input} accessibilityLabel="Tu correo" autoComplete="email" textContentType="emailAddress" autoCorrect={false} placeholder="tucorreo@ejemplo.com" placeholderTextColor={SOBRE.tinta.t3} keyboardAppearance="dark" selectionColor={SOBRE.tinta.t1}
             autoCapitalize="none" keyboardType="email-address" value={email} onChangeText={setEmail} editable={!cargando} />
           <TouchableOpacity style={s.btn} onPress={pedirCodigo} disabled={cargando}>
             {cargando ? <ActivityIndicator color={BOTON_CLARO.texto} /> : <Text style={s.btnT}>Enviar código</Text>}
+          </TouchableOpacity>
+          <TouchableOpacity onPress={() => router.push('/privacidad')} accessibilityRole="link">
+            <Text style={s.legal}>Al entrar aceptas cómo usamos tus datos. <Text style={{ textDecorationLine: 'underline' }}>Léelo aquí</Text></Text>
           </TouchableOpacity>
         </>
       ) : (
@@ -75,6 +78,8 @@ export default function Login() {
             {cargando ? <ActivityIndicator color={BOTON_CLARO.texto} /> : <Text style={s.btnT}>Confirmar</Text>}
           </TouchableOpacity>
           <TouchableOpacity onPress={() => setPaso('email')} disabled={cargando}><Text style={s.link}>Cambiar correo</Text></TouchableOpacity>
+          <TouchableOpacity onPress={pedirCodigo} disabled={cargando}><Text style={s.link}>Enviarme otro código</Text></TouchableOpacity>
+          <Text style={s.legal}>Si no llega, mira en la carpeta de spam.</Text>
         </>
       )}
 
@@ -99,7 +104,6 @@ export default function Login() {
 const s = StyleSheet.create({
   c: { flexGrow: 1, padding: 28, paddingBottom: 56, justifyContent: 'center' },
   brand: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 40 },
-  kicker: { fontFamily: FONTS.bold, color: SOBRE.tinta.azul, fontSize: 13, marginBottom: 12 },
   sub: { fontFamily: FONTS.regular, fontSize: 15, color: SOBRE.tinta.t2, marginTop: 24, marginBottom: 20, lineHeight: 22 },
   input: { backgroundColor: SOBRE.tinta.elevado, borderWidth: 1, borderColor: SOBRE.tinta.borde, borderRadius: RADIO.boton, height: 52, paddingHorizontal: 18, color: SOBRE.tinta.t1, fontSize: 16, fontFamily: FONTS.regular, marginBottom: 12 },
   code: { textAlign: 'center', fontSize: 24, fontFamily: FONTS.bold },
@@ -107,5 +111,6 @@ const s = StyleSheet.create({
   pruebasT: { fontFamily: FONTS.semibold, fontSize: 13, color: SOBRE.tinta.t3, textDecorationLine: 'underline' },
   btn: { backgroundColor: BOTON_CLARO.fondo, borderRadius: RADIO.boton, height: 52, justifyContent: 'center', alignItems: 'center' },
   btnT: { fontFamily: FONTS.semibold, fontSize: 16, color: BOTON_CLARO.texto },
+  legal: { fontFamily: FONTS.regular, fontSize: 14, lineHeight: 20, color: SOBRE.tinta.t2, textAlign: 'center', marginTop: 16 },
   link: { fontFamily: FONTS.semibold, color: SOBRE.tinta.t2, fontSize: 15, marginTop: 16, textAlign: 'center' },
 })

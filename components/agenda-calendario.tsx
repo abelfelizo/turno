@@ -30,7 +30,7 @@ import {
   crearBloqueo, actualizarBloqueo, getNegocioById, getMiUsuario, mandoEnMiHorario, alargarJornada, adelantarJornada,
   jornadaNormal, cerrarJornada, getJornadaDe, getJornadaAhora,
 } from '../lib/db'
-import { hora12, fechaLarga, fechaISOLocal, fechaDeISO, sumarDias } from '../lib/format'
+import { hora12, fechaLarga, fechaDeISO, sumarDias, ahoraEn } from '../lib/format'
 import { recordarCita } from '../lib/whatsapp'
 import { avisos } from '../lib/notificaciones'
 import { suscribirCitas, suscribirBloqueos, desuscribir } from '../lib/realtime'
@@ -40,7 +40,8 @@ import { CITA_ABIERTA, MOTIVO_PAUSA } from '../lib/silla'
 import { COLORS, FONTS, GLASS, SOBRE, BOTON_CLARO, RADIO } from '../constants'
 import { NoCargo } from './ui'
 import { Encabezado, Rotulo } from './d2'
-import Hoja from './hoja'
+import Hoja, { trasCerrar } from './hoja'
+import { Paso, aHora } from './horario-dia'
 import { Titulo, Sub, Nota, Opcion, Pie, BotonRojo, AhoraNo } from './hoja-piezas'
 import PanelBadge from './panel-badge'
 
@@ -66,10 +67,6 @@ const CORTO: Record<string, { t: string; c: string }> = {
   no_llego: { t: 'no llegó', c: COLORS.redText },
 }
 
-function horaAhora() {
-  const d = new Date()
-  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:00`
-}
 const horaSinAmPm = (t: string) => hora12(t).replace(/ (AM|PM)$/, '')
 const fechaCorta = (iso: string) => fechaDeISO(iso).toLocaleDateString('es-DO', { day: 'numeric', month: 'short' }).replace('.', '')
 
@@ -82,11 +79,13 @@ type HojaAgenda =
 export default function AgendaCalendario() {
   const insets = useSafeAreaInsets()
   const router = useRouter()
-  const hoy = fechaISOLocal()
-  const [fecha, setFecha] = useState(hoy)
   const [sesion, setSesion] = useState<any>(null)
   const [usuario, setUsuario] = useState<any>(null)
   const [negocio, setNegocio] = useState<any>(null)
+  // La hora del LOCAL, no la del teléfono: es con la que compara el servidor.
+  const hoy = ahoraEn(negocio?.tz).fecha
+  const horaAhora = () => ahoraEn(negocio?.tz).hora
+  const [fecha, setFecha] = useState(hoy)
   const [citas, setCitas] = useState<any[]>([])
   const [sinCerrar, setSinCerrar] = useState<any[]>([])
   const [bloqueos, setBloqueos] = useState<any[]>([])
@@ -100,7 +99,7 @@ export default function AgendaCalendario() {
   const [fallo, setFallo] = useState(false)
   const [ocupado, setOcupado] = useState(false)
   const [hoja, setHoja] = useState<HojaAgenda | null>(null)
-  const [bIni, setBIni] = useState(12); const [bFin, setBFin] = useState(13); const [bMotivo, setBMotivo] = useState('')
+  const [bIni, setBIni] = useState(720); const [bFin, setBFin] = useState(780); const [bMotivo, setBMotivo] = useState('')
 
   const esHoy = fecha === hoy
 
@@ -160,6 +159,8 @@ export default function AgendaCalendario() {
   async function op(fn: () => Promise<any>, err = 'No se pudo') {
     if (ocupado) return
     setOcupado(true); setHoja(null)
+    // En iPhone una alerta no sale mientras la hoja se está cerrando.
+    if (hoja) await new Promise<void>(r => trasCerrar(r))
     try { await fn(); void correr() }
     catch (e: any) { Alert.alert(err, e?.message ?? 'Intenta de nuevo.') }
     finally { setOcupado(false) }
@@ -187,8 +188,8 @@ export default function AgendaCalendario() {
     ])
   }
   function guardarBloqueo(editando?: any) {
-    const desde = `${String(bIni).padStart(2, '0')}:00`
-    const hasta = `${String(bFin).padStart(2, '0')}:00`
+    const desde = aHora(bIni)
+    const hasta = aHora(bFin)
     op(async () => {
       // Se MODIFICA en su sitio: borrar y recrear abre un hueco por el que
       // puede colarse una reserva justo en la hora que se protege.
@@ -199,10 +200,11 @@ export default function AgendaCalendario() {
   }
   function abrirBloqueo(b?: any) {
     if (b) {
-      setBIni(parseInt(String(b.hora_inicio).slice(0, 2), 10)); setBFin(parseInt(String(b.hora_fin).slice(0, 2), 10)); setBMotivo(b.motivo ?? '')
+      const min = (t: string) => { const [h, m] = t.split(':').map(Number); return h * 60 + (m || 0) }
+      setBIni(min(b.hora_inicio)); setBFin(min(b.hora_fin)); setBMotivo(b.motivo ?? '')
     } else {
-      const h = esHoy ? Math.min(22, new Date().getHours() + 1) : 12
-      setBIni(h); setBFin(h + 1); setBMotivo('')
+      const h = esHoy ? Math.min(22, parseInt(horaAhora(), 10) + 1) : 12
+      setBIni(h * 60); setBFin(h * 60 + 60); setBMotivo('')
     }
     setHoja({ tipo: 'bloqueo', item: b })
   }
@@ -219,7 +221,7 @@ export default function AgendaCalendario() {
 
   return (
     <View style={s.container}>
-      <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingTop: insets.top + 14, paddingBottom: 32 }}
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 20, paddingTop: insets.top + 14, paddingBottom: 32 }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); void correr() }} />}>
         <PanelBadge />
         <Encabezado titulo="Mi agenda" sub={[fechaLarga(fechaDeISO(fecha)), negocio?.nombre].filter(Boolean).join(' · ')} />
@@ -253,7 +255,7 @@ export default function AgendaCalendario() {
                 accessibilityRole="button" accessibilityState={{ selected: on }}
                 accessibilityLabel={`${fechaLarga(dd)}${conteo[d] ? `, ${conteo[d]} citas` : ''}`}>
                 <Text style={[s.diaSem, on && { color: COLORS.onInk }]}>
-                  {d === hoy ? 'HOY' : dd.toLocaleDateString('es', { weekday: 'short' }).slice(0, 3).toUpperCase()}
+                  {d === hoy ? 'hoy' : dd.toLocaleDateString('es', { weekday: 'short' }).slice(0, 3)}
                 </Text>
                 <Text style={[s.diaNum, on && { color: COLORS.onInk }]}>{dd.getDate()}</Text>
                 <View style={[s.diaPunto, !!conteo[d] && { backgroundColor: on ? COLORS.onInk : COLORS.red }]} />
@@ -368,9 +370,10 @@ export default function AgendaCalendario() {
               <Nota tono={confirmada ? 'azul' : abierta ? 'ambar' : 'gris'}>{FRASE_CITA[c.estado] ?? c.estado}</Nota>
               {abierta ? (
                 <>
-                  <Opcion t="Atendida" d="Cuenta como visita y como cobro" onPress={() => { setHoja(null); citaAtendida(c) }} />
-                  <Opcion t="No llegó" d="Pasa a tu fila con prioridad por si aparece" rojo onPress={() => { setHoja(null); citaNoLlego(c) }} />
-                  <Opcion t="Cancelar la cita" d="La cancelas tú, y se le avisa" rojo onPress={() => { setHoja(null); citaCancelar(c) }} />
+                  {/* Antes de su día no se puede haber atendido, ni faltado antes de su hora. */}
+                  {c.fecha <= hoy && <Opcion t="Atendida" d="Cuenta como visita y como cobro" onPress={() => { setHoja(null); trasCerrar(() => citaAtendida(c)) }} />}
+                  {pasada && <Opcion t="No llegó" d="Pasa a tu fila con prioridad por si aparece" rojo onPress={() => { setHoja(null); trasCerrar(() => citaNoLlego(c)) }} />}
+                  <Opcion t="Cancelar la cita" d="La cancelas tú, y se le avisa" rojo onPress={() => { setHoja(null); trasCerrar(() => citaCancelar(c)) }} />
                   {tel && !pasada && (
                     <Opcion t="Recordarle por WhatsApp" d="Abre el chat con el mensaje escrito"
                       onPress={() => recordarCita(tel, c.turno_usuarios?.nombre ?? 'cliente', c.hora_inicio, negocio?.nombre ?? 'tu barbería')} />
@@ -415,9 +418,12 @@ export default function AgendaCalendario() {
                 d="Vuelve a entrar gente por la app" disabled={ocupado}
                 onPress={() => op(async () => { const h = await alargarJornada(sesion.perfil_id, min); Alert.alert('Listo', `Hoy cierras a las ${hora12(h)}.`) }, 'No se pudo alargar')} />
             ))}
-            <Opcion t={antesDeAbrir ? 'Hoy no abro' : 'Ya cierro por hoy'} rojo disabled={ocupado}
+            <Opcion t={antesDeAbrir ? 'Hoy no abro' : 'Cerrar mi fila por hoy'} rojo disabled={ocupado}
               d={antesDeAbrir ? 'Tu fila queda cerrada todo el día; mañana abre a tu hora' : 'Apaga tu fila ahora mismo; mañana abre a tu hora'}
-              onPress={() => op(() => cerrarJornada(sesion.perfil_id), 'No se pudo cerrar')} />
+              onPress={() => { setHoja(null); trasCerrar(() => Alert.alert('¿Cerrar tu fila por hoy?', 'Nadie más puede entrar hasta mañana. Quien ya está esperando sigue en tu fila, y tus citas también.', [
+                { text: 'Seguir abierto', style: 'cancel' },
+                { text: 'Cerrar por hoy', style: 'destructive', onPress: () => op(() => cerrarJornada(sesion.perfil_id), 'No se pudo cerrar') },
+              ])) }} />
             <Opcion t="Volver a mi horario de siempre" d="Deshace los cambios de hoy" disabled={ocupado}
               onPress={() => op(() => jornadaNormal(sesion.perfil_id), 'No se pudo deshacer')} />
             <Pie><AhoraNo texto="Cerrar" onPress={() => setHoja(null)} /></Pie>
@@ -452,10 +458,10 @@ export default function AgendaCalendario() {
               {fechaLarga(fechaDeISO(fecha))}. Ese rato no se ofrece para citas.
               {hoja.item ? ' Si lo acortas, lo que sueltes vuelve a estar libre.' : ''}
             </Sub>
-            <Paso etiqueta="Desde" valor={hora12(`${String(bIni).padStart(2, '0')}:00`)}
-              menos={() => setBIni(Math.max(0, bIni - 1))} mas={() => { const n = Math.min(23, bIni + 1); setBIni(n); if (bFin <= n) setBFin(n + 1) }} />
-            <Paso etiqueta="Hasta" valor={hora12(`${String(bFin % 24).padStart(2, '0')}:00`)}
-              menos={() => setBFin(Math.max(bIni + 1, bFin - 1))} mas={() => setBFin(Math.min(24, bFin + 1))} />
+            <Paso etiqueta="Desde" valor={hora12(aHora(bIni))} paso="media hora"
+              menos={() => setBIni(Math.max(0, bIni - 30))} mas={() => { const n = Math.min(1410, bIni + 30); setBIni(n); if (bFin <= n) setBFin(n + 30) }} />
+            <Paso etiqueta="Hasta" valor={hora12(aHora(bFin % 1440))} paso="media hora"
+              menos={() => setBFin(Math.max(bIni + 30, bFin - 30))} mas={() => setBFin(Math.min(1440, bFin + 30))} />
             <Text style={s.lbl}>Motivo · si quieres</Text>
             <TextInput style={s.input} placeholder="Almuerzo, diligencia…" placeholderTextColor={COLORS.textLight} selectionColor={COLORS.ink}
               value={bMotivo} onChangeText={setBMotivo} maxLength={60} />
@@ -466,17 +472,6 @@ export default function AgendaCalendario() {
           </>
         )}
       </Hoja>
-    </View>
-  )
-}
-
-function Paso({ etiqueta, valor, menos, mas }: { etiqueta: string; valor: string; menos: () => void; mas: () => void }) {
-  return (
-    <View style={s.paso}>
-      <Text style={s.pasoL}>{etiqueta}</Text>
-      <TouchableOpacity style={s.pasoBtn} onPress={menos} accessibilityLabel={`${etiqueta}: una hora menos`}><Text style={s.pasoBtnT}>−</Text></TouchableOpacity>
-      <Text style={s.pasoV}>{valor}</Text>
-      <TouchableOpacity style={s.pasoBtn} onPress={mas} accessibilityLabel={`${etiqueta}: una hora más`}><Text style={s.pasoBtnT}>+</Text></TouchableOpacity>
     </View>
   )
 }
@@ -509,11 +504,6 @@ const s = StyleSheet.create({
   bloquear: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 6, height: 52, borderWidth: 1, borderColor: GLASS.border, borderRadius: RADIO.boton, marginTop: 8, backgroundColor: GLASS.fillStrong },
   bloquearT: { fontFamily: FONTS.semibold, fontSize: 15, color: COLORS.ink },
   cerradaT: { fontFamily: FONTS.regular, fontSize: 13, lineHeight: 19, color: COLORS.textMid, marginVertical: 8 },
-  paso: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, borderTopWidth: 1, borderTopColor: GLASS.border },
-  pasoL: { flex: 1, fontFamily: FONTS.semibold, fontSize: 14, color: COLORS.textMid },
-  pasoBtn: { width: 44, height: 44, borderWidth: 1, borderColor: GLASS.border, alignItems: 'center', justifyContent: 'center', borderRadius: 22, backgroundColor: GLASS.fillStrong },
-  pasoBtnT: { fontFamily: FONTS.bold, fontSize: 22, color: COLORS.ink },
-  pasoV: { width: 96, textAlign: 'center', fontFamily: FONTS.monoBold, fontSize: 20, color: COLORS.ink },
   lbl: { fontFamily: FONTS.semibold, fontSize: 13, color: COLORS.textLight, marginTop: 18 },
   input: { backgroundColor: GLASS.fillStrong, borderWidth: 1, borderColor: GLASS.border, borderRadius: RADIO.boton, height: 52, paddingHorizontal: 18, fontSize: 15, fontFamily: FONTS.regular, color: COLORS.ink, marginBottom: 12, marginTop: 8 },
 })

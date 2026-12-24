@@ -24,6 +24,7 @@ import {
 import { useRouter } from 'expo-router'
 import { useRecargaAlEnfocar } from '../../../lib/recarga'
 import { Ionicons } from '@expo/vector-icons'
+import { aceptaCitas } from '../../../lib/atencion'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { getSesion, guardarSesion } from '../../../lib/storage'
 import {
@@ -196,10 +197,10 @@ export default function MiBarberia() {
             <View style={s.fidelHead}>
               <Text style={s.fidelLbl}>
                 {t.ambito === 'perfil' && t.barbero
-                  ? `FIDELIDAD · CON ${String(t.barbero).toUpperCase()}`
-                  : `FIDELIDAD · ${String(negocio?.nombre ?? 'El local').toUpperCase()}`}
+                  ? `Tu tarjeta con ${t.barbero}`
+                  : `Tu tarjeta en ${negocio?.nombre ?? 'el local'}`}
               </Text>
-              <Text style={s.fidelNum}>{enCiclo} / {t.meta}</Text>
+              <Text style={s.fidelNum}>{listo ? t.meta : enCiclo} / {t.meta}</Text>
             </View>
             <View style={s.barra}><View style={[s.barraFill, { width: `${listo ? 100 : pct}%` }]} /></View>
             <View style={s.fidelFoot}>
@@ -241,7 +242,7 @@ export default function MiBarberia() {
           preferido={p.id === preferido}
           abierto={abierto === p.id}
           onAbrir={() => setAbierto(abierto === p.id ? null : p.id)}
-          onFila={() => router.push({ pathname: '/(app)/cliente/turno', params: { perfil: p.id } })}
+          onFila={() => router.push({ pathname: '/(app)/cliente/turno', params: { perfil: p.id, toque: String(Date.now()) } })}
           onAgendar={() => router.push({ pathname: '/(app)/cliente/agendar', params: { perfil: p.id } })}
           moneda={negocio?.moneda}
           rating={ratings[p.id]}
@@ -297,11 +298,9 @@ function Barbero({ perfil, estado, preferido, abierto, onAbrir, onFila, onAgenda
           {/* La nota se toca: era un número suelto y lo que la gente escribió
               no se leía en ningún sitio de la app. */}
           <TouchableOpacity onPress={rating ? onResenas : undefined} disabled={!rating} hitSlop={6}>
-            <Text style={s.bMeta} numberOfLines={1}>
-              {[u.especialidad || 'Barbero',
-                perfil?.rol === 'barbero_renta' ? 'pone sus precios' : null,
-                rating ? `★ ${rating.promedio} (${rating.total})` : 'Sin reseñas'].filter(Boolean).join(' · ')}
-              {rating ? '  ·  ver reseñas' : ''}
+            <Text style={s.bMeta} numberOfLines={2}>
+              {rating ? <Text style={{ textDecorationLine: 'underline' }}>{`★ ${rating.promedio} (${rating.total})`}</Text> : 'Sin reseñas'}
+              {[null, u.especialidad, perfil?.rol === 'barbero_renta' ? 'pone sus precios' : null].filter((x, i) => i === 0 || x).join(' · ')}
             </Text>
           </TouchableOpacity>
         </View>
@@ -329,9 +328,11 @@ function Barbero({ perfil, estado, preferido, abierto, onAbrir, onFila, onAgenda
                 <Text style={s.bBtnT} numberOfLines={1}>Fila con {String(u.nombre ?? '').split(' ')[0]}</Text>
               </TouchableOpacity>
             )}
-            <TouchableOpacity style={[s.bBtn, s.bBtnContorno]} onPress={onAgendar}>
-              <Text style={[s.bBtnT, { color: COLORS.ink }]}>Reservar</Text>
-            </TouchableOpacity>
+            {aceptaCitas(perfil) && (
+              <TouchableOpacity style={[s.bBtn, s.bBtnContorno]} onPress={onAgendar}>
+                <Text style={[s.bBtnT, { color: COLORS.ink }]}>Reservar</Text>
+              </TouchableOpacity>
+            )}
           </View>
         </>
       ) : (
@@ -399,7 +400,7 @@ function Contacto({ whatsapp, telefono, instagram, nombre }: any) {
 function Seccion({ titulo }: { titulo: string }) {
   return (
     <View style={{ marginTop: 24 }}>
-      <Text style={s.sec}>{titulo.toUpperCase()}</Text>
+      <Text style={s.sec}>{titulo}</Text>
       <View style={s.secRegla} />
     </View>
   )
@@ -442,7 +443,7 @@ const s = StyleSheet.create({
   bNombreFila: { flexDirection: 'row', alignItems: 'center', gap: 7 },
   bNombre: { fontFamily: FONTS.semibold, letterSpacing: -0.2, fontSize: 17, color: COLORS.ink, flexShrink: 1 },
   bTuyo: { fontFamily: FONTS.semibold, fontSize: 13, color: COLORS.onInk, backgroundColor: COLORS.ink, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 999, overflow: 'hidden' },
-  bMeta: { fontFamily: FONTS.regular, fontSize: 12, color: COLORS.textMid, marginTop: 2 },
+  bMeta: { fontFamily: FONTS.regular, fontSize: 13, color: COLORS.textMid, marginTop: 2 },
   bEstado: { fontFamily: FONTS.semibold, fontSize: 13 },
 
   contacto: { flexDirection: 'row', gap: 6, marginLeft: 3 },

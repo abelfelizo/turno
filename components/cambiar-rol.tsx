@@ -81,7 +81,7 @@ export default function CambiarRol() {
               </Text>
             </View>
             {esActual
-              ? <Text style={s.aqui}>AQUÍ</Text>
+              ? <Text style={s.aqui}>Estás aquí</Text>
               : <Ionicons name="chevron-forward" size={18} color={COLORS.textLight} />}
           </TouchableOpacity>
         )

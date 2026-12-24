@@ -19,7 +19,7 @@ import { useEffect, useState, useCallback, useRef } from 'react'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { getSesion } from '../../../lib/storage'
 import {
-  getMisEstadisticas, getNegocioById, getStatsPeriodoPerfil, getVisitasPerfil, getResumenResenas, getResenasDe,
+  getMisEstadisticas, getNegocioById, getStatsPeriodoPerfil, getVisitasPerfil, getResumenResenas, getResenasDe, getRolDePerfil,
   type ResumenResenas,
 } from '../../../lib/db'
 import { dinero, fechaISOLocal, fechaDeISO } from '../../../lib/format'
@@ -33,7 +33,7 @@ import PanelBadge from '../../../components/panel-badge'
 const PERIODOS = [{ k: 'hoy', l: 'Hoy' }, { k: '7d', l: '7 días' }, { k: '30d', l: '30 días' }, { k: 'todo', l: 'Todo' }] as const
 type PeriodoK = typeof PERIODOS[number]['k']
 const DIAS: Record<PeriodoK, number> = { hoy: 1, '7d': 7, '30d': 30, todo: 0 }
-const TITULO: Record<PeriodoK, string> = { hoy: 'HOY', '7d': 'Últimos 7 días', '30d': 'Últimos 30 días', todo: 'Desde siempre' }
+const TITULO: Record<PeriodoK, string> = { hoy: 'Hoy', '7d': 'Últimos 7 días', '30d': 'Últimos 30 días', todo: 'Desde siempre' }
 const ANTES: Record<PeriodoK, string> = { hoy: 'ayer', '7d': 'los 7 días antes', '30d': 'los 30 días antes', todo: '' }
 
 const hace = (d: number) => fechaISOLocal(new Date(Date.now() - d * 864e5))
@@ -64,6 +64,8 @@ export default function Stats() {
   const [periodo, setPeriodo] = useState<PeriodoK>('30d')
   const [perfilId, setPerfilId] = useState<string | null>(null)
   const [moneda, setMoneda] = useState('')
+  // El empleado no ve dinero: es del local. Ante la duda, tampoco.
+  const [conDinero, setConDinero] = useState(false)
   const [local, setLocal] = useState<string | null>(null)
   const [visitas, setVisitas] = useState<any[]>([])
   const [antes, setAntes] = useState<number | null>(null)
@@ -86,15 +88,17 @@ export default function Stats() {
       if (!ss?.perfil_id) return
       setPerfilId(ss.perfil_id)
       const r = rango(periodo)
-      const [vs, prev, neg, glob, res, ult] = await Promise.all([
+      const [vs, prev, neg, glob, res, ult, rol] = await Promise.all([
         getVisitasPerfil(ss.perfil_id, r.desde, r.hasta),
         r.prev ? getStatsPeriodoPerfil(ss.perfil_id, r.prev.desde, r.prev.hasta).catch(() => null) : Promise.resolve(null),
         ss.negocio_id ? getNegocioById(ss.negocio_id).catch(() => null) : Promise.resolve(null),
         periodo === 'todo' ? getMisEstadisticas().catch(() => null) : Promise.resolve(null),
         getResumenResenas(ss.perfil_id).catch(() => null),
         getResenasDe(ss.perfil_id, 1).catch(() => []),
+        getRolDePerfil(ss.perfil_id),
       ])
       setVisitas(vs as any[]); setAntes(prev ? prev.ingresos : null)
+      setConDinero(rol === 'dueno' || rol === 'barbero_renta')
       setMoneda(neg?.moneda ?? ''); setLocal(neg?.nombre ?? null)
       setGlobal(glob ? { ingresos: glob.totalIngresos, visitas: glob.totalVisitas } : null)
       setResumen(res); setUltima((ult as any[])[0] ?? null)
@@ -150,11 +154,13 @@ export default function Stats() {
       <Pestanas opciones={PERIODOS} valor={periodo} onCambio={setPeriodo} />
 
       <View style={[{ marginTop: 22 }, cambiando && { opacity: 0.45 }]}>
-        <Text style={s.lbl}>INGRESOS · {TITULO[periodo]}</Text>
-        <Text style={s.grande} numberOfLines={1} adjustsFontSizeToFit>{dinero(ingresos, moneda)}</Text>
+        <Text style={s.lbl}>{TITULO[periodo]}</Text>
+        <Text style={s.grande} numberOfLines={1} adjustsFontSizeToFit>
+          {conDinero ? dinero(ingresos, moneda) : `${nVisitas} ${nVisitas === 1 ? 'visita' : 'visitas'}`}
+        </Text>
         {/* La comparación solo cuando hay con qué: «+100 % frente a nada» es
             un número que no dice nada. */}
-        {cambio != null && (
+        {conDinero && cambio != null && (
           <View style={s.chip}>
             <Text style={s.chipT}>{cambio >= 0 ? '▲' : '▼'} {Math.abs(cambio)}% vs. {ANTES[periodo]}</Text>
           </View>
@@ -165,7 +171,7 @@ export default function Stats() {
         <Cifras items={[
           { n: nVisitas, l: nVisitas === 1 ? 'visita' : 'visitas' },
           { n: nClientes, l: nClientes === 1 ? 'cliente' : 'clientes', color: COLORS.blue },
-          { n: ticket.toLocaleString(), l: `ticket${moneda ? ' ' + moneda : ''}` },
+          ...(conDinero ? [{ n: dinero(ticket, moneda), l: 'por visita' }] : []),
         ]} />
       </View>
 
@@ -237,7 +243,7 @@ export default function Stats() {
                 <Text style={s.filaN} numberOfLines={1}>{v.turno_servicios?.nombre ?? 'Servicio'}</Text>
                 <Text style={s.filaD}>{nombreOrigen(v.origen)}</Text>
               </View>
-              <Text style={s.filaP}>{dinero(v.precio_cobrado, moneda)}</Text>
+              {conDinero && <Text style={s.filaP}>{dinero(v.precio_cobrado, moneda)}</Text>}
             </View>
           ))}
           {nVisitas > verVisitas && (
@@ -250,7 +256,7 @@ export default function Stats() {
 
       {otroLocal && global && (
         <Text style={s.nota}>
-          Contando todos tus locales: <Text style={s.b}>{dinero(global.ingresos, moneda)}</Text> en {global.visitas} visitas.
+          Contando todos tus locales: {conDinero ? <><Text style={s.b}>{dinero(global.ingresos, moneda)}</Text> en </> : null}{global.visitas} visitas.
         </Text>
       )}
     </ScrollView>

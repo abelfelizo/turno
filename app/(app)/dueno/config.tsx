@@ -3,7 +3,7 @@ import { useEffect, useState, useCallback } from 'react'
 import { useRouter } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
 import { getSesion, guardarSesion, limpiarSesion } from '../../../lib/storage'
-import { getConfiguracion, updateConfiguracion, getNegocioById, actualizarNegocio, getAsientosNegocio, getSuscripcion, cerrarLocal, cambiarTipoNegocio, type Suscripcion } from '../../../lib/db'
+import { getConfiguracion, updateConfiguracion, getNegocioById, actualizarNegocio, getAsientosNegocio, getSuscripcion, cerrarLocal, eliminarCuenta, cambiarTipoNegocio, type Suscripcion } from '../../../lib/db'
 import { elegirYSubirImagen } from '../../../lib/imagenes'
 import { cerrarSesion } from '../../../lib/auth'
 import { estadoAvisos, registrarPush } from '../../../lib/notificaciones'
@@ -130,8 +130,10 @@ export default function Config() {
         // La zona horaria viaja con el país: de ella depende que el servidor
         // sepa si la fila está abierta, y nadie va a ir a buscarla a un ajuste
         // aparte llamado "tz".
-        moneda, tz: paisDe(pais)?.tz ?? 'America/Santo_Domingo',
+        // Solo si cambió: guardar el eslogan no puede moverle la hora al local.
+        moneda, ...(pais !== (negocio?.pais ?? 'DO') ? { tz: paisDe(pais)?.tz ?? 'America/Santo_Domingo' } : {}),
       })
+      setNegocio((n: any) => ({ ...n, nombre: nombre.trim(), direccion: direccion.trim(), pais }))
       Alert.alert('Marca actualizada', 'Los cambios ya son visibles para tus clientes.')
     } catch (e: any) { Alert.alert('No se pudo guardar', e.message ?? 'Intenta de nuevo.') }
     finally { setGuardandoMarca(false) }
@@ -160,10 +162,19 @@ export default function Config() {
   function cerrarEsteLocal() {
     if (!negocioId) return
     Alert.alert('Cerrar local',
-      'El local dejará de aparecer, se cancelarán las citas futuras y se vaciará la fila. Se avisará a clientes y equipo. Esta acción no debe tomarse a la ligera.',
+      'El local dejará de aparecer, se cancelarán las citas futuras y se vaciará la fila. Turno no le avisa a nadie: díselo tú antes a tu equipo y a quien tenga cita.',
       [{ text: 'Cancelar' }, { text: 'Cerrar local', style: 'destructive', onPress: async () => {
         try { await cerrarLocal(negocioId); await cerrarSesion(); await limpiarSesion(); router.replace('/(auth)/login') }
         catch (e: any) { Alert.alert('Error', e.message ?? 'Intenta de nuevo.') }
+      } }])
+  }
+
+  function eliminarMiCuenta() {
+    Alert.alert('Eliminar tu cuenta',
+      'Borra tus datos y no se puede deshacer. Si nadie más administra tu local, también se cierra: se cancelan las citas y se vacía la fila.',
+      [{ text: 'Cancelar', style: 'cancel' }, { text: 'Eliminar', style: 'destructive', onPress: async () => {
+        try { await eliminarCuenta(); await cerrarSesion(); await limpiarSesion(); router.replace('/(auth)/login') }
+        catch (e: any) { Alert.alert('No se pudo eliminar', e.message ?? 'Intenta de nuevo.') }
       } }])
   }
 
@@ -265,7 +276,7 @@ export default function Config() {
     ...(conEmpleados ? [{ k: 'tiempos', g: 'como', t: 'Tiempos', icono: 'time-outline',
       v: `${config?.anticipacion_minima_horas ?? 2} h para reservar · ${config?.ventana_llegada_min ?? 10} min para llegar` }] : []),
     { k: 'otros', g: 'cuenta', t: 'Cuenta', icono: 'person-circle-outline',
-      v: 'Avisos, cerrar sesión, cerrar el local' },
+      v: 'Avisos, privacidad, sesión y tu cuenta' },
   ]
 
   return (
@@ -367,7 +378,7 @@ export default function Config() {
             países, un carrusel horizontal esconde lo que no cabe: quien no veía
             el suyo en los tres primeros no podía saber si estaba más allá o si
             no estaba, porque las dos cosas se ven igual. */}
-        <Selector etiqueta="PAÍS" titulo="¿Dónde está tu barbería?"
+        <Selector etiqueta="País" titulo="¿Dónde está tu barbería?"
           valor={pais}
           opciones={PAISES.map(p => ({ valor: p.codigo, etiqueta: p.nombre }))}
           onElegir={(v) => { setPais(v); const p = paisDe(v); if (p) setMoneda(p.moneda) }} />
@@ -593,12 +604,28 @@ export default function Config() {
         {!avisosOn && <Ionicons name="chevron-forward" size={18} color={COLORS.textLight} />}
       </TouchableOpacity>
 
+      <TouchableOpacity style={s.cuentaFila} onPress={() => router.push('/privacidad')} accessibilityRole="button">
+        <View style={s.cuentaIcono}><Ionicons name="shield-checkmark-outline" size={18} color={COLORS.textMid} /></View>
+        <View style={{ flex: 1 }}>
+          <Text style={s.cuentaT}>Privacidad</Text>
+          <Text style={s.cuentaD}>Qué guardamos, para qué y quién lo ve.</Text>
+        </View>
+        <Ionicons name="chevron-forward" size={18} color={COLORS.textLight} />
+      </TouchableOpacity>
+
       <Text style={[s.sec, { marginTop: 22 }]}>Sin vuelta atrás</Text>
       <TouchableOpacity style={s.cuentaBorrar} onPress={cerrarEsteLocal}>
         <Ionicons name="trash-outline" size={18} color={COLORS.redText} />
         <View style={{ flex: 1 }}>
           <Text style={s.cuentaBorrarT}>Cerrar este local</Text>
-          <Text style={s.cuentaBorrarD}>Deja de aparecer, se cancelan las citas futuras y se vacía la fila. Se avisa a clientes y equipo. Los barberos que alquilan conservan su cuenta.</Text>
+          <Text style={s.cuentaBorrarD}>Deja de aparecer, se cancelan las citas futuras y se vacía la fila. Avísale tú a tu gente. Los barberos que alquilan conservan su cuenta.</Text>
+        </View>
+      </TouchableOpacity>
+      <TouchableOpacity style={s.cuentaBorrar} onPress={eliminarMiCuenta} accessibilityRole="button">
+        <Ionicons name="person-remove-outline" size={18} color={COLORS.redText} />
+        <View style={{ flex: 1 }}>
+          <Text style={s.cuentaBorrarT}>Eliminar mi cuenta</Text>
+          <Text style={s.cuentaBorrarD}>Borra tus datos. Si nadie más administra el local, también se cierra.</Text>
         </View>
       </TouchableOpacity>
       </>)}

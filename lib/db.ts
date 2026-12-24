@@ -1,5 +1,5 @@
 import { supabase } from './supabase'
-import { fechaISOLocal } from './format'
+import { fechaISOLocal, horasLegibles } from './format'
 import type { TipoServicio } from '../types'
 
 const T = (tabla: string) => `turno_${tabla}`
@@ -516,7 +516,7 @@ export async function getPerfilesNegocio(negocio_id: string, opts?: { soloAlDia?
       ...p,
       rol: rol[p.usuario_id] ?? null,
       fila_abierta: abierta[p.id]?.abierta ?? null,
-      fila_motivo: abierta[p.id]?.motivo ?? null,
+      fila_motivo: horasLegibles(abierta[p.id]?.motivo ?? null),
     }))
 }
 
@@ -581,14 +581,16 @@ export type EstadoBarbero = {
 export async function getEstadoBarbero(perfil_id: string): Promise<EstadoBarbero | null> {
   const { data, error } = await supabase.rpc('turno_estado_barbero', { p_perfil: perfil_id })
   if (error) throw error
-  return ((data && data[0]) ?? null) as EstadoBarbero | null
+  const e = ((data && data[0]) ?? null) as EstadoBarbero | null
+  return e && { ...e, fila_motivo: horasLegibles(e.fila_motivo) }
 }
 
 /** El mismo estado para todo el equipo, de una consulta. */
 export async function getEstadoLocal(negocio_id: string) {
   const { data, error } = await supabase.rpc('turno_estado_local', { p_negocio: negocio_id })
   if (error) throw error
-  return (data ?? []) as (EstadoBarbero & { perfil_id: string; barbero: string; tipo_servicio: string })[]
+  return ((data ?? []) as (EstadoBarbero & { perfil_id: string; barbero: string; tipo_servicio: string })[])
+    .map(e => ({ ...e, fila_motivo: horasLegibles(e.fila_motivo) }))
 }
 
 /** Reglas de tiempo propias del barbero autónomo. Pasar null en un campo
@@ -1392,7 +1394,9 @@ export async function salirDeCola(cola_id: string) {
 
 // PREFERENCIAS
 export async function getPreferenciasCliente(usuario_id: string, negocio_id: string) {
-  const { data } = await supabase.from(T('preferencias_cliente')).select('*').eq('usuario_id', usuario_id).eq('negocio_id', negocio_id).maybeSingle()
+  // El fallo se lanza: «no tiene alergias» y «no pude leerlas» no son lo mismo.
+  const { data, error } = await supabase.from(T('preferencias_cliente')).select('*').eq('usuario_id', usuario_id).eq('negocio_id', negocio_id).maybeSingle()
+  if (error) throw error
   return data
 }
 
@@ -1481,7 +1485,8 @@ export async function getClientesDelLocalAdmin(negocio_id: string): Promise<{ li
 
 // Notas privadas a nivel persona (siguen al barbero entre locales).
 export async function getNotaBarbero(usuario_barbero_id: string, cliente_id: string) {
-  const { data } = await supabase.from(T('notas_barbero')).select('nota').eq('usuario_barbero_id', usuario_barbero_id).eq('cliente_id', cliente_id).maybeSingle()
+  const { data, error } = await supabase.from(T('notas_barbero')).select('nota').eq('usuario_barbero_id', usuario_barbero_id).eq('cliente_id', cliente_id).maybeSingle()
+  if (error) throw error
   return data?.nota || ''
 }
 export async function guardarNotaBarbero(usuario_barbero_id: string, cliente_id: string, nota: string) {
@@ -1614,6 +1619,18 @@ export async function getStatsPeriodoPerfil(perfil_id: string, desde: string, ha
   return mapPeriodo(data)
 }
 
+/** El servidor entrega 1.000 filas como mucho, pidas las que pidas, y sin avisar:
+ *  un local con más visitas veía un total recortado. Se piden por tandas. */
+async function todas(tanda: (a: number, b: number) => PromiseLike<{ data: any[] | null; error: any }>): Promise<any[]> {
+  const out: any[] = []
+  for (;;) {
+    const { data, error } = await tanda(out.length, out.length + 999)
+    if (error) throw error
+    out.push(...(data ?? []))
+    if ((data ?? []).length < 1000) return out
+  }
+}
+
 /**
  * Las visitas de UNA silla entre dos fechas, una por fila.
  *
@@ -1624,13 +1641,10 @@ export async function getStatsPeriodoPerfil(perfil_id: string, desde: string, ha
  * período, así que esto no enseña nada que aquel no contara ya.
  */
 export async function getVisitasPerfil(perfil_id: string, desde: string, hasta: string) {
-  const { data, error } = await supabase.from(T('historial_visitas'))
+  return todas((a, b) => supabase.from(T('historial_visitas'))
     .select('id, fecha, origen, precio_cobrado, cliente_id, servicio_id, created_at, turno_servicios(nombre)')
     .eq('perfil_id', perfil_id).gte('fecha', desde).lte('fecha', hasta)
-    .order('fecha', { ascending: false }).order('created_at', { ascending: false })
-    .limit(5000)
-  if (error) throw error
-  return data || []
+    .order('fecha', { ascending: false }).order('created_at', { ascending: false }).order('id').range(a, b))
 }
 
 /**
@@ -1643,13 +1657,10 @@ export async function getVisitasPerfil(perfil_id: string, desde: string, hasta: 
  * visitas, con `getStatsPeriodoNegocio`.
  */
 export async function getVisitasNegocio(negocio_id: string, desde: string, hasta: string) {
-  const { data, error } = await supabase.from(T('historial_visitas'))
+  return todas((a, b) => supabase.from(T('historial_visitas'))
     .select('id, fecha, origen, precio_cobrado, cliente_id, perfil_id, turno_servicios(nombre), turno_perfiles(usuario_id, turno_usuarios(nombre))')
     .eq('negocio_id', negocio_id).gte('fecha', desde).lte('fecha', hasta)
-    .order('fecha', { ascending: false })
-    .limit(10000)
-  if (error) throw error
-  return data || []
+    .order('fecha', { ascending: false }).order('id').range(a, b))
 }
 
 // ── CICLO DE VIDA · bajas lógicas (nunca se borra historial) ──────────────────
@@ -1675,6 +1686,22 @@ export async function cerrarLocal(negocio_id: string) {
 }
 /** Eliminar la cuenta (requisito de tiendas): baja lógica + anonimización. */
 export async function eliminarCuenta() {
+  // Un local no puede quedar abierto sin nadie que lo administre: si es la única
+  // persona que lo lleva, se cierra antes.
+  const yo = await getMiUsuario()
+  if (yo) {
+    for (const m of (await getMisMembresias(yo.id)).filter((x: any) => x.rol === 'dueno')) {
+      const { data, error } = await supabase.from(T('membresias')).select('usuario_id')
+        .eq('negocio_id', m.negocio_id).eq('rol', 'dueno').eq('activo', true)
+      if (error) throw error
+      if (!(data ?? []).some((x: any) => x.usuario_id !== yo.id)) await cerrarLocal(m.negocio_id)
+    }
+  }
+  // Las preferencias llevan las alergias: son salud, y no se quedan atrás.
+  if (yo) {
+    const { error } = await supabase.from(T('preferencias_cliente')).delete().eq('usuario_id', yo.id)
+    if (error) throw error
+  }
   const { error } = await supabase.rpc('turno_eliminar_cuenta')
   if (error) throw error
 }

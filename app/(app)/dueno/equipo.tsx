@@ -181,7 +181,7 @@ export default function Equipo() {
         {solicitudes.length > 0 && (
           <View style={s.solicitudes}>
             <Text style={s.solT}>
-              {solicitudes.length === 1 ? 'Una solicitud' : `${solicitudes.length} SOLICITUDES`}
+              {solicitudes.length === 1 ? 'Una solicitud' : `${solicitudes.length} solicitudes`}
             </Text>
             {solicitudes.map((p: any) => (
               <View key={p.id} style={s.sol}>
@@ -213,7 +213,7 @@ export default function Equipo() {
               <TouchableOpacity style={{ flex: 1, minWidth: 0 }} onPress={() => abrir(p)} activeOpacity={0.7} accessibilityRole="button">
                 <View style={s.nombreFila}>
                   <Text style={s.nombre} numberOfLines={1}>{p.turno_usuarios?.nombre ?? 'Profesional'}</Text>
-                  {tu && <Text style={s.tu}>TÚ</Text>}
+                  {tu && <Text style={s.tu}>(tú)</Text>}
                 </View>
                 <View style={s.chips}>
                   {!!ROL[p.rol] && <Text style={[s.chip, p.rol === 'barbero_renta' && s.chipAzul]}>{ROL[p.rol]}</Text>}
@@ -303,7 +303,7 @@ const s = StyleSheet.create({
   sol: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 11, borderTopWidth: 1, borderTopColor: SOBRE.tinta.linea },
   solNombre: { fontFamily: FONTS.semibold, fontSize: 15, color: SOBRE.tinta.t1 },
   solMeta: { fontFamily: FONTS.regular, fontSize: 13, color: SOBRE.tinta.t2, marginTop: 2 },
-  solNo: { width: 44, height: 44, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.6)', alignItems: 'center', justifyContent: 'center', borderRadius: 22 },
+  solNo: { width: 44, height: 44, borderWidth: 1.5, borderColor: SOBRE.tinta.t2, alignItems: 'center', justifyContent: 'center', borderRadius: 22 },
   solSi: { height: 44, paddingHorizontal: 16, backgroundColor: BOTON_CLARO.fondo, alignItems: 'center', justifyContent: 'center', minWidth: 92, borderRadius: RADIO.boton, borderWidth: 0 },
   solSiT: { fontFamily: FONTS.semibold, fontSize: 15, color: BOTON_CLARO.texto },
   fila: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 13, borderTopWidth: 1, borderTopColor: GLASS.border },

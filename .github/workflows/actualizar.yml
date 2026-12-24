@@ -58,8 +58,17 @@ jobs:
       # un código por correo. Publicar desde un commit bueno es la marcha atrás.
       - name: Volver a un commit concreto
         if: inputs.desde != ''
+        env:
+          DESDE: ${{ inputs.desde }}
         run: |
-          git checkout --force "${{ inputs.desde }}"
+          version_de_hoy=$(node -p 'require("./app.json").expo.version')
+          git checkout --force "$DESDE" --
+          # Otra versión = otro runtime: los teléfonos de hoy ni la mirarían.
+          version_vieja=$(node -p 'require("./app.json").expo.version')
+          if [ "$version_vieja" != "$version_de_hoy" ]; then
+            echo "::error::Ese commit es de la $version_vieja y el APK actual es de la $version_de_hoy: no le llegaría a nadie."
+            exit 1
+          fi
           echo "Publicando desde $(git rev-parse --short HEAD): $(git log -1 --pretty=%s)"
       - uses: actions/setup-node@v4
         with:
@@ -88,9 +97,11 @@ jobs:
       # Se leen de eas.json en vez de repetirlas para que no puedan divergir de
       # las que usa el APK: si divergen, el teléfono habla con otro servidor.
       - name: Variables de la app (las mismas que compila el APK)
+        env:
+          CANAL: ${{ inputs.canal }}
         run: |
           node -e '
-            const perfil = "${{ inputs.canal }}";
+            const perfil = process.env.CANAL;
             const env = (require("./eas.json").build[perfil] || {}).env || {};
             const req = ["EXPO_PUBLIC_SUPABASE_URL", "EXPO_PUBLIC_SUPABASE_ANON_KEY"];
             const falta = req.filter(k => !env[k]);
@@ -110,17 +121,22 @@ jobs:
         run: npx tsc --noEmit
 
       - name: Publicar
+        env:
+          CANAL: ${{ inputs.canal }}
+          MENSAJE: ${{ inputs.mensaje }}
         run: |
-          eas update --branch "${{ inputs.canal }}" \
-            --message "${{ inputs.mensaje }}" --non-interactive
+          eas update --branch "$CANAL" --message "$MENSAJE" --non-interactive
 
       - name: Resumen
-        if: always()
+        if: success()
+        env:
+          CANAL: ${{ inputs.canal }}
+          MENSAJE: ${{ inputs.mensaje }}
         run: |
           {
-            echo "## Actualización publicada en \`${{ inputs.canal }}\`"
+            echo "## Actualización publicada en \`$CANAL\`"
             echo ""
-            echo "${{ inputs.mensaje }}"
+            echo "$MENSAJE"
             echo ""
-            echo "Abre y cierra la app dos veces: la primera la descarga, la segunda la aplica."
+            echo "Abre la app con WiFi y déjala abierta unos minutos: avisa cuando está lista."
           } >> "$GITHUB_STEP_SUMMARY"

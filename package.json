@@ -26,10 +26,7 @@
     "test:db:clientes": "psql \"$DATABASE_URL\" -v ON_ERROR_STOP=0 -f supabase/tests/clientes_dueno.test.sql"
   },
   "dependencies": {
-    "@expo-google-fonts/anton": "^0.4.2",
     "@expo-google-fonts/archivo": "^0.4.2",
-    "@expo-google-fonts/geist": "^0.4.2",
-    "@expo-google-fonts/geist-mono": "^0.4.3",
     "@expo/vector-icons": "^15.0.2",
     "@react-native-async-storage/async-storage": "2.2.0",
     "@supabase/supabase-js": "^2.39.0",
@@ -37,7 +34,6 @@
     "date-fns": "^3.0.0",
     "expo": "~55.0.0",
     "expo-asset": "~55.0.17",
-    "expo-blur": "~55.0.14",
     "expo-constants": "~55.0.16",
     "expo-font": "~55.0.8",
     "expo-image-picker": "~55.0.20",

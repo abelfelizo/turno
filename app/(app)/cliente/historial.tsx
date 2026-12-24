@@ -33,7 +33,7 @@ function diaCorto(iso?: string | null): string | null {
 }
 
 const PALABRA: Record<number, string> = {
-  1: 'MALO', 2: 'Regular', 3: 'BIEN', 4: 'Muy bueno', 5: 'Excelente',
+  1: 'Malo', 2: 'Regular', 3: 'Bien', 4: 'Muy bueno', 5: 'Excelente',
 }
 
 /** El que más se repite. Un solo recorrido: la lista puede ser larga. */
@@ -150,7 +150,7 @@ export default function Historial() {
                     <Text style={s.numL}>visitas</Text>
                   </View>
                   <View style={s.num}>
-                    <Text style={s.numN}>{dinero(totalGastado, moneda)}</Text>
+                    <Text style={s.numN} numberOfLines={1} adjustsFontSizeToFit>{dinero(totalGastado, moneda)}</Text>
                     <Text style={s.numL}>gastado</Text>
                   </View>
                 </View>
@@ -181,7 +181,7 @@ export default function Historial() {
               <View style={s.dia}>
                 <Text style={s.diaN}>{item.fecha ? fechaDeISO(item.fecha).getDate() : '—'}</Text>
                 <Text style={s.diaM}>
-                  {item.fecha ? fechaDeISO(item.fecha).toLocaleDateString('es', { month: 'short' }).replace('.', '').toUpperCase() : ''}
+                  {item.fecha ? fechaDeISO(item.fecha).toLocaleDateString('es', { month: 'short' }).replace('.', '') : ''}
                 </Text>
               </View>
               <View style={{ flex: 1, minWidth: 0 }}>
@@ -264,7 +264,7 @@ const s = StyleSheet.create({
   sec: { fontFamily: FONTS.semibold, fontSize: 13, color: COLORS.textMid, marginTop: 20, marginBottom: 2 },
   nums: { flexDirection: 'row', gap: 14 },
   num: { flex: 1, paddingVertical: 13, paddingRight: 10, borderTopWidth: 1, borderTopColor: GLASS.hairline },
-  numN: { fontFamily: FONTS.monoBold, fontSize: 30, lineHeight: 32, color: COLORS.ink },
+  numN: { fontFamily: FONTS.monoBold, fontSize: 26, lineHeight: 32, color: COLORS.ink },
   numSm: { fontFamily: FONTS.semibold, fontSize: 15, color: COLORS.ink, lineHeight: 32 },
   numL: { fontFamily: FONTS.regular, fontSize: 12, color: COLORS.textLight, marginTop: 3 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: 'transparent' },

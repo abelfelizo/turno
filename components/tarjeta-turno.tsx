@@ -12,6 +12,7 @@
  * EL POSTE mide lo que falta: sube cada vez que atienden a alguien delante de
  * ti, y lleno y girando significa que te toca.
  */
+import { rato } from '../lib/silla'
 import { View, Text, StyleSheet, TouchableOpacity, Animated } from 'react-native'
 import { useEffect, useRef, useState } from 'react'
 import { Ionicons } from '@expo/vector-icons'
@@ -236,7 +237,7 @@ function SinTurno(p: Props) {
         <Text style={[s.estadoT, { color: rotulo.color }]}>{rotulo.texto}</Text>
         {p.desconectado && (
           <Text style={s.estadoDer} numberOfLines={1}>
-            {p.desdeMin != null ? `Datos de hace ${p.desdeMin} min` : 'Último dato conocido'}
+            {p.desdeMin != null ? `Datos de hace ${rato(p.desdeMin)}` : 'Último dato conocido'}
           </Text>
         )}
       </View>
@@ -332,7 +333,7 @@ function ConTurno(p: Props) {
 
       {p.desconectado && (
         <Aviso icono="cloud-offline-outline">
-          Sin conexión. Tu turno sigue en pie{p.desdeMin != null ? `; esto es de hace ${p.desdeMin} min` : ''}.
+          Sin conexión. Tu turno sigue en pie{p.desdeMin != null ? `; esto es de hace ${rato(p.desdeMin)}` : ''}.
         </Aviso>
       )}
       {pausado && (

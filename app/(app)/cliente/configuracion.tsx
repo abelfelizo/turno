@@ -40,8 +40,7 @@ export default function Configuracion() {
 
   // Sin `.catch` va `getMiUsuario`: es de quién es esta cuenta. Tapado con
   // `null`, la pantalla se pintaba entera con el nombre vacío, sin foto y sin
-  // teléfono — parecía una cuenta recién hecha o a medio borrar. Las
-  // preferencias sí lo llevan: son de un local, y no tenerlas no impide nada.
+  // teléfono — parecía una cuenta recién hecha o a medio borrar.
   const cargar = useCallback(async () => {
    try {
     setFallo(false)
@@ -49,7 +48,8 @@ export default function Configuracion() {
     const u = await getMiUsuario()
     setUsuario(u)
     if (u && ss?.negocio_id) {
-      const pr = await getPreferenciasCliente(u.id, ss.negocio_id).catch(() => null)
+      // Tampoco se tapa: con los campos en blanco, guardar borraría las alergias.
+      const pr = await getPreferenciasCliente(u.id, ss.negocio_id)
       if (pr) {
         setPTipo(pr.tipo_corte ?? ''); setPBarba(pr.barba ?? '')
         setPAlergias(pr.alergias ?? ''); setPNotas(pr.notas ?? '')
@@ -183,6 +183,15 @@ export default function Configuracion() {
         {!avisosOn && <Ionicons name="chevron-forward" size={18} color={COLORS.textLight} />}
       </TouchableOpacity>
 
+      <TouchableOpacity style={s.cuentaFila} onPress={() => router.push('/privacidad')} accessibilityRole="button">
+        <View style={s.cuentaIcono}><Ionicons name="shield-checkmark-outline" size={18} color={COLORS.textMid} /></View>
+        <View style={{ flex: 1 }}>
+          <Text style={s.cuentaT}>Privacidad</Text>
+          <Text style={s.cuentaD}>Qué guardamos, para qué y quién lo ve.</Text>
+        </View>
+        <Ionicons name="chevron-forward" size={18} color={COLORS.textLight} />
+      </TouchableOpacity>
+
       <Text style={[s.sec, { marginTop: 22 }]}>Sin vuelta atrás</Text>
       <TouchableOpacity style={s.cuentaBorrar} onPress={eliminarMiCuenta}>
         <Ionicons name="trash-outline" size={18} color={COLORS.redText} />
@@ -198,7 +207,7 @@ export default function Configuracion() {
 function Campo({ label, ...props }: any) {
   return (
     <View style={{ marginTop: 13 }}>
-      <Text style={s.campoLbl}>{String(label).toUpperCase()}</Text>
+      <Text style={s.campoLbl}>{label}</Text>
       <TextInput
         style={[s.campo, props.multiline && { height: undefined, minHeight: 88, paddingVertical: 14, borderRadius: 18, textAlignVertical: 'top' }]}
         placeholderTextColor={COLORS.textLight} selectionColor={COLORS.ink}

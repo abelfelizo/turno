@@ -133,6 +133,13 @@ export function hora12(t?: string | null): string {
   return `${h12}:${String(m).padStart(2, '0')} ${suf}`
 }
 
+/** Un rato en palabras: «45 min», «1 h 20 min». «803 min» no le dice nada a nadie. */
+export function rato(min: number): string {
+  if (min < 60) return `${min} min`
+  const h = Math.floor(min / 60), m = min % 60
+  return m ? `${h} h ${m} min` : `${h} h`
+}
+
 /** «3:30», sin AM/PM: en la cifra grande el sufijo sobra y la ensancha. */
 export function horaCorta(t?: string | null): string {
   if (!t) return ''
@@ -275,7 +282,7 @@ export function modoDeSilla(d: DatosSilla): ModoSilla {
     codigo: m.codigo + '+S19',
     estado: 'Sin conexión',
     senal: 'ambar',
-    derecha: d.desdeMin != null ? `Datos de hace ${d.desdeMin} min` : 'Último dato conocido',
+    derecha: d.desdeMin != null ? `Datos de hace ${rato(d.desdeMin)}` : 'Último dato conocido',
     cifraSenal: m.cifra ? 'tenue' : m.cifraSenal,
     botones: m.botones.map(b => ({ ...b, tipo: 'apagado' as const })),
     nota: 'Los botones vuelven cuando vuelva la red.',
@@ -308,7 +315,7 @@ function elegir(d: DatosSilla): ModoSilla {
       titular: nombreDe(llamado),
       desde: desde ?? undefined, lleno: lleva != null && dura ? Math.min(1, lleva / dura) : 0,
       cifra: lleva == null ? undefined : `${lleva} min`, cifraSenal: 'blanco',
-      rotulo: pasado ? `${-quedan} min más de lo previsto` : dura ? `Suele durar ${dura} min` : undefined,
+      rotulo: pasado ? `${rato(-quedan)} más de lo previsto` : dura ? `Suele durar ${dura} min` : undefined,
       cuerpo: servicio,
       botones: [{ texto: 'Terminar', accion: 'terminar', tipo: 'claro' }],
     }
@@ -500,7 +507,7 @@ function elegir(d: DatosSilla): ModoSilla {
     ...base, codigo: 'S2', estado: 'Sigue', senal: 'ok',
     derecha: `${esperando} esperando${presentes ? ` · ${presentes} aquí` : ''}`,
     titular: nombreDe(sig),
-    cuerpo: `${sig?.turno_servicios?.nombre ?? 'Servicio'}${espera != null ? ` · lleva ${espera} min esperando` : ''}${camino}`,
+    cuerpo: `${sig?.turno_servicios?.nombre ?? 'Servicio'}${espera != null ? ` · lleva ${rato(espera)} esperando` : ''}${camino}`,
     botones,
     nota: d.captaSolo ? (wi.puede ? undefined : wi.porQue) : llama ? undefined : notaLocal,
   }

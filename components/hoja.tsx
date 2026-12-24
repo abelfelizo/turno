@@ -32,6 +32,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { GLASS, RADIO } from '../constants'
 import { useArrastrarParaCerrar, Agarre } from './gestos'
 
+/**
+ * Una alerta DESPUÉS de cerrar la hoja. En iPhone no se puede presentar mientras
+ * la hoja todavía baja: no sale nada, y el botón parece roto.
+ */
+export function trasCerrar(fn: () => void) {
+  if (Platform.OS === 'ios') setTimeout(fn, 450); else fn()
+}
+
 export default function Hoja({ visible, onClose, children }: {
   visible: boolean
   onClose: () => void

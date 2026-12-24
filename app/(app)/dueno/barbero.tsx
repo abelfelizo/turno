@@ -8,6 +8,8 @@ import { enviarPush } from '../../../lib/notificaciones'
 import { hora12 } from '../../../lib/format'
 import { COLORS, FONTS, GLASS, RADIO } from '../../../constants'
 import { Display, NoCargo } from '../../../components/ui'
+import { useRecargaAlEnfocar } from '../../../lib/recarga'
+import HorarioDeUnDia, { type HorarioDia } from '../../../components/horario-dia'
 import Hoja from '../../../components/hoja'
 import Resenas from '../../../components/resenas'
 import { useGestoVolver } from '../../../components/gestos'
@@ -29,7 +31,16 @@ const DIAS = [
  * Escribe sobre el perfil del empleado; RLS lo permite por ser dueño del local
  * (`turno_perfil_admin`), no por ser el perfil.
  */
+/**
+ * Una ficha por persona: la pestaña no se desmonta, y sin la clave la ficha de
+ * Beto se veía —y se guardaba— con el nombre de Dana mientras cargaba.
+ */
 export default function BarberoDelLocal() {
+  const { perfil } = useLocalSearchParams<{ perfil: string }>()
+  return <Ficha key={perfil} />
+}
+
+function Ficha() {
   // El hueco de arriba lo dice el sistema, no un número: en un teléfono con
   // isla dinámica 72 px se quedaban cortos y en uno sin muesca sobraban.
   const insets = useSafeAreaInsets()
@@ -52,7 +63,6 @@ export default function BarberoDelLocal() {
   const [svBusy, setSvBusy] = useState(false)
 
   const [hrModal, setHrModal] = useState<null | { n: number; h?: any }>(null)
-  const [hrIni, setHrIni] = useState(9); const [hrFin, setHrFin] = useState(19); const [hrBuf, setHrBuf] = useState(10)
   const [hrBusy, setHrBusy] = useState(false)
   const [modBusy, setModBusy] = useState(false)
   // Suspensión y baja: las dos decisiones sobre ESTA persona, aquí y no en la
@@ -104,7 +114,8 @@ export default function BarberoDelLocal() {
       setLoading(false)
     }
   }, [perfil])
-  useEffect(() => { cargar() }, [cargar])
+  // Al volver a la pestaña se recarga: la ficha enseñaba precios de antes.
+  useRecargaAlEnfocar(cargar)
 
   function abrirServicio(sv?: any) {
     setSvNombre(sv?.nombre ?? ''); setSvDur(String(sv?.duracion_min ?? 30)); setSvPrecio(String(sv?.precio ?? ''))
@@ -130,20 +141,15 @@ export default function BarberoDelLocal() {
 
   function horarioDe(n: number) { return horarios.find(h => h.dia_semana === n) }
   function abrirHorario(n: number) {
-    const h = horarioDe(n)
-    setHrIni(h ? Number(String(h.hora_inicio).slice(0, 2)) : 9)
-    setHrFin(h ? Number(String(h.hora_fin).slice(0, 2)) : 19)
-    setHrBuf(h?.tiempo_entre_clientes ?? 0)
-    setHrModal({ n, h })
+    setHrModal({ n, h: horarioDe(n) })
   }
-  async function aplicarHorario(activo: boolean) {
+  async function aplicarHorario(datos: HorarioDia) {
     if (!hrModal) return
     setHrBusy(true)
     try {
       await guardarHorario({
         id: hrModal.h?.id, perfil_id: perfil, dia_semana: hrModal.n,
-        hora_inicio: `${String(hrIni).padStart(2, '0')}:00`, hora_fin: `${String(hrFin).padStart(2, '0')}:00`,
-        tiempo_entre_clientes: hrBuf, activo,
+        ...datos,
       })
       setHrModal(null); cargar()
     } catch (e: any) { Alert.alert('No se pudo guardar', e.message ?? 'Intenta de nuevo.') }
@@ -363,7 +369,7 @@ export default function BarberoDelLocal() {
           <TouchableOpacity key={d.n} style={s.dia} onPress={() => abrirHorario(d.n)} disabled={!puedoEditarle}>
             <Text style={s.diaL}>{d.l}</Text>
             <Text style={[s.diaH, !abierto && { color: COLORS.textLight }]}>
-              {abierto ? `${hora12(h.hora_inicio)} – ${hora12(h.hora_fin)}` : 'Cerrado'}
+              {abierto ? `${hora12(h.hora_inicio)} – ${hora12(h.hora_fin)}${h.hora_fin < h.hora_inicio ? ' (día siguiente)' : ''}` : 'Cerrado'}
             </Text>
           </TouchableOpacity>
         )
@@ -449,33 +455,9 @@ export default function BarberoDelLocal() {
             <TouchableOpacity onPress={() => setSvModal(null)}><Text style={s.cerrar}>Cancelar</Text></TouchableOpacity>
       </Hoja>
 
-      <Hoja visible={!!hrModal} onClose={() => setHrModal(null)}>
-            <Display size={22}>{DIAS.find(d => d.n === hrModal?.n)?.l}</Display>
-            <Text style={s.flabel}>Abre</Text>
-            <Paso valor={hora12(`${String(hrIni).padStart(2, '0')}:00`)} menos={() => setHrIni(Math.max(0, hrIni - 1))} mas={() => setHrIni(Math.min(23, hrIni + 1))} />
-            <Text style={s.flabel}>Cierra</Text>
-            <Paso valor={hora12(`${String(hrFin).padStart(2, '0')}:00`)} menos={() => setHrFin(Math.max(hrIni + 1, hrFin - 1))} mas={() => setHrFin(Math.min(24, hrFin + 1))} />
-            <Text style={s.flabel}>Minutos entre clientes</Text>
-            <Paso valor={`${hrBuf} min`} menos={() => setHrBuf(Math.max(0, hrBuf - 5))} mas={() => setHrBuf(Math.min(60, hrBuf + 5))} />
-            <TouchableOpacity style={s.btn} onPress={() => aplicarHorario(true)} disabled={hrBusy}>
-              {hrBusy ? <ActivityIndicator color={COLORS.onInk} /> : <Text style={s.btnT}>Guardar</Text>}
-            </TouchableOpacity>
-            <TouchableOpacity onPress={() => aplicarHorario(false)} disabled={hrBusy}>
-              <Text style={s.cerrarRojo}>Marcar cerrado este día</Text>
-            </TouchableOpacity>
-            <TouchableOpacity onPress={() => setHrModal(null)}><Text style={s.cerrar}>Cancelar</Text></TouchableOpacity>
-      </Hoja>
+      <HorarioDeUnDia visible={!!hrModal} dia={DIAS.find(d => d.n === hrModal?.n)?.l ?? ''} actual={hrModal?.h}
+        ocupado={hrBusy} onCerrar={() => setHrModal(null)} onGuardar={aplicarHorario} />
     </ScrollView></View>
-  )
-}
-
-function Paso({ valor, menos, mas }: { valor: string; menos: () => void; mas: () => void }) {
-  return (
-    <View style={s.stepRow}>
-      <TouchableOpacity style={s.stepBtn} onPress={menos}><Text style={s.stepT}>−</Text></TouchableOpacity>
-      <Text style={s.stepVal}>{valor}</Text>
-      <TouchableOpacity style={s.stepBtn} onPress={mas}><Text style={s.stepT}>+</Text></TouchableOpacity>
-    </View>
   )
 }
 

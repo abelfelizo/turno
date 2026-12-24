@@ -1,9 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'expo-router'
 import { Alert, TouchableOpacity, Text, StyleSheet } from 'react-native'
 import { OnbScreen, Campo, BotonPrimario } from '../../components/onb'
 import { borrador, resetBorrador } from '../../lib/onboarding'
-import { guardarPreferencias, getMiUsuario } from '../../lib/db'
+import { guardarPreferencias, getMiUsuario, getPreferenciasCliente } from '../../lib/db'
 import { COLORS, SOBRE } from '../../constants'
 
 export default function ClientePrefs() {
@@ -14,10 +14,28 @@ export default function ClientePrefs() {
   const [notas, setNotas] = useState('')
   const [cargando, setCargando] = useState(false)
 
+  // Quien vuelve a un local ya tenía preferencias: sin cargarlas, guardar esta
+  // pantalla en blanco le borraba las alergias.
+  const [leidas, setLeidas] = useState(false)
+  async function leer() {
+    const u = await getMiUsuario()
+    if (u && borrador.negocioId) {
+      const p = await getPreferenciasCliente(u.id, borrador.negocioId)
+      if (p) { setTipoCorte(p.tipo_corte ?? ''); setBarba(p.barba ?? ''); setAlergias(p.alergias ?? ''); setNotas(p.notas ?? '') }
+    }
+    setLeidas(true)
+  }
+  useEffect(() => { leer().catch(() => {}) }, [])
+
   async function guardar(saltar: boolean) {
     setCargando(true)
     try {
       if (!saltar) {
+        if (!leidas) {
+          await leer()
+          Alert.alert('Revisa tus preferencias', 'Acabamos de cargar las que ya tenías. Míralas y vuelve a guardar.')
+          return
+        }
         const usuario = await getMiUsuario()
         if (usuario && borrador.negocioId) {
           await guardarPreferencias({
