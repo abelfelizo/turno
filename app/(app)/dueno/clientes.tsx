@@ -53,6 +53,9 @@ export default function ClientesDelLocal() {
   const [moneda, setMoneda] = useState('')
   const [clientes, setClientes] = useState<any[]>([])
   const [delLocal, setDelLocal] = useState(true)
+  // Con la renta, las visitas a otras sillas no son asunto del casero: no
+  // aparecen, y «nunca ha venido» sería falso de quien viene cada semana.
+  const [renta, setRenta] = useState(false)
   const [seg, setSeg] = useState<'todos' | 'recuperar'>('todos')
   const [orden, setOrden] = useState<Orden>('recientes')
   const [buscar, setBuscar] = useState('')
@@ -73,7 +76,7 @@ export default function ClientesDelLocal() {
         getClientesDelLocalAdmin(ss.negocio_id),
         getNegocioById(ss.negocio_id).catch(() => null),
       ])
-      setClientes(cl.lista); setDelLocal(cl.delLocal); setMoneda((neg as any)?.moneda ?? '')
+      setClientes(cl.lista); setDelLocal(cl.delLocal); setMoneda((neg as any)?.moneda ?? ''); setRenta((neg as any)?.tipo === 'espacios_rentados')
     } catch {
       setFallo(true)
     } finally {
@@ -128,7 +131,7 @@ export default function ClientesDelLocal() {
   if (fallo) return <View style={s.center}><NoCargo que="los clientes del local" onReintentar={() => { setLoading(true); void correr() }} /></View>
 
   const linea = (c: any) => c.visitas === 0
-    ? `${delLocal ? 'Nunca ha venido' : 'Sin visitas en tu silla'}${c.desde ? ` · se unió el ${fechaCorta(c.desde)}` : ''}`
+    ? `${delLocal && !renta ? 'Nunca ha venido' : 'Sin visitas en tu silla'}${c.desde ? ` · se unió el ${fechaCorta(c.desde)}` : ''}`
     : [`${c.visitas} ${c.visitas === 1 ? 'visita' : 'visitas'}`, `última el ${fechaCorta(c.ultima)}`, c.barbero ? `con ${c.barbero.split(' ')[0]}` : null]
         .filter(Boolean).join(' · ')
 

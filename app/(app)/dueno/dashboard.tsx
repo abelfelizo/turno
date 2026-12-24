@@ -45,11 +45,25 @@ const ESTADO_TURNO: Record<string, { l: string; c: string }> = {
   atendiendo: { l: 'En la silla', c: COLORS.redText },
 }
 
-/** Una línea que diga lo que está pasando en esa silla ahora mismo. */
-function estadoTexto(e: any): string {
+/** «Ya llegó» manda sobre el estado: quien está de pie en el local no viene en camino. */
+function estadoTurno(q: any): { l: string; c: string } {
+  if (q?.llego_at && (q.estado === 'llamado' || q.estado === 'en_camino')) return { l: 'Ya llegó', c: COLORS.green }
+  if (q?.estado === 'en_fila' && (q.llego_at || q.tipo_cola === 'fisica')) return { l: 'En el local', c: COLORS.green }
+  return ESTADO_TURNO[q?.estado] ?? ESTADO_TURNO.en_fila
+}
+
+/**
+ * Una línea que diga lo que está pasando en esa silla ahora mismo.
+ *
+ * El servidor marca «atendiendo» también cuando solo lo llamaron o hay una hora
+ * bloqueada: con la fila delante se puede decir cuál de las tres es.
+ */
+function estadoTexto(e: any, llamado?: any): string {
   if (!e) return 'No aparece'
-  if (e.estado === 'descanso') return e.hasta ? `En pausa · vuelve ${hora12(e.hasta)}` : 'En descanso'
+  if (e.estado === 'descanso') return e.hasta ? `En pausa · vuelve ${hora12(e.hasta)}` : 'En pausa'
   if (e.estado === 'inactivo') return 'Inactivo'
+  if (llamado) return llamado.llego_at ? `${llamado.turno_usuarios?.nombre ?? 'Su cliente'} ya llegó` : `Llamó a ${llamado.turno_usuarios?.nombre ?? 'su cliente'}`
+  if (e.estado === 'atendiendo' && !e.cliente && e.hasta) return `Hora bloqueada hasta las ${hora12(e.hasta)}`
   if (e.estado === 'atendiendo') return e.cliente ? `Atendiendo a ${e.cliente}` : 'Ocupada'
   return 'Libre'
 }
@@ -162,10 +176,11 @@ export default function MiLocal() {
 
   const sillas = equipo.map((p: any) => {
     const e = estados[p.id]
-    const r = e?.estado === 'atendiendo' ? relojesDeSilla(e.desde, e.fin_estimado) : null
+    const llamado = cola.find(q => q.perfil_id === p.id && (q.estado === 'llamado' || q.estado === 'en_camino'))
+    const r = e?.estado === 'atendiendo' && !llamado ? relojesDeSilla(e.desde, e.fin_estimado) : null
     const alDia = !estadosOk || !!e
     return {
-      p, e, alDia,
+      p, e, alDia, llamado,
       tu: p.id === perfilPropio,
       nombre: p.turno_usuarios?.nombre ?? 'Profesional',
       color: p.suspendido || !alDia || (e?.fila_abierta === false && e?.estado === 'libre') ? COLORS.textLight : COLOR_SILLA[e?.estado ?? 'inactivo'] ?? COLORS.textLight,
@@ -281,7 +296,7 @@ export default function MiLocal() {
               <Text style={s.meta} numberOfLines={1}>
                 {x.p.suspendido ? ['Suspendido', x.esperan ? `${x.esperan} ${x.esperan === 1 ? 'espera' : 'esperan'}: pásalos a otra silla` : null].filter(Boolean).join(' · ')
                   : !x.alDia ? 'No está al día · no aparece en la app'
-                  : [estadoTexto(x.e), x.libreA, x.cerrada ? 'fila cerrada' : null,
+                  : [estadoTexto(x.e, x.llamado), x.libreA, x.cerrada ? 'fila cerrada' : null,
                      x.esperan ? `${x.esperan} ${x.esperan === 1 ? 'espera' : 'esperan'}` : null].filter(Boolean).join(' · ')}
               </Text>
             </View>
@@ -310,14 +325,14 @@ export default function MiLocal() {
             local reparte) o marcar que no se presentó (si ya le tocó). */}
         {!apagado && (
           <>
-            <Rotulo>Quién está esperando{cola.length ? ` · ${cola.length}` : ''}</Rotulo>
+            <Rotulo>Turnos de ahora{cola.length ? ` · ${cola.length}` : ''}</Rotulo>
             {cola.length === 0 && (
               <Text style={s.vacio}>{esperando > 0
                 ? 'Cada quien lleva su propia fila. Aquí ves cuántos esperan en cada silla.'
                 : 'Nadie en la fila ahora mismo.'}</Text>
             )}
             {cola.map((c: any, i: number) => {
-              const e = ESTADO_TURNO[c.estado] ?? ESTADO_TURNO.en_fila
+              const e = estadoTurno(c)
               const sinAsignar = c.estado === 'en_fila' && !c.perfil_id
               const min = esperaDe(c)
               return (
@@ -350,7 +365,7 @@ export default function MiLocal() {
       <Hoja visible={!!sel} onClose={() => setSel(null)}>
         <Titulo>{sel?.turno_usuarios?.nombre ?? 'Turno'}</Titulo>
         <Sub>
-          {[sel?.turno_servicios?.nombre, (ESTADO_TURNO[sel?.estado] ?? ESTADO_TURNO.en_fila).l,
+          {[sel?.turno_servicios?.nombre, estadoTurno(sel).l,
             sel?.turno_perfiles?.turno_usuarios?.nombre ? `con ${sel.turno_perfiles.turno_usuarios.nombre}` : 'sin asignar'].filter(Boolean).join(' · ')}
         </Sub>
 
@@ -384,7 +399,7 @@ export default function MiLocal() {
           <>
             <Seccion>{sel?.perfil_id ? 'Pasárselo a otra silla' : 'Asignarlo sin llamar'}</Seccion>
             {candidatos(sel).filter(x => x.p.id !== sel?.perfil_id).map(x => (
-              <Opcion key={x.p.id} t={x.nombre + (x.tu ? ' (tú)' : '')} d={estadoTexto(x.e) + (x.esperan ? ` · ${x.esperan} en su fila` : '')}
+              <Opcion key={x.p.id} t={x.nombre + (x.tu ? ' (tú)' : '')} d={estadoTexto(x.e, x.llamado) + (x.esperan ? ` · ${x.esperan} en su fila` : '')}
                 disabled={ocupado} onPress={() => op(() => asignarCola(sel.id, x.p.id), 'No se pudo asignar')} />
             ))}
             {candidatos(sel).length === 0 && <Nota tono="gris">No hay ninguna silla trabajando que haga este servicio.</Nota>}

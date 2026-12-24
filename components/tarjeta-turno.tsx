@@ -237,7 +237,7 @@ function SinTurno(p: Props) {
         <Text style={[s.estadoT, { color: rotulo.color }]}>{rotulo.texto}</Text>
         {p.desconectado && (
           <Text style={s.estadoDer} numberOfLines={1}>
-            {p.desdeMin != null ? `Datos de hace ${rato(p.desdeMin)}` : 'Último dato conocido'}
+            {p.desdeMin != null ? (p.desdeMin < 1 ? 'Datos de hace un momento' : `Datos de hace ${rato(p.desdeMin)}`) : 'Último dato conocido'}
           </Text>
         )}
       </View>
@@ -333,7 +333,7 @@ function ConTurno(p: Props) {
 
       {p.desconectado && (
         <Aviso icono="cloud-offline-outline">
-          Sin conexión. Tu turno sigue en pie{p.desdeMin != null ? `; esto es de hace ${rato(p.desdeMin)}` : ''}.
+          Sin conexión. Tu turno sigue en pie{p.desdeMin != null ? `; esto es de hace ${p.desdeMin < 1 ? 'un momento' : rato(p.desdeMin)}` : ''}.
         </Aviso>
       )}
       {pausado && (
@@ -359,6 +359,17 @@ function ConTurno(p: Props) {
 
 /** TE TOCA. La única pantalla roja de la app. */
 function TeToca(p: Props) {
+  // Al llegar a cero la frase cambia: «si se acaba el tiempo» con el reloj en
+  // 0:00 deja a la persona sin saber si todavía tiene turno.
+  const [agotado, setAgotado] = useState(false)
+  const hasta = p.turno?.expiraAt
+  useEffect(() => {
+    const falta = hasta ? new Date(hasta).getTime() - Date.now() : null
+    setAgotado(falta != null && falta <= 0)
+    if (falta == null || falta <= 0) return
+    const t = setTimeout(() => setAgotado(true), falta)
+    return () => clearTimeout(t)
+  }, [hasta])
   const viene = p.turno?.estado === 'en_camino'
   const quien = p.turno?.barbero?.split(' ')[0]
   return (
@@ -374,7 +385,8 @@ function TeToca(p: Props) {
             {[quien ? `${quien} te espera` : null, p.turno?.servicio].filter(Boolean).join(' · ')}
           </Text>
           <Text style={[s.detalle, { color: SOBRE.rojo.t2 }]}>
-            {viene ? 'Avisaste que vienes. Dilo aquí en cuanto entres por la puerta.' : 'Si se acaba el tiempo, pierdes el turno.'}
+            {agotado ? 'Se acabó el tiempo. Si ya estás aquí, dilo ahora, antes de que llamen a otro.'
+              : viene ? 'Avisaste que vienes. Dilo aquí en cuanto entres por la puerta.' : 'Si se acaba el tiempo, pierdes el turno.'}
           </Text>
           {p.desconectado && <Text style={[s.detalle, { color: SOBRE.rojo.t1 }]}>Sin conexión ahora mismo.</Text>}
         </View>

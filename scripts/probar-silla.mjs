@@ -67,6 +67,8 @@ const casos = [
   ['S16', 'hora bloqueada', base({ bloqueos: [{ motivo: 'Almuerzo', hora_inicio: '14:30:00', hora_fin: '15:30:00' }] })],
   ['S17', 'hoy no trabajas', base({ enJornada: false, jornada: null })],
   ['S18', 'silla sin pagar', base({ suscripcion: { al_dia: false, quien: 'silla' } })],
+  ['S20', 'suspendido o barbería sin suscripción', base({ suscripcion: { al_dia: null, quien: 'local' }, estado: { estado: 'libre', acepta: true, acepta_fila: false, acepta_citas: false, modo: 'ambos', fila_motivo: 'no está tomando clientes ahora mismo' } })],
+  ['S9', 'sentado manda sobre la silla apagada', base({ cola: [persona('Pedro', { estado: 'atendiendo', atendiendo_at: hace(5) })], estado: { estado: 'atendiendo', acepta: true, acepta_fila: false, acepta_citas: false } })],
   ['S1+S19', 'sin conexión (sobre S1)', base({ desconectado: true, desdeMin: 3 })],
   // ── las prioridades, que es donde se equivoca uno ─────────────────────
   ['S9', 'sentado manda sobre la cita de ahora', base({ cola: [persona('Pedro', { estado: 'atendiendo', atendiendo_at: hace(5) })], citas: [cita('15:05')] })],

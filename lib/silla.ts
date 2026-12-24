@@ -282,7 +282,7 @@ export function modoDeSilla(d: DatosSilla): ModoSilla {
     codigo: m.codigo + '+S19',
     estado: 'Sin conexión',
     senal: 'ambar',
-    derecha: d.desdeMin != null ? `Datos de hace ${rato(d.desdeMin)}` : 'Último dato conocido',
+    derecha: d.desdeMin != null ? d.desdeMin < 1 ? 'Datos de hace un momento' : `Datos de hace ${rato(d.desdeMin)}` : 'Último dato conocido',
     cifraSenal: m.cifra ? 'tenue' : m.cifraSenal,
     botones: m.botones.map(b => ({ ...b, tipo: 'apagado' as const })),
     nota: 'Los botones vuelven cuando vuelva la red.',
@@ -393,6 +393,21 @@ function elegir(d: DatosSilla): ModoSilla {
         : 'La suscripción de tu barbería venció. Nadie puede pedirte turno ni cita hasta que la renueve.',
       botones: suya ? [{ texto: 'Renovar', accion: 'renovar', tipo: 'rojo' }] : [],
       nota: suya ? undefined : 'La paga tu barbería: díselo a quien la lleva.',
+    }
+  }
+
+  // ── S20 · LA SILLA, APAGADA POR LA BARBERÍA ───────────────────────────────
+  // Suspendido, o la barbería sin suscripción. Al empleado el servidor no le
+  // dice cuál de las dos (no es asunto suyo lo que debe el local), pero sí
+  // tiene que saber que no le va a entrar nadie: antes salía «Solo citas».
+  // Se reconoce porque no acepta ni fila ni citas sin haberse puesto en pausa.
+  if (d.estado && d.estado.acepta && d.estado.acepta_fila === false && d.estado.acepta_citas === false) {
+    const motivo = d.estado.fila_motivo
+    const propio = motivo && !/^no está/i.test(motivo) ? `${motivo.charAt(0).toUpperCase()}${motivo.slice(1)}. ` : ''
+    return {
+      ...base, poste: false, codigo: 'S20', estado: 'Silla apagada', senal: 'rojo',
+      cuerpo: `${propio}Nadie puede pedirte turno ni cita hasta que la barbería la active.`,
+      botones: [], nota: 'Habla con quien la administra.',
     }
   }
 
