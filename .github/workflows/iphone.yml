@@ -21,10 +21,15 @@ permissions: { contents: read }
 
 jobs:
   iphone:
-    runs-on: macos-26
+    runs-on: macos-15   # macos-26 se quedó sin máquinas libres el 24 dic
     timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
+      - name: Xcode 26 (lo exige Expo 55; en macos-15 no es el de serie)
+        run: |
+          x=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)
+          sudo xcode-select -s "$x"; xcodebuild -version
+          xcrun simctl list devices available | grep -E "^--|iPhone [0-9]+ Pro "
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci --legacy-peer-deps
