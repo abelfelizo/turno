@@ -37,7 +37,7 @@ do $$
 declare
   v_cod text := 'SC-' || upper(substr(md5(random()::text),1,5));
   a_bar uuid := gen_random_uuid(); a_cli uuid := gen_random_uuid(); a uuid;
-  u_bar uuid; u_cli uuid; v_neg uuid; p_bar uuid; s_corte uuid; r record; q uuid;
+  u_bar uuid; u_cli uuid; v_neg uuid; p_bar uuid; s_corte uuid; s_doble uuid; q_a uuid; r record; q uuid;
   n int := 0; ok int := 0; fallos text := ''; c text;
   v_int int; v_txt text; v_carga int; v_prim time;
   v_tz text := 'America/Santo_Domingo'; v_ahora timestamp; i int;
@@ -273,8 +273,7 @@ begin
   --
   -- La regla decidida: se respeta la fila, pero si los que esperan NO están en
   -- el local, el barbero puede atender a quien entra. Bloquean: el llamado o en
-  -- camino, la fila física, el que dijo «ya llegué» y el segundo turno de un
-  -- doble servicio. No bloquea quien espera en la app sin haber llegado.
+  -- camino, la fila física y el que dijo «ya llegué». No bloquea quien espera en la app sin haber llegado.
   --
   -- Cada caso cambia la fila DENTRO de su bloque y termina en excepción, así
   -- que su cambio se revierte y el siguiente parte del mismo sitio: la fila de
@@ -319,11 +318,86 @@ begin
     if sqlerrm like '%esperando aquí%' then ok:=ok+1; else fallos:=fallos||E'\n  x '||c||' - '||sqlerrm; end if;
   end;
 
-  n:=n+1; c:='118 · un doble servicio que viene de la otra silla: se niega';
+  -- ══ 5 · LA SEGUNDA SILLA NO ESPERA VACÍA (migración 130) ════════════════════
+  -- El primero de un doble servicio (q_a, 40 min) va antes que q en esta silla.
+  n:=n+1; c:='130 · al primero le quedan 40 y esto dura 30: SÍ';
   begin
-    update turno_cola set espera_a_id = (select id from turno_cola where negocio_id = v_neg and id <> q
-                                          and estado = 'en_fila' limit 1)
-     where id = q;
+    update turno_cola set estado = 'expirado' where perfil_id = p_bar and estado in ('llamado','en_camino');
+    insert into turno_servicios (perfil_id,nombre,duracion_min,precio,activo) values (p_bar,'De prueba',30,100,true) returning id into s_doble;
+    select id into q_a from turno_cola where negocio_id = v_neg and id <> q and estado = 'en_fila' limit 1;
+    update turno_servicios set duracion_min = 40 where id = (select servicio_id from turno_cola where id = q_a);
+    update turno_cola set espera_a_id = q_a where id = q;
+    
+    select * into r from turno_atender_sin_cita(v_neg, p_bar, s_doble, 'De la calle', '');
+    if r.estado = 'atendiendo' then raise exception 'revertir_ok'; end if;
+    raise exception 'quedó en %', r.estado;
+  exception when others then
+    if sqlerrm = 'revertir_ok' then ok:=ok+1; else fallos:=fallos||E'\n  x '||c||' - '||sqlerrm; end if;
+  end;
+
+  n:=n+1; c:='130 · al primero le quedan 40 y esto dura 50: se niega';
+  begin
+    update turno_cola set estado = 'expirado' where perfil_id = p_bar and estado in ('llamado','en_camino');
+    insert into turno_servicios (perfil_id,nombre,duracion_min,precio,activo) values (p_bar,'De prueba',50,100,true) returning id into s_doble;
+    select id into q_a from turno_cola where negocio_id = v_neg and id <> q and estado = 'en_fila' limit 1;
+    update turno_servicios set duracion_min = 40 where id = (select servicio_id from turno_cola where id = q_a);
+    update turno_cola set espera_a_id = q_a where id = q;
+    
+    select * into r from turno_atender_sin_cita(v_neg, p_bar, s_doble, 'De la calle', '');
+    raise exception 'se_colo';
+  exception when others then
+    if sqlerrm like '%no te da tiempo%' then ok:=ok+1; else fallos:=fallos||E'\n  x '||c||' - '||sqlerrm; end if;
+  end;
+
+  n:=n+1; c:='130 · en la silla hace 5 (quedan 35), dura 30: SÍ';
+  begin
+    update turno_cola set estado = 'expirado' where perfil_id = p_bar and estado in ('llamado','en_camino');
+    insert into turno_servicios (perfil_id,nombre,duracion_min,precio,activo) values (p_bar,'De prueba',30,100,true) returning id into s_doble;
+    select id into q_a from turno_cola where negocio_id = v_neg and id <> q and estado = 'en_fila' limit 1;
+    update turno_servicios set duracion_min = 40 where id = (select servicio_id from turno_cola where id = q_a);
+    update turno_cola set espera_a_id = q_a where id = q;
+    update turno_cola set perfil_id = null, estado = 'atendiendo', atendiendo_at = now() - interval '5 min' where id = q_a;
+    select * into r from turno_atender_sin_cita(v_neg, p_bar, s_doble, 'De la calle', '');
+    if r.estado = 'atendiendo' then raise exception 'revertir_ok'; end if;
+    raise exception 'quedó en %', r.estado;
+  exception when others then
+    if sqlerrm = 'revertir_ok' then ok:=ok+1; else fallos:=fallos||E'\n  x '||c||' - '||sqlerrm; end if;
+  end;
+
+  n:=n+1; c:='130 · en la silla hace 20 (quedan 20), dura 30: se niega';
+  begin
+    update turno_cola set estado = 'expirado' where perfil_id = p_bar and estado in ('llamado','en_camino');
+    insert into turno_servicios (perfil_id,nombre,duracion_min,precio,activo) values (p_bar,'De prueba',30,100,true) returning id into s_doble;
+    select id into q_a from turno_cola where negocio_id = v_neg and id <> q and estado = 'en_fila' limit 1;
+    update turno_servicios set duracion_min = 40 where id = (select servicio_id from turno_cola where id = q_a);
+    update turno_cola set espera_a_id = q_a where id = q;
+    update turno_cola set perfil_id = null, estado = 'atendiendo', atendiendo_at = now() - interval '20 min' where id = q_a;
+    select * into r from turno_atender_sin_cita(v_neg, p_bar, s_doble, 'De la calle', '');
+    raise exception 'se_colo';
+  exception when others then
+    if sqlerrm like '%no te da tiempo%' then ok:=ok+1; else fallos:=fallos||E'\n  x '||c||' - '||sqlerrm; end if;
+  end;
+
+  n:=n+1; c:='130 · el primero ya se pasó de su tiempo: se niega';
+  begin
+    update turno_cola set estado = 'expirado' where perfil_id = p_bar and estado in ('llamado','en_camino');
+    insert into turno_servicios (perfil_id,nombre,duracion_min,precio,activo) values (p_bar,'De prueba',5,100,true) returning id into s_doble;
+    select id into q_a from turno_cola where negocio_id = v_neg and id <> q and estado = 'en_fila' limit 1;
+    update turno_servicios set duracion_min = 40 where id = (select servicio_id from turno_cola where id = q_a);
+    update turno_cola set espera_a_id = q_a where id = q;
+    update turno_cola set perfil_id = null, estado = 'atendiendo', atendiendo_at = now() - interval '60 min' where id = q_a;
+    select * into r from turno_atender_sin_cita(v_neg, p_bar, s_doble, 'De la calle', '');
+    raise exception 'se_colo';
+  exception when others then
+    if sqlerrm like '%no te da tiempo%' then ok:=ok+1; else fallos:=fallos||E'\n  x '||c||' - '||sqlerrm; end if;
+  end;
+
+  n:=n+1; c:='130 · acabado el primero, el que viene consta en el local y va antes';
+  begin
+    update turno_cola set estado = 'expirado' where perfil_id = p_bar and estado in ('llamado','en_camino');
+    select id into q_a from turno_cola where negocio_id = v_neg and id <> q and estado = 'en_fila' limit 1;
+    update turno_cola set espera_a_id = q_a where id = q;
+    update turno_cola set estado = 'atendido', atendido_at = now() where id = q_a;
     perform turno_atender_sin_cita(v_neg, p_bar, s_corte, 'Colado', '');
     raise exception 'se_colo';
   exception when others then

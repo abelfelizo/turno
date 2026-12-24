@@ -69,6 +69,9 @@ export type DatosSilla = {
   jornada: { hora_inicio: string; hora_fin: string } | null
   /** Hay una jornada viva ahora mismo (puede venir de ayer: migración 113). */
   enJornada: boolean
+  /** Doble servicio: minutos hasta que llegue de la otra silla (migración 130).
+   *  null = nadie viene, o no se sabe. */
+  dobleEnMin?: number | null
   desconectado?: boolean
   desdeMin?: number | null
   regla?: ReglaWalkIn
@@ -191,12 +194,13 @@ export function walkIn(d: DatosSilla): { puede: boolean; porQue?: string } {
   if (llamado) return { puede: false, porQue: 'Ya tienes a alguien llamado o en la silla.' }
   const regla = d.regla ?? REGLA_WALK_IN
   if (regla === 'nadie_presente') {
-    // La misma cuenta que la migración 118, para que el letrero y la puerta
-    // digan lo mismo: el segundo turno de un doble servicio está en el local,
-    // en la otra silla, y va a necesitar esta en cuanto acabe.
-    if (enEspera.length > 0) return { puede: false, porQue: `Sin cita, no: ${primerNombre(enEspera[0])} viene de su otro servicio y es el siguiente aquí.` }
+    // La misma cuenta que las migraciones 118 y 130, para que el letrero y la
+    // puerta digan lo mismo.
     if (presentes.length === 1) return { puede: false, porQue: `Sin cita, no: primero ${primerNombre(presentes[0])}, que espera aquí.` }
     if (presentes.length > 1) return { puede: false, porQue: `Sin cita, no: primero los ${presentes.length} que esperan aquí.` }
+    // Viene de la otra silla: mientras tanto cabe lo que termine antes. Sin
+    // saber cuánto falta, no se ofrece.
+    if (enEspera.length > 0 && !((d.dobleEnMin ?? 0) > 0)) return { puede: false, porQue: `Sin cita, no: ${primerNombre(enEspera[0])} viene de su otro servicio y es el siguiente aquí.` }
     return { puede: true }
   }
   // La regla de hoy del servidor (107) cuenta a TODO el que espera, incluido
@@ -249,6 +253,13 @@ export function cabeAntesDeLaCita(d: DatosSilla, duracionMin: number): { cabe: b
   const prox = citasQueQuedan(d)[0]
   if (!prox) return { cabe: true }
   return { cabe: aMin(d.ahora) + duracionMin <= aMin(prox.hora_inicio), cita: prox }
+}
+
+/** ¿Cabe antes de que llegue quien viene de su otro servicio? */
+export function cabeAntesDelDoble(d: DatosSilla, duracionMin: number): { cabe: boolean; quien?: any } {
+  const { enEspera } = partirCola(d.cola)
+  if (enEspera.length === 0) return { cabe: true }
+  return { cabe: duracionMin <= (d.dobleEnMin ?? 0), quien: enEspera[0] }
 }
 
 /** La pausa con reloj: su bloqueo de hoy, si lo hay, y en qué punto está. */

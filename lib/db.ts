@@ -1,4 +1,5 @@
 import { supabase } from './supabase'
+import { borrarFotos } from './imagenes'
 import { fechaISOLocal, horasLegibles } from './format'
 import type { TipoServicio } from '../types'
 
@@ -918,6 +919,14 @@ export async function mandoEnMiHorario(perfil_id: string): Promise<boolean> {
  *     fidelidad. El barbero cobraba y el sistema no se enteraba.
  * Migración 66.
  */
+/** Cuándo llega quien viene de su otro servicio (migración 130). Lo dice el
+ *  servidor: el barbero no puede leer el turno de la otra silla. */
+export async function dobleLibreHasta(perfil_id: string): Promise<string | null> {
+  const { data, error } = await supabase.rpc('turno_doble_libre_hasta', { p_perfil: perfil_id })
+  if (error) throw error
+  return (data as string | null) ?? null
+}
+
 export async function atenderSinCita(p: { negocio_id: string; perfil_id: string; servicio_id: string; nombre?: string; telefono?: string }) {
   const { data, error } = await supabase.rpc('turno_atender_sin_cita', {
     p_negocio: p.negocio_id, p_perfil: p.perfil_id, p_servicio: p.servicio_id,
@@ -1736,6 +1745,10 @@ export async function eliminarCuenta() {
   if (yo) {
     const { error } = await supabase.from(T('preferencias_cliente')).delete().eq('usuario_id', yo.id)
     if (error) throw error
+    // Sus fotos, mientras todavía puede borrarlas.
+    const { data: sillas, error: e2 } = await supabase.from(T('perfiles')).select('id').eq('usuario_id', yo.id)
+    if (e2) throw e2
+    for (const p of sillas ?? []) await borrarFotos(p.id)
   }
   const { error } = await supabase.rpc('turno_eliminar_cuenta')
   if (error) throw error

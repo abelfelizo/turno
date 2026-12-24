@@ -31,7 +31,7 @@ import {
   getMiUsuario, captaPorSuCuenta, getSuscripcionDe, getJornadaDe, getJornadaAhora, getBarberoNegocios,
   llamarSiguiente, iniciarAtencion, darMasTiempo, actualizarEstadoCola, actualizarEstadoCita,
   sustituirAusente, marcarNoEsta, avisosDeEspera, getFidelidad, getTarjetaCliente, aplicarCanje,
-  crearBloqueo, liberarAhora, actualizarEstadoPerfil, atenderSinCita, cambiarServicioCola,
+  crearBloqueo, liberarAhora, actualizarEstadoPerfil, atenderSinCita, dobleLibreHasta, cambiarServicioCola,
   devolverAFila, sacarDeCola,
 } from '../lib/db'
 import { ahoraEn, fechaLarga, fechaDeISO } from '../lib/format'
@@ -72,6 +72,7 @@ export default function MiSilla() {
   const [jornada, setJornada] = useState<any>(null)
   const [enJornada, setEnJornada] = useState(true)
   const [locales, setLocales] = useState<any[]>([])
+  const [dobleHasta, setDobleHasta] = useState<string | null>(null)
 
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
@@ -180,6 +181,16 @@ export default function MiSilla() {
     return () => { vivo = false; subs.forEach(desuscribir); clearInterval(t) }
   }, [cargarVivo, refrescar, hoy])
 
+  // Quien viene de otra silla: cuánto falta depende de un turno que aquí no se
+  // ve, así que se pregunta, y solo si hay alguien en ese caso.
+  const vieneDeOtra = cola.some(c => c.estado === 'en_fila' && c.espera_a_id)
+  useEffect(() => {
+    if (!vieneDeOtra || !sesion?.perfil_id) { setDobleHasta(null); return }
+    let vivo = true
+    dobleLibreHasta(sesion.perfil_id).then(h => { if (vivo) setDobleHasta(h) }).catch(() => { if (vivo) setDobleHasta(null) })
+    return () => { vivo = false }
+  }, [vieneDeOtra, cola, sesion?.perfil_id])
+
   // ── el reloj ──────────────────────────────────────────────────────────────
   // Late cada segundo SOLO con una cuenta atrás en pantalla; si no, cada 30 s
   // basta para que los minutos avancen. Tenerlo a un segundo todo el día es
@@ -195,6 +206,7 @@ export default function MiSilla() {
   const datos: DatosSilla = {
     ahora: horaAhora(), ahoraMs: Date.now(),
     cola, citas, bloqueos, estado, captaSolo, suscripcion, jornada, enJornada,
+    dobleEnMin: dobleHasta ? Math.floor((new Date(dobleHasta).getTime() - Date.now()) / 60000) : null,
     desconectado, desdeMin: medidoEn ? Math.max(0, Math.floor((Date.now() - medidoEn) / 60000)) : null,
   }
   const modo = modoDeSilla(datos)

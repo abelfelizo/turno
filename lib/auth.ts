@@ -38,15 +38,21 @@ export async function verificarCodigo(email: string, token: string): Promise<Ses
 }
 
 /**
- * Entrar con contraseña. Hoy SOLO lo usa la puerta de pruebas (`lib/pruebas.ts`),
- * que existe mientras se corrige la parte interna de la app.
+ * ¿Es una cuenta de demostración? `.test` no es un dominio real: ahí no puede
+ * llegar ningún código, así que se entra con contraseña. Es como entra quien
+ * revisa la app en las tiendas.
+ */
+export const esDemostracion = (email: string) => /@turno\.test$/i.test(email.trim())
+
+/**
+ * Entrar con contraseña: la puerta de pruebas (`lib/pruebas.ts`) y las cuentas
+ * de demostración.
  *
  * No es una vía paralela ni un atajo: abre una sesión normal de Supabase, así
  * que `auth.uid()` es real y el servidor aplica exactamente las mismas reglas
  * que a cualquiera. Lo que se salta es el correo y el código, no los porteros.
  *
- * El alta de verdad sigue siendo por OTP; esto no se ofrece en ninguna pantalla
- * que pueda ver un usuario real.
+ * El alta de verdad sigue siendo por código; con un correo real esto no se ofrece.
  */
 export async function entrarConClave(email: string, clave: string): Promise<Session> {
   const { data, error } = await supabase.auth.signInWithPassword({

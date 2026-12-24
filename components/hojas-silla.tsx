@@ -33,7 +33,7 @@ import {
   getCanjeActivoCliente, getFidelidad, getTarjetaCliente, getPreferenciasCliente, getNotaBarbero, getVisitasDeCliente,
 } from '../lib/db'
 import {
-  walkIn, cabeAntesDeLaCita, partirCola, enElLocal, nombreDe, primerNombre, hora12, sumarMinutos, CITA_ABIERTA,
+  walkIn, cabeAntesDeLaCita, cabeAntesDelDoble, partirCola, enElLocal, nombreDe, primerNombre, hora12, sumarMinutos, CITA_ABIERTA,
   type DatosSilla,
   rato,
 } from '../lib/silla'
@@ -255,7 +255,9 @@ function SinCita({ datos, servicios, moneda, enFila, ocupado, acciones, setHoja 
           {servicios.map(sv => {
             // «Si tiene el tiempo»: un servicio que pisa la próxima cita no se
             // ofrece, y se dice por qué en vez de apagarlo sin más.
-            const { cabe, cita } = cabeAntesDeLaCita(datos, sv.duracion_min ?? 30)
+            const { cabe: cabeCita, cita } = cabeAntesDeLaCita(datos, sv.duracion_min ?? 30)
+            const doble = cabeAntesDelDoble(datos, sv.duracion_min ?? 30)
+            const cabe = cabeCita && doble.cabe
             const sel = elegido?.id === sv.id
             return (
               <TouchableOpacity key={sv.id} disabled={!cabe} onPress={() => setElegido(sv)} activeOpacity={0.8}
@@ -263,8 +265,8 @@ function SinCita({ datos, servicios, moneda, enFila, ocupado, acciones, setHoja 
                 <View style={{ flex: 1, minWidth: 0 }}>
                   <Text style={[s.servN, !cabe && { color: COLORS.textLight }]}>{sv.nombre}</Text>
                   {cabe
-                    ? <Text style={s.servD}>{sv.duracion_min} min{cita ? ` · cabe antes de tu cita de las ${hora12(cita.hora_inicio)}` : ''}</Text>
-                    : <Text style={[s.servD, { color: COLORS.redDark, fontFamily: FONTS.semibold }]}>No te da tiempo: tu cita de las {hora12(cita?.hora_inicio)} llega antes</Text>}
+                    ? <Text style={s.servD}>{sv.duracion_min} min{doble.quien ? ` · acabas antes de que llegue ${primerNombre(doble.quien)}` : cita ? ` · cabe antes de tu cita de las ${hora12(cita.hora_inicio)}` : ''}</Text>
+                    : <Text style={[s.servD, { color: COLORS.redDark, fontFamily: FONTS.semibold }]}>{cabeCita ? `No te da tiempo: ${primerNombre(doble.quien)} viene de su otro servicio` : `No te da tiempo: tu cita de las ${hora12(cita?.hora_inicio)} llega antes`}</Text>}
                 </View>
                 {sv.precio != null && <Text style={[s.servP, !cabe && { color: COLORS.textLight }]}>{dinero(sv.precio, moneda)}</Text>}
               </TouchableOpacity>

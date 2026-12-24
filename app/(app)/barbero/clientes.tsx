@@ -15,7 +15,7 @@
 import { View, Text, FlatList, StyleSheet, ActivityIndicator, TouchableOpacity, TextInput, Alert, Linking } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { useEffect, useState, useCallback, useRef } from 'react'
-import { useLocalSearchParams } from 'expo-router'
+import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { getSesion } from '../../../lib/storage'
 import {
@@ -48,6 +48,9 @@ const llamar = (t: string) => Linking.openURL(`tel:${t.replace(/[^\d+]/g, '')}`)
 
 export default function Clientes() {
   const insets = useSafeAreaInsets()
+  const router = useRouter()
+  // El empleado llega aquí solo a ver una ficha: al cerrarla vuelve a su silla.
+  const [empleado, setEmpleado] = useState(false)
   const { cliente, nombre: nombreParam, telefono: telParam } =
     useLocalSearchParams<{ cliente?: string; nombre?: string; telefono?: string }>()
   const abiertoPorParam = useRef<string | null>(null)
@@ -78,6 +81,7 @@ export default function Clientes() {
       setFallo(false)
       const ss = await getSesion()
       if (!ss?.usuario_id) return
+      setEmpleado(ss.rol === 'empleado')
       setUsuarioId(ss.usuario_id); setNegocioId(ss.negocio_id ?? null); setPerfilId(ss.perfil_id ?? null)
       const [cl, rec, neg, nts, pf] = await Promise.all([
         ss.negocio_id ? getClientesDelLocal(ss.negocio_id) : Promise.resolve([]),
@@ -136,6 +140,14 @@ export default function Clientes() {
     setCargandoFicha(false)
   }
 
+  function cerrarFicha() {
+    setActivo(null)
+    if (!empleado) return
+    abiertoPorParam.current = null
+    router.setParams({ cliente: undefined } as any)
+    router.navigate('/(app)/barbero/silla')
+  }
+
   /** Guardar una nota no puede fallar en silencio: si no se puede, se dice. */
   async function guardar() {
     if (!activo || !notaLeida || guardando) return
@@ -152,7 +164,7 @@ export default function Clientes() {
         if (texto) sig[activo.cliente_id] = texto; else delete sig[activo.cliente_id]
         return sig
       })
-      setActivo(null)
+      cerrarFicha()
     }
     catch (e: any) { Alert.alert('No se pudo guardar', e.message ?? 'Intenta de nuevo.') }
     finally { setGuardando(false) }
@@ -324,7 +336,7 @@ export default function Clientes() {
 
       {/* LA FICHA. Crece —tarjeta, preferencias, visitas y la nota— así que va
           en la hoja compartida, con el teclado resuelto. */}
-      <Hoja visible={!!activo} onClose={() => setActivo(null)}>
+      <Hoja visible={!!activo} onClose={cerrarFicha}>
         <Text style={s.fTitulo}>{activo?.nombre}</Text>
         <Text style={s.fSub}>
           {typeof activo?.visitas === 'number'
@@ -393,7 +405,7 @@ export default function Clientes() {
             </TouchableOpacity>
           </View>
         )}
-        <TouchableOpacity onPress={() => setActivo(null)} style={{ paddingVertical: 12 }}>
+        <TouchableOpacity onPress={cerrarFicha} style={{ paddingVertical: 12 }}>
           <Text style={s.cerrar}>Cerrar</Text>
         </TouchableOpacity>
       </Hoja>

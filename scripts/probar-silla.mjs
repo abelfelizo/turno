@@ -96,7 +96,7 @@ const reglas = [
   ['regla 118: esperan en la app, sin llegar → sí', base({ cola: [persona('Pedro'), persona('Luis')] }), 'nadie_presente', true],
   ['regla 118: uno ya está en el local → no', base({ cola: [persona('Pedro'), persona('Ramón', { tipo_cola: 'fisica' })] }), 'nadie_presente', false],
   ['regla 118: uno de la app dijo «ya llegué» → no', base({ cola: [persona('Pedro', { llego_at: hace(1) })] }), 'nadie_presente', false],
-  ['regla 118: un doble servicio viene de la otra silla → no', base({ cola: [persona('María', { espera_a_id: 'otro' })] }), 'nadie_presente', false],
+  ['regla 130: viene de la otra silla y no se sabe cuándo → no', base({ cola: [persona('María', { espera_a_id: 'otro' })] }), 'nadie_presente', false],
   ['sin permiso para captar → nunca', base({ captaSolo: false }), 'nadie_presente', false],
 ]
 for (const [que, d, regla, esperado] of reglas) {
@@ -112,6 +112,15 @@ const conCita = base({ citas: [cita('16:00')] })
 for (const [min, esperado] of [[30, true], [60, true], [61, false]]) {
   const r = S.cabeAntesDeLaCita(conCita, min)
   const ok = r.cabe === esperado
+  if (!ok) mal++
+  console.log(`${ok ? '  ok ' : ' MAL '} ${String(min).padStart(3)} min → ${r.cabe ? 'cabe' : 'no cabe'}`)
+}
+
+console.log('\n  ¿Cabe antes de quien viene de su otro servicio (en 35 min)?')
+const conDoble = base({ dobleEnMin: 35, cola: [persona('María', { espera_a_id: 'otro' })] })
+for (const [min, esperado] of [[30, true], [35, true], [36, false]]) {
+  const r = S.cabeAntesDelDoble(conDoble, min)
+  const ok = r.cabe === esperado && S.walkIn({ ...conDoble, regla: 'nadie_presente' }).puede
   if (!ok) mal++
   console.log(`${ok ? '  ok ' : ' MAL '} ${String(min).padStart(3)} min → ${r.cabe ? 'cabe' : 'no cabe'}`)
 }

@@ -3,7 +3,7 @@ import { StatusBar } from 'expo-status-bar'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'expo-router'
 import { sinConexion } from '../../lib/onboarding'
-import { enviarCodigo, verificarCodigo } from '../../lib/auth'
+import { enviarCodigo, verificarCodigo, entrarConClave, esDemostracion } from '../../lib/auth'
 import { ENCENDIDA as PUERTA_PRUEBAS } from '../../lib/pruebas'
 import { COLORS, FONTS, SOBRE, BOTON_CLARO, RADIO } from '../../constants'
 import { Display, VersionBundle } from '../../components/ui'
@@ -18,9 +18,10 @@ function mensajeDeCorreo(e: any): string {
 
 export default function Login() {
   const router = useRouter()
-  const [paso, setPaso] = useState<'email' | 'codigo'>('email')
+  const [paso, setPaso] = useState<'email' | 'codigo' | 'clave'>('email')
   const [email, setEmail] = useState('')
   const [codigo, setCodigo] = useState('')
+  const [clave, setClave] = useState('')
   const [cargando, setCargando] = useState(false)
 
   // El servidor no manda dos códigos en menos de un minuto: se dice cuánto falta.
@@ -33,9 +34,19 @@ export default function Login() {
 
   async function pedirCodigo() {
     if (!/^\S+@\S+\.\S+$/.test(email.trim())) { Alert.alert('Email inválido', 'Escribe un correo válido.'); return }
+    if (esDemostracion(email)) { setClave(''); setPaso('clave'); return }
     setCargando(true)
     try { await enviarCodigo(email); setCodigo(''); setPaso('codigo'); setEspera(60); if (paso === 'codigo') Alert.alert('Código enviado', `Mira el correo ${email.trim()}. Usa el más nuevo: el anterior ya no sirve.`) }
     catch (e: any) { Alert.alert('No se pudo enviar el código', mensajeDeCorreo(e)) }
+    finally { setCargando(false) }
+  }
+  async function confirmarClave() {
+    if (!clave) return
+    setCargando(true)
+    try { await entrarConClave(email, clave); router.replace('/') }
+    catch (e: any) {
+      Alert.alert(sinConexion(e) ? 'Sin conexión' : 'No se pudo entrar', sinConexion(e) ? 'Revisa tu internet e inténtalo otra vez.' : 'Revisa la contraseña.')
+    }
     finally { setCargando(false) }
   }
   async function confirmar() {
@@ -87,6 +98,16 @@ export default function Login() {
           <TouchableOpacity onPress={() => router.push('/privacidad')} accessibilityRole="link">
             <Text style={s.legal}>Al entrar aceptas cómo usamos tus datos. <Text style={{ textDecorationLine: 'underline' }}>Léelo aquí</Text></Text>
           </TouchableOpacity>
+        </>
+      ) : paso === 'clave' ? (
+        <>
+          <Text style={s.sub}>Cuenta de demostración: {email.trim()}</Text>
+          <TextInput style={s.input} accessibilityLabel="Contraseña" autoFocus secureTextEntry autoCapitalize="none" autoCorrect={false} placeholder="Contraseña" placeholderTextColor={SOBRE.tinta.t3} keyboardAppearance="dark" selectionColor={SOBRE.tinta.t1}
+            value={clave} onChangeText={setClave} onSubmitEditing={confirmarClave} editable={!cargando} />
+          <TouchableOpacity style={s.btn} onPress={confirmarClave} disabled={cargando}>
+            {cargando ? <ActivityIndicator color={BOTON_CLARO.texto} /> : <Text style={s.btnT}>Entrar</Text>}
+          </TouchableOpacity>
+          <TouchableOpacity onPress={() => setPaso('email')} disabled={cargando}><Text style={s.link}>Cambiar correo</Text></TouchableOpacity>
         </>
       ) : (
         <>
