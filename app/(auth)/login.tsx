@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { useRouter } from 'expo-router'
 import { enviarCodigo, verificarCodigo } from '../../lib/auth'
 import { ENCENDIDA as PUERTA_PRUEBAS } from '../../lib/pruebas'
-import { COLORS, FONTS, SOBRE, BOTON_CLARO } from '../../constants'
+import { COLORS, FONTS, SOBRE, BOTON_CLARO, RADIO } from '../../constants'
 import { Display, VersionBundle } from '../../components/ui'
 import { TurnoLogo } from '../../components/TurnoLogo'
 
@@ -53,7 +53,7 @@ export default function Login() {
 
       <Text style={s.kicker}>App de reservas · Barbería</Text>
       {/* Sin override de lineHeight: Display ya usa size×1.18, que la letra de titular necesita
-          para no recortar los ascendentes (un 64 sobre fuente 68 cortaba "RESERVA"). */}
+          para no recortar los ascendentes (un 64 sobre fuente 68 cortaba "Reserva"). */}
       <Display size={68} color={SOBRE.tinta.t1}>Reserva{'\n'}tu <Text style={{ color: SOBRE.tinta.rojo }}>corte</Text></Display>
 
       {paso === 'email' ? (
@@ -99,13 +99,13 @@ export default function Login() {
 const s = StyleSheet.create({
   c: { flexGrow: 1, padding: 28, paddingBottom: 56, justifyContent: 'center' },
   brand: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 40 },
-  kicker: { fontFamily: FONTS.bold, color: SOBRE.tinta.azul, fontSize: 13, letterSpacing: 1.2, textTransform: 'uppercase', marginBottom: 12 },
+  kicker: { fontFamily: FONTS.bold, color: SOBRE.tinta.azul, fontSize: 13, marginBottom: 12 },
   sub: { fontFamily: FONTS.regular, fontSize: 15, color: SOBRE.tinta.t2, marginTop: 24, marginBottom: 20, lineHeight: 22 },
-  input: { backgroundColor: SOBRE.tinta.elevado, borderWidth: 1, borderColor: SOBRE.tinta.borde, borderRadius: 26, height: 52, paddingHorizontal: 18, color: SOBRE.tinta.t1, fontSize: 16, fontFamily: FONTS.regular, marginBottom: 12 },
-  code: { textAlign: 'center', letterSpacing: 1.2, fontSize: 24, fontFamily: FONTS.bold },
+  input: { backgroundColor: SOBRE.tinta.elevado, borderWidth: 1, borderColor: SOBRE.tinta.borde, borderRadius: RADIO.boton, height: 52, paddingHorizontal: 18, color: SOBRE.tinta.t1, fontSize: 16, fontFamily: FONTS.regular, marginBottom: 12 },
+  code: { textAlign: 'center', fontSize: 24, fontFamily: FONTS.bold },
   pruebas: { marginTop: 26, padding: 12, alignItems: 'center' },
   pruebasT: { fontFamily: FONTS.semibold, fontSize: 13, color: SOBRE.tinta.t3, textDecorationLine: 'underline' },
-  btn: { backgroundColor: BOTON_CLARO.fondo, borderRadius: 26, height: 52, justifyContent: 'center', alignItems: 'center' },
+  btn: { backgroundColor: BOTON_CLARO.fondo, borderRadius: RADIO.boton, height: 52, justifyContent: 'center', alignItems: 'center' },
   btnT: { fontFamily: FONTS.semibold, fontSize: 16, color: BOTON_CLARO.texto },
   link: { fontFamily: FONTS.semibold, color: SOBRE.tinta.t2, fontSize: 15, marginTop: 16, textAlign: 'center' },
 })

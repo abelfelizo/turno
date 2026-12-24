@@ -61,7 +61,7 @@ export default function CambiarRol() {
 
   return (
     <>
-      <Text style={s.sec}>CAMBIAR DE PANEL</Text>
+      <Text style={s.sec}>Cambiar de panel</Text>
       {opciones.map(o => {
         const esActual = o.panel === actual.panel && o.negocio_id === actual.negocio_id
         return (
@@ -93,12 +93,12 @@ export default function CambiarRol() {
 const s = StyleSheet.create({
   // Filas con filete, no tarjetas blancas con borde: en D2 una lista es una
   // lista, y las cajas sueltas son para lo que se lee aparte.
-  sec: { fontFamily: FONTS.bold, fontSize: 11, color: COLORS.textMid, letterSpacing: 1.2, textTransform: 'uppercase', marginTop: 22 },
-  fila: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 15, backgroundColor: GLASS.fill, borderWidth: 1, borderColor: GLASS.border, borderRadius: GLASS.radioFila, paddingHorizontal: 14, marginBottom: 8 },
+  sec: { fontFamily: FONTS.semibold, fontSize: 13, color: COLORS.textMid, marginTop: 22 },
+  fila: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 15, borderTopWidth: 1, borderTopColor: GLASS.border },
   // El panel en el que estás: filete rojo a la izquierda, como «tu barbero»
   // en Mi barbería. Una marca, no un recuadro verde.
   filaOn: { backgroundColor: GLASS.fillStrong, paddingHorizontal: 12 },
   txt: { fontFamily: FONTS.semibold, fontSize: 17, color: COLORS.ink },
   det: { fontFamily: FONTS.regular, fontSize: 13, color: COLORS.textMid, marginTop: 2 },
-  aqui: { fontFamily: FONTS.bold, fontSize: 11, letterSpacing: 1.2, color: COLORS.onInk, backgroundColor: COLORS.ink, paddingHorizontal: 7, paddingVertical: 3, borderRadius: 999, overflow: 'hidden' },
+  aqui: { fontFamily: FONTS.semibold, fontSize: 13, color: COLORS.onInk, backgroundColor: COLORS.ink, paddingHorizontal: 7, paddingVertical: 3, borderRadius: 999, overflow: 'hidden' },
 })

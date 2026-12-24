@@ -67,5 +67,5 @@ export default function PanelBadge() {
 
 const s = StyleSheet.create({
   pill: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, marginBottom: 12 },
-  txt: { fontFamily: FONTS.bold, fontSize: 11, color: '#FFFFFF', letterSpacing: 1.2, maxWidth: 220 },
+  txt: { fontFamily: FONTS.semibold, fontSize: 13, color: '#FFFFFF', maxWidth: 220 },
 })

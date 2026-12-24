@@ -11,7 +11,7 @@ import { planDueno } from '../../../lib/pricing'
 import { PAISES, MONEDAS, paisDe } from '../../../lib/paises'
 import Selector from '../../../components/selector'
 import { fechaLarga, fechaDeISO } from '../../../lib/format'
-import { SUSCRIPCION, COLORS, FONTS, GLASS, SOBRE } from '../../../constants'
+import { SUSCRIPCION, COLORS, FONTS, GLASS, SOBRE, RADIO } from '../../../constants'
 import { Avatar, NoCargo } from '../../../components/ui'
 import CambiarRol from '../../../components/cambiar-rol'
 import PanelBadge from '../../../components/panel-badge'
@@ -308,7 +308,7 @@ export default function Config() {
 
       {seccion === 'codigo' && (<>
         <View style={s.codeCard}>
-          <Text style={s.codeLbl}>CÓDIGO DE ACCESO</Text>
+          <Text style={s.codeLbl}>Código de acceso</Text>
           <Text style={s.codeVal}>{negocio?.codigo_acceso ?? '—'}</Text>
         </View>
         <Text style={s.modNota}>
@@ -375,7 +375,7 @@ export default function Config() {
         {/* La moneda se propone con el país y se puede cambiar: hay locales que
             cobran en dólares en sitios donde la moneda es otra — en Venezuela y
             Cuba es casi la norma. */}
-        <Selector etiqueta="MONEDA" titulo="¿En qué cobras?"
+        <Selector etiqueta="Moneda" titulo="¿En qué cobras?"
           valor={moneda}
           opciones={MONEDAS.map(m => ({ valor: m.codigo, etiqueta: m.etiqueta }))}
           onElegir={setMoneda} />
@@ -564,7 +564,7 @@ export default function Config() {
           botones sueltos —un texto rojo centrado y una caja roja— y ninguno
           contaba las consecuencias antes de tocarlo. */}
       {seccion === 'otros' && (<>
-      <Text style={[s.sec, { marginTop: 18 }]}>CUENTA</Text>
+      <Text style={[s.sec, { marginTop: 18 }]}>Cuenta</Text>
 
       <TouchableOpacity style={s.cuentaFila} onPress={salir}>
         <View style={s.cuentaIcono}><Ionicons name="log-out-outline" size={18} color={COLORS.textMid} /></View>
@@ -593,7 +593,7 @@ export default function Config() {
         {!avisosOn && <Ionicons name="chevron-forward" size={18} color={COLORS.textLight} />}
       </TouchableOpacity>
 
-      <Text style={[s.sec, { marginTop: 22 }]}>SIN VUELTA ATRÁS</Text>
+      <Text style={[s.sec, { marginTop: 22 }]}>Sin vuelta atrás</Text>
       <TouchableOpacity style={s.cuentaBorrar} onPress={cerrarEsteLocal}>
         <Ionicons name="trash-outline" size={18} color={COLORS.redText} />
         <View style={{ flex: 1 }}>
@@ -636,9 +636,9 @@ function Stepper({ label, desc, value, suf, onMinus, onPlus }: { label: string; 
 const s = StyleSheet.create({
   container: { flex: 1, backgroundColor: 'transparent' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: 'transparent' },
-  sec: { fontFamily: FONTS.bold, fontSize: 11, color: COLORS.textLight, letterSpacing: 1.2, textTransform: 'uppercase', marginBottom: 12, marginTop: 14 },
+  sec: { fontFamily: FONTS.semibold, fontSize: 13, color: COLORS.textLight, marginBottom: 12, marginTop: 14 },
   modRow: { flexDirection: 'row', gap: 8, marginBottom: 10 },
-  modChip: { flex: 1, borderWidth: 1, borderColor: GLASS.border, borderRadius: 22, height: 44, justifyContent: 'center', alignItems: 'center', backgroundColor: GLASS.fillStrong },
+  modChip: { flex: 1, borderWidth: 1, borderColor: GLASS.border, borderRadius: RADIO.boton, height: 44, justifyContent: 'center', alignItems: 'center', backgroundColor: GLASS.fillStrong },
   modChipOn: { backgroundColor: COLORS.ink, borderColor: COLORS.ink},
   modChipT: { fontFamily: FONTS.semibold, fontSize: 14, color: COLORS.ink },
   modNota: { fontFamily: FONTS.regular, fontSize: 12, color: COLORS.textLight, lineHeight: 17, marginBottom: 4 },
@@ -648,20 +648,20 @@ const s = StyleSheet.create({
   logoBadge: { position: 'absolute', right: -4, bottom: -4, width: 26, height: 26, borderRadius: 13, backgroundColor: COLORS.ink, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: COLORS.surface },
   logoBadgeT: { color: COLORS.onInk, fontSize: 13, fontFamily: FONTS.semibold },
   flabel: { fontFamily: FONTS.semibold, fontSize: 13, color: COLORS.textMid, marginBottom: 7, marginTop: 10 },
-  input: { backgroundColor: GLASS.fillStrong, borderWidth: 1, borderColor: GLASS.border, borderRadius: 26, height: 52, paddingHorizontal: 18, fontSize: 15, fontFamily: FONTS.regular, color: COLORS.ink },
+  input: { backgroundColor: GLASS.fillStrong, borderWidth: 1, borderColor: GLASS.border, borderRadius: RADIO.boton, height: 52, paddingHorizontal: 18, fontSize: 15, fontFamily: FONTS.regular, color: COLORS.ink },
   dosCol: { flexDirection: 'row', gap: 10 },
-  pill: { borderWidth: 1, borderColor: GLASS.border, borderRadius: 18, height: 36, justifyContent: 'center', paddingHorizontal: 14, backgroundColor: GLASS.fillStrong },
+  pill: { borderWidth: 1, borderColor: GLASS.border, borderRadius: RADIO.caja, height: 36, justifyContent: 'center', paddingHorizontal: 14, backgroundColor: GLASS.fillStrong },
   pillOn: { backgroundColor: COLORS.ink, borderColor: COLORS.ink},
   pillT: { fontFamily: FONTS.semibold, fontSize: 13, color: COLORS.ink },
-  guardarBtn: { backgroundColor: COLORS.ink, borderRadius: 26, height: 52, justifyContent: 'center', alignItems: 'center', marginTop: 16 },
+  guardarBtn: { backgroundColor: COLORS.ink, borderRadius: RADIO.boton, height: 52, justifyContent: 'center', alignItems: 'center', marginTop: 16 },
   guardarT: { fontFamily: FONTS.semibold, fontSize: 16, color: COLORS.onInk },
   // Plan en TINTA: todo su texto sale de SOBRE.tinta (Regla 1).
-  susCard: { backgroundColor: SOBRE.tinta.fondo, borderRadius: 22, padding: 18, marginBottom: 4 },
+  susCard: { backgroundColor: SOBRE.tinta.fondo, borderRadius: RADIO.tarjeta, padding: 18, marginBottom: 4 },
   susTop: { flexDirection: 'row', alignItems: 'flex-start' },
   susTitulo: { fontFamily: FONTS.semibold, fontSize: 15, color: SOBRE.tinta.t1 },
   susDetalle: { fontFamily: FONTS.regular, fontSize: 12, color: SOBRE.tinta.t2, marginTop: 4, paddingRight: 10 },
   susMonto: { fontFamily: FONTS.monoBold, fontSize: 24, color: SOBRE.tinta.t1 },
-  susTope: { fontFamily: FONTS.bold, fontSize: 11, color: SOBRE.tinta.rojo, letterSpacing: 1.2 },
+  susTope: { fontFamily: FONTS.semibold, fontSize: 13, color: SOBRE.tinta.rojo },
   susFoot: { borderTopWidth: 1, borderTopColor: SOBRE.tinta.linea, marginTop: 14, paddingTop: 12 },
   susFootT: { fontFamily: FONTS.regular, fontSize: 12, color: SOBRE.tinta.t2 },
   susEstado: { fontFamily: FONTS.semibold, fontSize: 13, color: SOBRE.tinta.rojo, marginTop: 12 },
@@ -677,15 +677,15 @@ const s = StyleSheet.create({
   // Menú y cuenta: LOS MISMOS valores que en barbero/config.tsx. Es la misma
   // pantalla para otra persona, y verse distinta solo confunde a quien lleva
   // los dos paneles — que es justo el caso del dueño que también atiende.
-  menuFila: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 13, backgroundColor: GLASS.fill, borderWidth: 1, borderColor: GLASS.border, borderRadius: GLASS.radioFila, paddingHorizontal: 14, marginBottom: 8 },
+  menuFila: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 13, borderTopWidth: 1, borderTopColor: GLASS.border },
   menuIcono: { width: 40, height: 40, backgroundColor: GLASS.fillStrong, borderWidth: 1, borderColor: GLASS.border, alignItems: 'center', justifyContent: 'center', borderRadius: 20 },
   menuT: { fontFamily: FONTS.semibold, color: COLORS.ink, fontSize: 15 },
   menuV: { fontFamily: FONTS.regular, color: COLORS.textMid, fontSize: 13, marginTop: 2 },
   volver: { flexDirection: 'row', alignItems: 'center', gap: 2, marginBottom: 10 },
   volverT: { fontFamily: FONTS.semibold, color: COLORS.textMid, fontSize: 15 },
   codeCard: { backgroundColor: SOBRE.tinta.fondo, padding: 18, marginBottom: 12, borderRadius: 22 },
-  codeLbl: { fontFamily: FONTS.bold, fontSize: 11, color: SOBRE.tinta.t2, letterSpacing: 1.2 },
-  codeVal: { fontFamily: FONTS.monoBold, fontSize: 44, color: SOBRE.tinta.t1, letterSpacing: 1.2, marginTop: 4 },
+  codeLbl: { fontFamily: FONTS.semibold, fontSize: 13, color: SOBRE.tinta.t2 },
+  codeVal: { fontFamily: FONTS.monoBold, fontSize: 44, color: SOBRE.tinta.t1, marginTop: 4 },
   cuentaFila: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: GLASS.fill, borderWidth: 1, borderColor: GLASS.border, borderRadius: GLASS.radioCard, padding: 14, marginBottom: 8 },
   cuentaIcono: { width: 40, height: 40, borderRadius: 20, borderWidth: 1, borderColor: GLASS.border, backgroundColor: GLASS.fillStrong, alignItems: 'center', justifyContent: 'center' },
   cuentaT: { fontFamily: FONTS.semibold, fontSize: 15, color: COLORS.ink },

@@ -3,175 +3,133 @@ import { Appearance } from 'react-native'
 // (cuenta fija dev@turno.test) se eliminó por seguridad — daba acceso de dueño a
 // cualquiera con el APK. Para cambiar de panel se usa <CambiarRol />.
 
-// SISTEMA VISUAL TURNO — «Cristal propio» + sus Reglas (docs/diseno-turno/REGLAS.md).
-// (Sustituye al handoff v3 y a su radio 8.)
-//
-// `THEME` es el sistema nuevo (claro y oscuro). `COLORS` conserva los nombres
-// de siempre como alias con los valores nuevos: la app los lee en más de mil
-// sitios y así no se rompe nada.
+// SISTEMA VISUAL «POSTE» (docs/diseno-turno/REGLAS.md; muestra aprobada el 24 dic).
 /**
- * CRISTAL PROPIO (docs/diseno-turno/CRISTAL.md; muestra aprobada el 23 sep).
- *
- * Dos temas, DÍA (cristal perla) y NOCHE (cristal ahumado), elegidos por el
+ * Azul marino, rojo navaja y blanco. Dos temas, DÍA y NOCHE, elegidos por el
  * ajuste del teléfono AL ABRIR la app: los estilos son estáticos, así que un
  * cambio de tema con la app abierta se ve al volver a abrirla.
  *
- * Regla del diseño: el cristal no tiene color propio. El color lo pone el
- * fondo (la luz del poste, components/fondo-glass.tsx); solo se pintan
- * enteros los botones principales y las tarjetas protagonistas (tu turno,
- * «¡es tu turno!», las cajas oscuras de dato).
+ * Las reglas, en corto:
+ *  1. Cada superficie trae sus colores de texto: sobre el fondo y las hojas,
+ *     `COLORS`; sobre el panel marino o el rojo, `SOBRE.<superficie>`. Nunca un
+ *     color escrito a mano dentro de una pieza, ni texto con transparencia.
+ *  2. Un solo botón rojo por pantalla: el que toca pulsar ahora.
+ *  3. El poste (components/poste.tsx) solo mide tiempo. Nunca es adorno.
+ *  4. Un panel marino por pantalla, para lo principal. Las listas van sueltas.
+ *  5. La única pantalla roja entera es «Te toca».
+ *  6. Una familia de letra, Archivo. Nada por debajo de 12, salvo las pestañas.
  */
 export const NOCHE = Appearance.getColorScheme() === 'dark'
 
-/**
- * REGLAS DEL SISTEMA VISUAL (lámina «Reglas» del lienzo «Turno · Sistema
- * visual Cristal», aprobada el 24 sep). Resumen para quien toque estilos:
- *
- *  1. Cada superficie trae sus colores de texto. Sobre cristal y hojas se usan
- *     los de `COLORS` (ink / text2 / text3 / disabled / redText / blue /
- *     green); sobre una superficie pintada, los de `SOBRE.<superficie>`.
- *     Nunca un color escrito a mano dentro de una pieza.
- *  2. Prohibido: texto con transparencia, grises de día sobre superficie
- *     pintada, apagar con opacidad, y el rojo del poste (#E1251B) como texto
- *     o botón — ese rojo es solo del poste y del logo (`POSTE_ROJO`).
- *  3. Botones: 52 (principal) y 44 (en tarjetas, filas e iconos). El radio es
- *     siempre la mitad del alto.
- *  4. Radios: pastilla · 36 hoja · 28 pintada y diálogo · 22 tarjeta de
- *     cristal · 18 fila · 16 caja interna, día y hora · círculo. Nada más.
- *  5. Letra: nunca por debajo de 12; el 11 solo en rótulos en mayúsculas y
- *     nombres de pestaña o de día, en negrita. Números siempre en mono.
- *  6. De noche el cristal es AHUMADO (oscurece el fondo); de día, blanco.
- *     Cada texto se mide contra el peor punto de la foto de fondo: ≥ 4,5 : 1.
- */
 const light = {
-  bg: '#ECEEF3',
-  surface: 'rgba(255,255,255,0.66)',
-  ink: '#0B0B0C',
-  text2: '#3D3F46',
-  // Medidos también sobre la foto SIN cristal, en su punto más oscuro (200,209,238): todos ≥ 4,5.
-  text3: '#55585F',
-  disabled: '#55585F',
-  border: 'rgba(11,11,12,0.10)',
-  divider: 'rgba(11,11,12,0.07)',
-  tabBorder: 'rgba(255,255,255,0.8)',
-  /** Rojo de RELLENO (botones, hora elegida, tarjeta «¡es tu turno!»). Para texto: `redText`. */
-  red: '#C81E17',
-  redText: '#AD1911',
-  blue: '#1A47C8',
-  green: '#0F6534',
+  bg: '#F4F6F9',
+  surface: '#FFFFFF',
+  ink: '#0B1628',
+  text2: '#3C4A60',
+  text3: '#55637A',
+  disabled: '#5F6C82',
+  border: '#DFE4EC',
+  divider: '#DFE4EC',
+  tabBorder: '#DFE4EC',
+  /** Rojo de RELLENO (el botón que toca pulsar, «Te toca»). Para texto: `redText`. */
+  red: '#B8111F',
+  redText: '#A80F1C',
+  blue: '#234E8D',
+  green: '#14633A',
   onInk: '#FFFFFF',
-  onInkMuted: '#B9BCC7',
-  inkDivider: '#3A3C46',
-  inkPill: '#1F2027',
+  onInkMuted: '#AFBDD2',
+  inkDivider: '#2B3B57',
+  inkPill: '#17253C',
 }
 
 const dark: typeof light = {
-  bg: '#0A0B0F',
-  surface: 'rgba(34,35,42,0.62)',
-  ink: '#F4F5F8',
-  text2: '#B9BCC7',
-  // Medidos también sobre la foto SIN cristal, en su punto más claro (63,54,66): 4,7 y 4,5.
-  text3: '#A1A5B2',
-  disabled: '#9EA2AF',
-  border: 'rgba(255,255,255,0.12)',
-  divider: 'rgba(255,255,255,0.08)',
-  tabBorder: 'rgba(255,255,255,0.10)',
-  red: '#C81E17',
-  redText: '#FF7A70',
-  blue: '#8FAEFF',
-  green: '#34C77B',
-  onInk: '#0A0B0F',
-  onInkMuted: '#B9BCC7',
-  inkDivider: '#3A3C46',
-  inkPill: '#1F2027',
+  bg: '#070D18',
+  surface: '#101B2E',
+  ink: '#F2F5F9',
+  text2: '#C3CDDC',
+  text3: '#9AA8BE',
+  disabled: '#8F9DB4',
+  border: '#1E2B41',
+  divider: '#1E2B41',
+  tabBorder: '#1E2B41',
+  red: '#B8111F',
+  redText: '#FF8A86',
+  blue: '#8DB4EE',
+  green: '#5CCB92',
+  onInk: '#0B1628',
+  onInkMuted: '#3C4A60',
+  inkDivider: '#2B3B57',
+  inkPill: '#17253C',
 }
 
 export const THEME = { light, dark }
 const T = NOCHE ? dark : light
 
-/** El rojo del poste y del logo. NUNCA como texto ni como botón (Regla 2). */
-export const POSTE_ROJO = '#E1251B'
+/** Los colores del poste. Solo del poste y del logo: ni texto ni botones. */
+export const POSTE = { rojo: '#C21524', blanco: '#F7F8FA', azul: '#2A5A9F', tubo: '#1C2A42' } as const
+export const POSTE_ROJO = POSTE.rojo
+
+const MARINO = {
+  fondo: NOCHE ? '#101B2E' : '#0B1628', elevado: '#1A2942', borde: '#2B3B57', linea: '#2B3B57',
+  t1: '#FFFFFF', t2: '#AFBDD2', t3: '#9FAFC7', dis: '#9FAFC7',
+  ok: '#5CCB92', azul: '#8DB4EE', pausa: '#C3CDDC', rojo: '#FF8A86',
+} as const
 
 /**
- * LAS SUPERFICIES PINTADAS y el texto que va encima de cada una (Regla 1).
- * Son iguales de día y de noche. Lo que va dentro de una de ellas usa SOLO
- * estos colores: t1 principal · t2 secundario · t3 ayuda · dis apagado.
- * Las señales de color (ok, azul, pausa, rojo) solo existen sobre la tinta.
+ * LAS SUPERFICIES PINTADAS y el texto que va encima de cada una: t1 principal ·
+ * t2 secundario · t3 ayuda · dis apagado. Las señales de color (ok, azul,
+ * pausa, rojo) solo existen sobre la tinta, que es el panel marino.
  */
 export const SOBRE = {
-  tinta: {
-    fondo: '#15161C', elevado: '#1F2027', borde: '#2C2E37', linea: '#3A3C46',
-    t1: '#FFFFFF', t2: '#B9BCC7', t3: '#9A9EAB', dis: '#9A9EAB',
-    ok: '#34C77B', azul: '#8FAEFF', pausa: '#A3A3A3', rojo: '#FF7A70',
-  },
-  degradado: {
-    fondo: '#782446', elevado: 'rgba(255,255,255,0.12)', borde: 'rgba(255,255,255,0.6)', linea: 'rgba(255,255,255,0.28)',
-    t1: '#FFFFFF', t2: '#F3DCE2', t3: '#F3DCE2', dis: '#F3DCE2',
-  },
+  tinta: MARINO,
   rojo: {
-    fondo: '#C81E17', elevado: 'rgba(255,255,255,0.12)', borde: 'rgba(255,255,255,0.6)', linea: 'rgba(255,255,255,0.28)',
-    t1: '#FFFFFF', t2: '#FFE1DE', t3: '#FFE1DE', dis: '#FFE1DE',
+    fondo: '#B8111F', elevado: '#8B0A16', borde: '#E7A3A9', linea: '#D45661',
+    t1: '#FFFFFF', t2: '#FFE4E3', t3: '#FFE4E3', dis: '#FFE4E3',
   },
   azul: {
-    fondo: '#1E4FD8', elevado: 'rgba(255,255,255,0.12)', borde: 'rgba(255,255,255,0.6)', linea: 'rgba(255,255,255,0.28)',
-    t1: '#FFFFFF', t2: '#DCE4FF', t3: '#DCE4FF', dis: '#DCE4FF',
+    fondo: '#234E8D', elevado: '#1A3D72', borde: '#8DB4EE', linea: '#4A72AE',
+    t1: '#FFFFFF', t2: '#DCE7F8', t3: '#DCE7F8', dis: '#DCE7F8',
   },
 } as const
 export type Superficie = keyof typeof SOBRE
 
-/** Botón principal sobre superficie pintada: blanco con texto negro (Regla 3). */
-export const BOTON_CLARO = { fondo: '#FFFFFF', texto: '#0B0B0C' } as const
+/** Botón blanco: el principal sobre «Te toca» y sobre las pantallas marinas de entrada. */
+export const BOTON_CLARO = { fondo: '#FFFFFF', texto: '#0B1628' } as const
 
-/** Los siete radios (Regla 4). `pill` = la mitad del alto. */
+/** Los radios. `boton` vale para botones y campos; `pill`, para lo redondo. */
 export const RADIO = {
   pill: 999,
-  hoja: 36,
-  pintada: 28,
-  tarjeta: 22,
-  fila: 18,
-  caja: 16,
+  hoja: 28,
+  pintada: 26,
+  tarjeta: 18,
+  fila: 14,
+  boton: 14,
+  caja: 12,
 } as const
 
-/** Las superficies de cristal del tema en uso (Regla 6). */
-export const GLASS = NOCHE ? {
-  base: '#0A0B0F',
-  /** Cristal AHUMADO: oscurece el fondo en vez de aclararlo. */
-  fill: 'rgba(20,21,27,0.45)',
-  fillStrong: 'rgba(34,35,42,0.62)',
-  fillSoft: 'rgba(20,21,27,0.30)',
-  border: 'rgba(255,255,255,0.10)',
-  hairline: 'rgba(255,255,255,0.08)',
-  /** Caja de dato: la TINTA, igual en los dos temas. Su texto: SOBRE.tinta. */
+/** Superficies del tema en uso. El nombre viene del sistema anterior; ya no hay
+ *  cristal: todas son sólidas, para que el texto se lea igual en cualquier sitio. */
+export const GLASS = {
+  base: T.bg,
+  fill: T.surface,
+  fillStrong: T.surface,
+  fillSoft: T.bg,
+  border: T.border,
+  hairline: T.divider,
+  /** El borde de un botón de contorno: tiene que verse como botón (3 : 1). */
+  contorno: NOCHE ? '#5F708C' : '#7F8DA4',
   ink: SOBRE.tinta.fondo,
-  scrim: 'rgba(0,0,0,0.5)',
-  /** Hoja que sube desde abajo: SÓLIDA, para que su texto se lea igual sobre cualquier pantalla. */
-  hoja: '#1B1C21',
-  tinte: 'dark' as const,
+  scrim: NOCHE ? 'rgba(0,0,0,0.62)' : 'rgba(11,22,40,0.5)',
+  hoja: T.surface,
   radioCard: RADIO.tarjeta,
   radioFila: RADIO.fila,
-  radioBoton: 26,
-} : {
-  base: '#ECEEF3',
-  fill: 'rgba(255,255,255,0.45)',
-  fillStrong: 'rgba(255,255,255,0.66)',
-  fillSoft: 'rgba(255,255,255,0.28)',
-  border: 'rgba(255,255,255,0.8)',
-  hairline: 'rgba(11,11,12,0.07)',
-  ink: SOBRE.tinta.fondo,
-  scrim: 'rgba(11,11,12,0.22)',
-  hoja: '#F4F5F8',
-  tinte: 'light' as const,
-  radioCard: RADIO.tarjeta,
-  radioFila: RADIO.fila,
-  radioBoton: 26,
+  radioBoton: RADIO.boton,
 }
 export type Theme = typeof light
 
 export const COLORS = {
   ...T,
   // ── compat NAVAJA → TURNO (no usar en código nuevo) ──
-  // `surface` es el fondo de tarjeta: aquí, el cristal.
-  surface: GLASS.fill,
   redDark: T.redText,
   redLight: T.surface,
   /** Rojo legible sobre la tinta. */
@@ -209,19 +167,22 @@ export const COLORS = {
   infoLight: T.surface,
 }
 
-// Tipografía PROVISIONAL (cargada en app/_layout.tsx). El cliente definirá la
-// familia final: cambia SOLO estas líneas. No uses Anton ni Plus Jakarta Sans.
+// Una sola familia, Archivo (se carga en app/_layout.tsx). `mono` ya no es una
+// letra de ancho fijo: para que los números no bailen se usa NUMEROS.
 export const FONTS = {
-  regular: 'Geist_400Regular',
-  medium: 'Geist_500Medium',
-  semibold: 'Geist_600SemiBold',
-  bold: 'Geist_700Bold',
-  mono: 'GeistMono_500Medium',
-  monoBold: 'GeistMono_700Bold',
+  regular: 'Archivo_400Regular',
+  medium: 'Archivo_500Medium',
+  semibold: 'Archivo_600SemiBold',
+  bold: 'Archivo_700Bold',
+  mono: 'Archivo_500Medium',
+  monoBold: 'Archivo_700Bold',
   // compat
-  display: 'Geist_700Bold',
-  extrabold: 'Geist_700Bold',
+  display: 'Archivo_700Bold',
+  extrabold: 'Archivo_800ExtraBold',
 } as const
+
+/** Cifras del mismo ancho: relojes, precios y puestos no se mueven al cambiar. */
+export const NUMEROS: { fontVariant: ['tabular-nums'] } = { fontVariant: ['tabular-nums'] }
 
 export const SPACING = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 24, xxxl: 32 } as const
 export const SCREEN_PADDING = 20
@@ -231,14 +192,14 @@ export const SECTION_GAP = 22
 export const RADIUS = { sm: RADIO.caja, md: RADIO.fila, lg: RADIO.tarjeta, xl: RADIO.pintada, pill: 999 } as const
 
 export const TYPE = {
-  number: { fontFamily: FONTS.monoBold, fontSize: 112, letterSpacing: -4, lineHeight: 112 },
+  number: { fontFamily: FONTS.monoBold, fontSize: 112, letterSpacing: -6, lineHeight: 118 },
   h1: { fontFamily: FONTS.bold, fontSize: 30, letterSpacing: -0.8 },
   h2: { fontFamily: FONTS.bold, fontSize: 40, letterSpacing: -1 },
   title: { fontFamily: FONTS.semibold, fontSize: 17 },
   body: { fontFamily: FONTS.regular, fontSize: 15 },
   bodyStrong: { fontFamily: FONTS.semibold, fontSize: 15 },
   meta: { fontFamily: FONTS.regular, fontSize: 13 },
-  overline: { fontFamily: FONTS.bold, fontSize: 11, letterSpacing: 1.2, textTransform: 'uppercase' },
+  overline: { fontFamily: FONTS.semibold, fontSize: 13 },
   tab: { fontFamily: FONTS.semibold, fontSize: 11 },
 } as const
 

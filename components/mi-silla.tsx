@@ -21,7 +21,7 @@
  *
  * Tableros: lienzo de diseño, «D2B · Mi silla» y sus ocho hojas.
  */
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, RefreshControl, Alert } from 'react-native'
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, RefreshControl, Alert, Platform } from 'react-native'
 import { useEffect, useState, useCallback, useRef } from 'react'
 import { useRouter } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
@@ -34,7 +34,7 @@ import {
   crearBloqueo, liberarAhora, actualizarEstadoPerfil, atenderSinCita, cambiarServicioCola,
   devolverAFila, sacarDeCola,
 } from '../lib/db'
-import { fechaISOLocal, fechaLarga, fechaDeISO } from '../lib/format'
+import { ahoraEn, fechaLarga, fechaDeISO } from '../lib/format'
 import { avisarTurno, recordarCita, escribirCliente } from '../lib/whatsapp'
 import { enviarPush, avisos } from '../lib/notificaciones'
 import { suscribirCola, suscribirCitas, suscribirBloqueos, suscribirPerfil, desuscribir } from '../lib/realtime'
@@ -44,27 +44,22 @@ import {
   modoDeSilla, partirCola, citaDeAhora, citasQueQuedan, pausaDe, bloqueoActual, enElLocal,
   nombreDe, primerNombre, hora12, sumarMinutos, MOTIVO_PAUSA, type Accion, type DatosSilla,
 } from '../lib/silla'
-import { COLORS, FONTS, GLASS, SOBRE } from '../constants'
+import { COLORS, FONTS, GLASS, RADIO, NUMEROS } from '../constants'
 import { NoCargo } from './ui'
 import TarjetaSilla from './tarjeta-silla'
 import { TarjetaEsqueleto } from './tarjeta-turno'
 import HojasSilla, { type HojaSilla } from './hojas-silla'
 
-/** «HH:MM:SS» de ahora en el teléfono. Solo para PINTAR: lo que se puede
- *  hacer lo decide el servidor con la hora del local. */
-function horaAhora() {
-  const d = new Date()
-  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')}`
-}
-
 export default function MiSilla() {
   const insets = useSafeAreaInsets()
   const router = useRouter()
-  const hoy = fechaISOLocal()
 
   const [sesion, setSesion] = useState<any>(null)
   const [usuario, setUsuario] = useState<any>(null)
   const [negocio, setNegocio] = useState<any>(null)
+  // Siempre la hora del LOCAL: es con la que compara el servidor.
+  const hoy = ahoraEn(negocio?.tz).fecha
+  const horaAhora = () => ahoraEn(negocio?.tz).hora
   const [cola, setCola] = useState<any[]>([])
   const [citas, setCitas] = useState<any[]>([])
   const [bloqueos, setBloqueos] = useState<any[]>([])
@@ -96,7 +91,8 @@ export default function MiSilla() {
     try {
       setFallo(false)
       const ss = await getSesion(); setSesion(ss)
-      if (!ss?.perfil_id || !ss?.negocio_id) return
+      // Sin silla no hay nada que enseñar, y «nadie esperando» sería inventarlo.
+      if (!ss?.perfil_id || !ss?.negocio_id) { setFallo(true); return }
       const [q, c, est, bl, sv, neg, u, capta, sus, jo, viva] = await Promise.all([
         getColaActiva(ss.negocio_id, ss.perfil_id, { incluirSinAsignar: true }),
         getCitasFecha(ss.perfil_id, hoy),
@@ -221,6 +217,8 @@ export default function MiSilla() {
   async function op(fn: () => Promise<any>, err = 'No se pudo') {
     if (ocupado) return
     setOcupado(true); setHoja(null)
+    // En iPhone una alerta no puede salir mientras la hoja se está cerrando.
+    if (hoja && Platform.OS === 'ios') await new Promise(r => setTimeout(r, 450))
     try { await fn(); refrescar(); avisarCambiosDeEspera() }
     catch (e: any) { Alert.alert(err, e?.message ?? 'Intenta de nuevo.') }
     finally { setOcupado(false) }
@@ -403,7 +401,7 @@ export default function MiSilla() {
 
         {enFila.length > 0 && (
           <>
-            <Seccion titulo={`LA FILA · ${enFila.length}`} />
+            <Seccion titulo={'La fila'} />
             {enFila.map((q, i) => (
               <Fila key={q.id} pos={i + 1} q={q} ahoraMs={datos.ahoraMs} onMas={() => setHoja({ tipo: 'persona', item: q })} />
             ))}
@@ -414,7 +412,7 @@ export default function MiSilla() {
             turno no depende de la fila sino de que su compañero acabe. */}
         {enEspera.length > 0 && (
           <>
-            <Seccion titulo="DESPUÉS DE SU OTRO SERVICIO" />
+            <Seccion titulo="Después de su otro servicio" />
             {enEspera.map(q => (
               <Fila key={q.id} q={q} ahoraMs={datos.ahoraMs} onMas={() => setHoja({ tipo: 'persona', item: q })} />
             ))}
@@ -423,7 +421,7 @@ export default function MiSilla() {
 
         {quedan.length > 0 && (
           <>
-            <Seccion titulo="LO QUE QUEDA HOY" />
+            <Seccion titulo="Lo que queda hoy" />
             {quedan.map(c => (
               <TouchableOpacity key={c.id} style={s.cita} onPress={() => setHoja({ tipo: 'cita', item: c })} activeOpacity={0.7}>
                 <Text style={s.citaHora}>{hora12(c.hora_inicio).replace(/ (AM|PM)$/, '')}</Text>
@@ -443,7 +441,7 @@ export default function MiSilla() {
             sentado o llamado cerraría la fila en mitad de un corte. */}
         {!enPausa && !llamado && !desconectado && (
           <>
-            <Seccion titulo="SALGO UN MOMENTO" />
+            <Seccion titulo="Salgo un momento" />
             <View style={s.salgo}>
               {([10, 15, 30, null] as (number | null)[]).map(m => (
                 <TouchableOpacity key={String(m)} style={s.salgoBtn} onPress={() => setHoja({ tipo: 'salgo', min: m })}
@@ -484,7 +482,6 @@ function Seccion({ titulo }: { titulo: string }) {
   return (
     <View style={s.sec}>
       <Text style={s.secT}>{titulo}</Text>
-      <View style={s.secFilete} />
     </View>
   )
 }
@@ -494,18 +491,18 @@ function Fila({ pos, q, ahoraMs, onMas }: { pos?: number; q: any; ahoraMs: numbe
   const espera = q.created_at ? Math.max(0, Math.floor((ahoraMs - new Date(q.created_at).getTime()) / 60000)) : null
   const origen = q.tipo_cola === 'fisica' ? null : 'por la app'
   const meta = [q.turno_servicios?.nombre ?? 'Servicio', origen,
-    q.estado === 'en_camino' ? 'viene en camino' : espera != null ? `espera ${espera}′` : null].filter(Boolean).join(' · ')
+    q.en_camino_at && !q.llego_at ? 'viene en camino' : espera != null ? `espera ${espera} min` : null].filter(Boolean).join(' · ')
   return (
     <View style={s.fila}>
       <Text style={s.pos}>{pos ?? ''}</Text>
-      <View style={s.ini}><Text style={s.iniT}>{nombreDe(q).charAt(0).toUpperCase()}</Text></View>
       <View style={{ flex: 1, minWidth: 0 }}>
         <View style={s.nombreFila}>
           <Text style={s.nombre} numberOfLines={1}>{nombreDe(q)}</Text>
           {/* Quien está aquí es lo que decide si puedes sentar a otro. */}
-          {enElLocal(q) && <Text style={[s.chip, { backgroundColor: SOBRE.tinta.fondo, color: SOBRE.tinta.t1 }]}>EN EL LOCAL</Text>}
-          {q.prioridad === 1 && <Text style={[s.chip, { backgroundColor: COLORS.blue }]}>TENÍA CITA</Text>}
         </View>
+        {(enElLocal(q) || q.cita_origen_id) && (
+          <Text style={s.aqui}>{[enElLocal(q) ? 'En el local' : null, q.cita_origen_id ? 'Tenía cita' : null].filter(Boolean).join(' · ')}</Text>
+        )}
         <Text style={s.meta} numberOfLines={1}>{meta}</Text>
       </View>
       <TouchableOpacity onPress={onMas} hitSlop={10} style={s.mas} accessibilityLabel={`Opciones de ${nombreDe(q)}`}>
@@ -518,21 +515,18 @@ function Fila({ pos, q, ahoraMs, onMas }: { pos?: number; q: any; ahoraMs: numbe
 const s = StyleSheet.create({
   container: { flex: 1, backgroundColor: 'transparent' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: 'transparent' },
-  sec: { marginTop: 24 },
-  secT: { fontFamily: FONTS.bold, fontSize: 11, letterSpacing: 1.2, color: COLORS.ink },
-  secFilete: { height: 0, marginTop: 4 },
-  fila: { flexDirection: 'row', alignItems: 'center', gap: 11, paddingVertical: 10, backgroundColor: GLASS.fill, borderWidth: 1, borderColor: GLASS.border, borderRadius: GLASS.radioFila, paddingHorizontal: 14, marginBottom: 8 },
-  pos: { width: 18, textAlign: 'center', fontFamily: FONTS.monoBold, fontSize: 17, color: COLORS.textLight },
-  ini: { width: 40, height: 40, backgroundColor: GLASS.fillStrong, borderWidth: 1, borderColor: GLASS.border, alignItems: 'center', justifyContent: 'center', borderRadius: 20 },
-  iniT: { fontFamily: FONTS.semibold, fontSize: 17, color: COLORS.blue },
+  sec: { marginTop: 18, marginBottom: 10 },
+  secT: { fontFamily: FONTS.bold, fontSize: 20, letterSpacing: -0.4, color: COLORS.ink },
+  aqui: { fontFamily: FONTS.semibold, fontSize: 14, color: COLORS.green, marginTop: 1 },
+  fila: { flexDirection: 'row', alignItems: 'center', gap: 11, paddingVertical: 10, borderTopWidth: 1, borderTopColor: GLASS.border },
+  pos: { ...NUMEROS, width: 24, fontFamily: FONTS.bold, fontSize: 20, color: COLORS.ink },
   nombreFila: { flexDirection: 'row', alignItems: 'center', gap: 7 },
-  nombre: { fontFamily: FONTS.semibold, fontSize: 15, color: COLORS.ink, flexShrink: 1 },
-  chip: { fontFamily: FONTS.bold, fontSize: 11, letterSpacing: 1.2, paddingHorizontal: 8, paddingVertical: 3, overflow: 'hidden', borderRadius: 999 },
-  meta: { fontFamily: FONTS.regular, fontSize: 12, color: COLORS.textMid, marginTop: 2 },
+  nombre: { fontFamily: FONTS.semibold, fontSize: 16, color: COLORS.ink, flexShrink: 1 },
+  meta: { fontFamily: FONTS.regular, fontSize: 14, color: COLORS.textMid, marginTop: 2 },
   mas: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', marginRight: -8 },
-  cita: { flexDirection: 'row', alignItems: 'center', gap: 11, paddingVertical: 12, backgroundColor: GLASS.fill, borderWidth: 1, borderColor: GLASS.border, borderRadius: GLASS.radioFila, paddingHorizontal: 14, marginBottom: 8 },
+  cita: { flexDirection: 'row', alignItems: 'center', gap: 11, paddingVertical: 12, borderTopWidth: 1, borderTopColor: GLASS.border },
   citaHora: { width: 58, fontFamily: FONTS.monoBold, fontSize: 15, color: COLORS.ink },
-  salgo: { flexDirection: 'row', gap: 7, marginTop: 12 },
-  salgoBtn: { flex: 1, height: 44, borderWidth: 1, borderColor: GLASS.border, alignItems: 'center', justifyContent: 'center', backgroundColor: GLASS.fillStrong, borderRadius: 22 },
+  salgo: { flexDirection: 'row', gap: 7 },
+  salgoBtn: { flex: 1, minHeight: 48, borderWidth: 1.5, borderColor: GLASS.contorno, alignItems: 'center', justifyContent: 'center', backgroundColor: GLASS.fillStrong, borderRadius: RADIO.boton },
   salgoT: { fontFamily: FONTS.semibold, fontSize: 15, color: COLORS.ink },
 })

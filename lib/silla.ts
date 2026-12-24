@@ -107,6 +107,12 @@ export type ModoSilla = {
   fondo: 'carbon' | 'rojo'
   poste: boolean
   latiendo?: boolean
+  /** Lo más grande de la tarjeta cuando es una persona y no un número. */
+  titular?: string
+  /** Desde cuándo corre el corte: la tarjeta pone el cronómetro. */
+  desde?: string
+  /** Cuánto del poste está lleno (0 a 1). Solo con alguien en la silla. */
+  lleno?: number
 }
 
 // ── utilidades ──────────────────────────────────────────────────────────────
@@ -267,7 +273,7 @@ export function modoDeSilla(d: DatosSilla): ModoSilla {
   return {
     ...m,
     codigo: m.codigo + '+S19',
-    estado: 'SIN CONEXIÓN',
+    estado: 'Sin conexión',
     senal: 'ambar',
     derecha: d.desdeMin != null ? `Datos de hace ${d.desdeMin} min` : 'Último dato conocido',
     cifraSenal: m.cifra ? 'tenue' : m.cifraSenal,
@@ -294,32 +300,30 @@ function elegir(d: DatosSilla): ModoSilla {
       : desde && dura ? new Date(desde).getTime() + dura * 60000 : null
     const quedan = fin != null ? Math.ceil((fin - d.ahoraMs) / 60000) : null
     const servicio = llamado.turno_servicios?.nombre ?? 'Servicio'
-    const detras = esperando > 0 ? ` · ${esperando} ${esperando === 1 ? 'espera' : 'esperan'} detrás` : ''
     const pasado = quedan != null && quedan < 0
     return {
       ...base, codigo: pasado ? 'S10' : 'S9',
-      estado: 'EN LA SILLA', senal: 'azul',
+      estado: 'En la silla', senal: 'azul',
       derecha: esperando ? `${esperando} esperando` : undefined,
-      cifra: quedan == null ? undefined : pasado ? `+${-quedan}′` : `${quedan}′`,
-      cifraSenal: pasado ? 'rojo' : 'blanco',
-      rotulo: pasado ? 'PASADO DEL TIEMPO' : 'TE QUEDAN',
-      destacado: nombreDe(llamado),
-      cuerpo: ` · ${servicio}${lleva != null ? ` · lleva ${lleva}′` : ''}${pasado ? detras : ''}`,
+      titular: nombreDe(llamado),
+      desde: desde ?? undefined, lleno: lleva != null && dura ? Math.min(1, lleva / dura) : 0,
+      cifra: lleva == null ? undefined : `${lleva} min`, cifraSenal: 'blanco',
+      rotulo: pasado ? `${-quedan} min más de lo previsto` : dura ? `Suele durar ${dura} min` : undefined,
+      cuerpo: servicio,
       botones: [{ texto: 'Terminar', accion: 'terminar', tipo: 'claro' }],
     }
   }
 
   // ── LLAMASTE A ALGUIEN · S5 / S6 / S7 / S8 ────────────────────────────────
   if (llamado) {
-    const quien = primerNombre(llamado).toUpperCase()
+    const quien = primerNombre(llamado)
     const servicio = llamado.turno_servicios?.nombre ?? 'Servicio'
     const origen = llamado.tipo_cola === 'fisica' ? 'en el local' : 'por la app'
     if (llamado.llego_at) {
       return {
-        ...base, codigo: 'S7', estado: 'YA ESTÁ AQUÍ', senal: 'ok',
-        cifra: 'AQUÍ', cifraSenal: 'ok', rotulo: 'ESPERANDO EN EL LOCAL',
-        destacado: nombreDe(llamado), cuerpo: ` · ${servicio}`,
-        botones: [{ texto: 'Atendiendo', accion: 'atendiendo', tipo: 'claro' }],
+        ...base, codigo: 'S7', estado: 'Ya está aquí', senal: 'ok',
+        titular: nombreDe(llamado), cuerpo: servicio,
+        botones: [{ texto: 'Empezar', accion: 'atendiendo', tipo: 'claro' }],
       }
     }
     const restanteS = llamado.expira_at
@@ -327,29 +331,28 @@ function elegir(d: DatosSilla): ModoSilla {
     const minutos = restanteS == null ? null : Math.ceil(restanteS / 60)
     if (restanteS === 0) {
       return {
-        ...base, codigo: 'S8', fondo: 'rojo', estado: 'SE LE PASÓ EL TIEMPO', senal: 'blanco',
-        cifra: '0′', cifraSenal: 'blanco', rotulo: 'PARA LLEGAR',
-        destacado: nombreDe(llamado), cuerpo: ' no ha llegado.',
+        ...base, codigo: 'S8', fondo: 'rojo', estado: 'Se le pasó el tiempo', senal: 'blanco',
+        titular: `${primerNombre(llamado)} no ha llegado`, cuerpo: servicio,
         botones: [
           { texto: 'No está', accion: 'noEsta', tipo: 'claro', peso: 1.6 },
-          { texto: '+5', accion: 'mas5', tipo: 'contorno' },
+          { texto: 'Dar 5 min', accion: 'mas5', tipo: 'contorno' },
         ],
       }
     }
     const enCamino = llamado.estado === 'en_camino'
     return {
       ...base, codigo: enCamino ? 'S6' : 'S5',
-      estado: enCamino ? 'VIENE EN CAMINO' : `LLAMASTE A ${quien}`,
+      estado: enCamino ? 'Viene en camino' : `Llamaste a ${quien}`,
       senal: enCamino ? 'ok' : 'blanco',
-      cifra: minutos != null ? `${minutos}′` : undefined, cifraSenal: 'blanco', rotulo: 'PARA LLEGAR',
-      destacado: enCamino ? nombreDe(llamado) : undefined,
-      cuerpo: enCamino ? ' dijo que va para allá.' : `${servicio} · ${origen}`,
+      titular: nombreDe(llamado),
+      cifra: minutos != null ? `${minutos} min` : undefined, cifraSenal: 'blanco', rotulo: minutos != null ? 'para llegar' : undefined,
+      cuerpo: `${servicio} · ${origen}`,
       // El último minuto late: es cuando hay que mirar.
       latiendo: minutos != null && minutos <= 1,
       botones: enCamino
-        ? [{ texto: 'Atendiendo', accion: 'atendiendo', tipo: 'claro' }, { texto: 'No está', accion: 'noEsta', tipo: 'contorno' }]
-        : [{ texto: 'Atendiendo', accion: 'atendiendo', tipo: 'claro', peso: 1.4 },
-           { texto: '+5', accion: 'mas5', tipo: 'contorno', peso: 0.6 },
+        ? [{ texto: 'Empezar', accion: 'atendiendo', tipo: 'claro' }, { texto: 'No está', accion: 'noEsta', tipo: 'contorno' }]
+        : [{ texto: 'Empezar', accion: 'atendiendo', tipo: 'claro' },
+           { texto: 'Dar 5 min', accion: 'mas5', tipo: 'contorno' },
            { texto: 'No está', accion: 'noEsta', tipo: 'contorno' }],
     }
   }
@@ -365,11 +368,10 @@ function elegir(d: DatosSilla): ModoSilla {
     if (cita.turno_usuarios?.telefono) botones.push({ texto: 'Escribir', accion: 'citaEscribir', tipo: 'contorno' })
     return {
       ...base, codigo: confirmada ? 'S11' : 'S12',
-      estado: confirmada ? 'CITA · CONFIRMADA' : 'CITA · SIN CONFIRMAR',
+      estado: confirmada ? 'Cita · confirmada' : 'Cita · sin confirmar',
       senal: confirmada ? 'azul' : 'ambar',
-      cifra: horaCorta(cita.hora_inicio), cifraSenal: 'azul', rotulo: 'CITA DE AHORA',
-      destacado: confirmada ? nombreDe(cita) : undefined,
-      cuerpo: confirmada ? ` · ${cita.turno_servicios?.nombre ?? 'Servicio'}` : `${nombreDe(cita)} no confirmó. Puede venir igual.`,
+      cifra: horaCorta(cita.hora_inicio), cifraSenal: 'azul', titular: nombreDe(cita),
+      cuerpo: `${cita.turno_servicios?.nombre ?? 'Servicio'}${confirmada ? '' : '. No confirmó, pero puede venir igual.'}`,
       botones,
     }
   }
@@ -378,7 +380,7 @@ function elegir(d: DatosSilla): ModoSilla {
   if (d.suscripcion && d.suscripcion.al_dia === false) {
     const suya = d.suscripcion.quien !== 'local'
     return {
-      ...base, poste: false, codigo: 'S18', estado: 'NO SALES A LOS CLIENTES', senal: 'rojo',
+      ...base, poste: false, codigo: 'S18', estado: 'No sales a los clientes', senal: 'rojo',
       cuerpo: suya
         ? 'Tu suscripción venció. Nadie puede pedirte turno ni cita hasta que la renueves.'
         : 'La suscripción de tu barbería venció. Nadie puede pedirte turno ni cita hasta que la renueve.',
@@ -390,26 +392,26 @@ function elegir(d: DatosSilla): ModoSilla {
   // ── ESTÁS EN PAUSA · S13 / S14 / S15 ──────────────────────────────────────
   if (d.estado?.estado === 'descanso') {
     const { activa, vencida } = pausaDe(d)
-    const aviso = esperando ? `Tus ${esperando} de la fila saben que vuelves. Su turno sigue.` : 'Tu fila está cerrada a los nuevos.'
+    const aviso = esperando ? `${esperando === 1 ? 'Quien te espera sabe que vuelves' : `Los ${esperando} que te esperan saben que vuelves`}. Su turno sigue.` : 'Tu fila está cerrada a los nuevos.'
     if (activa) {
       return {
-        ...base, codigo: 'S13', estado: 'EN PAUSA', senal: 'ambar',
-        cifra: horaCorta(activa.hora_fin), cifraSenal: 'ambar', rotulo: 'VUELVES',
+        ...base, codigo: 'S13', estado: 'En pausa', senal: 'ambar',
+        cifra: horaCorta(activa.hora_fin), cifraSenal: 'ambar', rotulo: 'es tu hora de volver',
         cuerpo: aviso, botones: [{ texto: 'Ya volví', accion: 'yaVolvi', tipo: 'rojo' }],
       }
     }
     if (vencida) {
       // NO se reabre sola: metería gente a esperar a quien no ha vuelto.
       return {
-        ...base, codigo: 'S15', estado: '¿YA VOLVISTE?', senal: 'ambar',
-        cifra: horaCorta(vencida.hora_fin), cifraSenal: 'ambar', rotulo: 'ERA TU HORA',
+        ...base, codigo: 'S15', estado: '¿Ya volviste?', senal: 'ambar',
+        cifra: horaCorta(vencida.hora_fin), cifraSenal: 'ambar', rotulo: 'era tu hora de volver',
         cuerpo: 'Tu fila sigue cerrada hasta que vuelvas.',
         botones: [{ texto: 'Ya volví', accion: 'yaVolvi', tipo: 'rojo', peso: 1.4 },
                   { texto: '+10 min', accion: 'mas10', tipo: 'contorno' }],
       }
     }
     return {
-      ...base, codigo: 'S14', estado: 'EN PAUSA', senal: 'ambar',
+      ...base, codigo: 'S14', estado: 'En pausa', senal: 'ambar',
       cuerpo: 'Sin hora de vuelta. Tu fila está cerrada a los nuevos.',
       botones: [{ texto: 'Ya volví', accion: 'yaVolvi', tipo: 'rojo' }],
     }
@@ -419,8 +421,8 @@ function elegir(d: DatosSilla): ModoSilla {
   const bloq = bloqueoActual(d)
   if (bloq) {
     return {
-      ...base, codigo: 'S16', estado: 'BLOQUEADO', senal: 'neutro',
-      cifra: horaCorta(bloq.hora_fin), cifraSenal: 'blanco', rotulo: 'HASTA',
+      ...base, codigo: 'S16', estado: 'Bloqueado', senal: 'neutro',
+      cifra: horaCorta(bloq.hora_fin), cifraSenal: 'blanco', rotulo: 'se libera tu hora',
       cuerpo: `${bloq.motivo ? bloq.motivo + '. ' : ''}La fila sigue guardando el orden.`,
       botones: [{ texto: 'Quitar bloqueo', accion: 'quitarBloqueo', tipo: 'contorno' }],
     }
@@ -435,9 +437,9 @@ function elegir(d: DatosSilla): ModoSilla {
   if (!daFila) {
     const prox = citasQueQuedan(d)[0]
     return {
-      ...base, codigo: 'S3', estado: 'SOLO CITAS', senal: 'azul',
+      ...base, codigo: 'S3', estado: 'Solo citas', senal: 'azul',
       cifra: prox ? horaCorta(prox.hora_inicio) : undefined, cifraSenal: 'azul',
-      rotulo: prox ? 'PRÓXIMA CITA' : undefined,
+      rotulo: prox ? 'es tu próxima cita' : undefined,
       cuerpo: prox ? `${nombreDe(prox)} · ${prox.turno_servicios?.nombre ?? 'Servicio'}` : 'No te quedan citas hoy.',
       botones: sinCita('contorno'), nota: wi.puede ? notaLocal : wi.porQue,
     }
@@ -447,14 +449,14 @@ function elegir(d: DatosSilla): ModoSilla {
   if (!d.enJornada) {
     if (!d.jornada) {
       return {
-        ...base, poste: false, codigo: 'S17', estado: 'HOY NO TRABAJAS', senal: 'neutro',
+        ...base, poste: false, codigo: 'S17', estado: 'Hoy no trabajas', senal: 'neutro',
         cuerpo: 'Hoy no tienes jornada. Si vas a trabajar, ábrela desde Agenda.',
         botones: [],
       }
     }
     const antes = d.ahora.slice(0, 5) < String(d.jornada.hora_inicio).slice(0, 5)
     return {
-      ...base, poste: false, codigo: 'S4', estado: 'FILA CERRADA', senal: 'neutro',
+      ...base, poste: false, codigo: 'S4', estado: 'Fila cerrada', senal: 'neutro',
       cuerpo: antes
         ? `Abres a las ${hora12(d.jornada.hora_inicio)}. Hasta entonces, por la app no te entra nadie.`
         : `Cerraste a las ${hora12(d.jornada.hora_fin)}. Por la app ya no te entra nadie hoy.`,
@@ -466,7 +468,7 @@ function elegir(d: DatosSilla): ModoSilla {
     // las mismas con las que rechazaría el turno.
     const motivo = d.estado.fila_motivo ?? 'Tu fila está cerrada'
     return {
-      ...base, poste: false, codigo: 'S4', estado: 'FILA CERRADA', senal: 'neutro',
+      ...base, poste: false, codigo: 'S4', estado: 'Fila cerrada', senal: 'neutro',
       cuerpo: motivo.charAt(0).toUpperCase() + motivo.slice(1) + '.',
       botones: sinCita('contorno'), nota: wi.puede ? notaLocal : wi.porQue,
     }
@@ -475,9 +477,9 @@ function elegir(d: DatosSilla): ModoSilla {
   // ── S1 · NADIE ESPERANDO ──────────────────────────────────────────────────
   if (esperando === 0) {
     return {
-      ...base, codigo: 'S1', estado: 'LIBRE', senal: 'ok',
-      cifra: '0', cifraSenal: 'ok', rotulo: 'ESPERANDO',
-      cuerpo: 'Tu fila está abierta. Nadie esperando.',
+      ...base, codigo: 'S1', estado: 'Libre', senal: 'ok',
+      titular: 'Nadie esperando',
+      cuerpo: 'Tu fila está abierta.',
       botones: sinCita('claro'), nota: wi.puede ? notaLocal : wi.porQue,
     }
   }
@@ -486,17 +488,20 @@ function elegir(d: DatosSilla): ModoSilla {
   const sig = enFila[0]
   const presentes = enFila.filter(enElLocal).length
   const espera = sig?.created_at ? Math.max(0, Math.floor((d.ahoraMs - new Date(sig.created_at).getTime()) / 60000)) : null
-  const botones: Boton[] = d.captaSolo
-    ? [{ texto: 'Llamar al siguiente', accion: 'llamar', tipo: 'claro', peso: 1.6 },
-       { texto: 'Sin cita', accion: 'sinCita', tipo: wi.puede ? 'contorno' : 'apagado' }]
-    : []
+  // Quien no capta por su cuenta llama a los que la barbería YA le asignó
+  // (turno_llamar_siguiente, migración 126); los demás los reparte el local.
+  const llama = d.captaSolo || !!sig?.perfil_id
+  const botones: Boton[] = [
+    ...(llama ? [{ texto: `Llamar a ${primerNombre(sig)}`, accion: 'llamar' as const, tipo: 'claro' as const }] : []),
+    ...(d.captaSolo ? [{ texto: 'Atender sin cita', accion: 'sinCita' as const, tipo: wi.puede ? 'contorno' as const : 'apagado' as const }] : []),
+  ]
+  const camino = sig?.en_camino_at && !sig?.llego_at ? ' · viene en camino' : ''
   return {
-    ...base, codigo: 'S2', estado: 'LIBRE', senal: 'ok',
-    derecha: presentes ? `${presentes} en el local` : undefined,
-    cifra: String(esperando), cifraSenal: 'blanco', rotulo: 'ESPERANDO',
-    destacado: `Sigue ${nombreDe(sig)}`,
-    cuerpo: ` · ${sig?.turno_servicios?.nombre ?? 'Servicio'}${espera != null ? ` · lleva ${espera}′ esperando` : ''}`,
+    ...base, codigo: 'S2', estado: 'Sigue', senal: 'ok',
+    derecha: `${esperando} esperando${presentes ? ` · ${presentes} aquí` : ''}`,
+    titular: nombreDe(sig),
+    cuerpo: `${sig?.turno_servicios?.nombre ?? 'Servicio'}${espera != null ? ` · lleva ${espera} min esperando` : ''}${camino}`,
     botones,
-    nota: d.captaSolo ? (wi.puede ? undefined : wi.porQue) : notaLocal,
+    nota: d.captaSolo ? (wi.puede ? undefined : wi.porQue) : llama ? undefined : notaLocal,
   }
 }

@@ -19,7 +19,7 @@ import { getSesion, limpiarSesion } from '../../../lib/storage'
 import { getMiUsuario, getPreferenciasCliente, guardarPreferencias, eliminarCuenta } from '../../../lib/db'
 import { cerrarSesion } from '../../../lib/auth'
 import { estadoAvisos, registrarPush } from '../../../lib/notificaciones'
-import { COLORS, FONTS, GLASS } from '../../../constants'
+import { COLORS, FONTS, GLASS, RADIO } from '../../../constants'
 import { Avatar, NoCargo } from '../../../components/ui'
 import CambiarRol from '../../../components/cambiar-rol'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -134,7 +134,7 @@ export default function Configuracion() {
         </View>
       </View>
 
-      <Text style={s.sec}>MIS PREFERENCIAS</Text>
+      <Text style={s.sec}>Mis preferencias</Text>
       <Text style={s.prefNota}>Esto lo ve tu barbero antes de empezar.</Text>
       <Campo label="Tipo de corte" placeholder="Fade, clásico, a máquina…" value={pTipo} onChangeText={setPTipo} />
       <Campo label="Barba" placeholder="Perfilado, recorte…" value={pBarba} onChangeText={setPBarba} />
@@ -150,7 +150,7 @@ export default function Configuracion() {
           dueño: icono, nombre y UNA LÍNEA QUE DICE QUÉ PASA. Eran dos textos
           sueltos, uno gris y otro rojo, sin decir consecuencias — y una de las
           dos borra la cuenta. */}
-      <Text style={[s.sec, { marginTop: 18 }]}>CUENTA</Text>
+      <Text style={[s.sec, { marginTop: 18 }]}>Cuenta</Text>
 
       <TouchableOpacity style={s.cuentaFila} onPress={salir}>
         <View style={s.cuentaIcono}><Ionicons name="log-out-outline" size={18} color={COLORS.textMid} /></View>
@@ -183,7 +183,7 @@ export default function Configuracion() {
         {!avisosOn && <Ionicons name="chevron-forward" size={18} color={COLORS.textLight} />}
       </TouchableOpacity>
 
-      <Text style={[s.sec, { marginTop: 22 }]}>SIN VUELTA ATRÁS</Text>
+      <Text style={[s.sec, { marginTop: 22 }]}>Sin vuelta atrás</Text>
       <TouchableOpacity style={s.cuentaBorrar} onPress={eliminarMiCuenta}>
         <Ionicons name="trash-outline" size={18} color={COLORS.redText} />
         <View style={{ flex: 1 }}>
@@ -209,17 +209,17 @@ function Campo({ label, ...props }: any) {
 
 const s = StyleSheet.create({
   prefNota: { fontFamily: FONTS.regular, fontSize: 13, color: COLORS.textMid, marginTop: 10, lineHeight: 18 },
-  campoLbl: { fontFamily: FONTS.bold, fontSize: 11, letterSpacing: 1.2, color: COLORS.textMid },
+  campoLbl: { fontFamily: FONTS.semibold, fontSize: 13, color: COLORS.textMid },
   // Campo (Regla 3/4): 52 de alto, pastilla; el de varias líneas, caja de 18.
-  campo: { marginTop: 6, borderWidth: 1, borderColor: GLASS.border, height: 52, paddingHorizontal: 18, fontFamily: FONTS.regular, fontSize: 15, color: COLORS.ink, borderRadius: 26, overflow: 'hidden', backgroundColor: GLASS.fillStrong },
-  guardar: { height: 52, backgroundColor: COLORS.ink, alignItems: 'center', justifyContent: 'center', marginTop: 16, borderRadius: 26 },
+  campo: { marginTop: 6, borderWidth: 1, borderColor: GLASS.border, height: 52, paddingHorizontal: 18, fontFamily: FONTS.regular, fontSize: 15, color: COLORS.ink, borderRadius: RADIO.boton, overflow: 'hidden', backgroundColor: GLASS.fillStrong },
+  guardar: { height: 52, backgroundColor: COLORS.ink, alignItems: 'center', justifyContent: 'center', marginTop: 16, borderRadius: RADIO.boton },
   guardarT: { fontFamily: FONTS.semibold, fontSize: 16, color: COLORS.onInk, letterSpacing: 0 },
   container: { flex: 1, backgroundColor: 'transparent' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: 'transparent' },
   head: { flexDirection: 'row', alignItems: 'center', gap: 14, marginBottom: 8 },
   nombre: { fontFamily: FONTS.bold, letterSpacing: -0.8, fontSize: 30, lineHeight: 34, color: COLORS.ink },
   tel: { fontFamily: FONTS.semibold, fontSize: 13, color: COLORS.textMid, marginTop: 3 },
-  cuentaFila: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 15, backgroundColor: GLASS.fill, borderWidth: 1, borderColor: GLASS.border, borderRadius: GLASS.radioFila, paddingHorizontal: 14, marginBottom: 8 },
+  cuentaFila: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 15, borderTopWidth: 1, borderTopColor: GLASS.border },
   cuentaIcono: { width: 40, height: 40, borderWidth: 1, borderColor: GLASS.border, alignItems: 'center', justifyContent: 'center', borderRadius: 20, backgroundColor: GLASS.fillStrong },
   cuentaT: { fontFamily: FONTS.semibold, fontSize: 17, color: COLORS.ink },
   cuentaD: { fontFamily: FONTS.regular, fontSize: 13, color: COLORS.textMid, marginTop: 3, lineHeight: 17 },
@@ -227,5 +227,5 @@ const s = StyleSheet.create({
   cuentaBorrarT: { fontFamily: FONTS.semibold, fontSize: 16, color: COLORS.redText },
   cuentaBorrarD: { fontFamily: FONTS.regular, fontSize: 13, color: COLORS.textLight, marginTop: 3, lineHeight: 17 },
   // La misma sección que el resto de la app: rótulo con filete negro debajo.
-  sec: { fontFamily: FONTS.bold, fontSize: 11, color: COLORS.textMid, letterSpacing: 1.2, textTransform: 'uppercase', marginTop: 22, marginBottom: 2 },
+  sec: { fontFamily: FONTS.semibold, fontSize: 13, color: COLORS.textMid, marginTop: 22, marginBottom: 2 },
 })

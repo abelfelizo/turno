@@ -28,7 +28,7 @@ import { View, Text, StyleSheet, TouchableOpacity, Modal, ScrollView, Animated }
 import { Ionicons } from '@expo/vector-icons'
 import { dinero } from '../lib/format'
 import { aceptaFila, aceptaCitas, filaAbierta, fraseFila, porQueNo } from '../lib/atencion'
-import { COLORS, FONTS, GLASS } from '../constants'
+import { COLORS, FONTS, GLASS, RADIO } from '../constants'
 import { Display, Avatar } from './ui'
 import { useArrastrarParaCerrar, Agarre } from './gestos'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -152,7 +152,7 @@ export default function HojaPedir({
                     <View style={{ flex: 1 }}>
                       <View style={s.nombreFila}>
                         <Text style={s.barberoN} numberOfLines={1}>{p.turno_usuarios?.nombre ?? 'Profesional'}</Text>
-                        {mio && <Text style={s.mio}>TU BARBERO</Text>}
+                        {mio && <Text style={s.mio}>Tu barbero</Text>}
                       </View>
                       <Text style={s.barberoMeta} numberOfLines={1}>
                         {[p.turno_usuarios?.especialidad, r ? `★ ${r.promedio} (${r.total})` : null]
@@ -195,14 +195,13 @@ export default function HojaPedir({
 
 const s = StyleSheet.create({
   fondo: { flex: 1, backgroundColor: GLASS.scrim, justifyContent: 'flex-end' },
-  // Hoja sólida, esquinas de arriba 36 (Reglas 1 y 4).
-  hoja: { backgroundColor: GLASS.hoja, borderTopLeftRadius: 36, borderTopRightRadius: 36, paddingHorizontal: 20, paddingBottom: 18, borderWidth: 1, borderBottomWidth: 0, borderColor: GLASS.border },
+  hoja: { backgroundColor: GLASS.hoja, borderTopLeftRadius: RADIO.hoja, borderTopRightRadius: RADIO.hoja, paddingHorizontal: 20, paddingBottom: 18 },
   cab: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, marginBottom: 14 },
   sub: { fontFamily: FONTS.regular, fontSize: 13, color: COLORS.textMid, marginTop: 4, lineHeight: 18 },
   cerrar: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: GLASS.border, borderRadius: 22, backgroundColor: GLASS.fillStrong },
   vacio: { fontFamily: FONTS.regular, fontSize: 14, color: COLORS.textMid, lineHeight: 20, paddingVertical: 14 },
 
-  cualquiera: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, borderTopWidth: 1, borderTopColor: GLASS.hairline, backgroundColor: GLASS.fill, borderWidth: 1, borderColor: GLASS.border, borderRadius: GLASS.radioFila, paddingHorizontal: 14, marginBottom: 8 },
+  cualquiera: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, borderTopWidth: 1, borderTopColor: GLASS.border },
   cualquieraIco: { width: 40, height: 40, borderWidth: 1, borderColor: GLASS.border, alignItems: 'center', justifyContent: 'center', borderRadius: 20, backgroundColor: GLASS.fillStrong },
   cualquieraT: { fontFamily: FONTS.semibold, fontSize: 15, color: COLORS.ink },
   cualquieraD: { fontFamily: FONTS.regular, fontSize: 13, color: COLORS.textMid, marginTop: 2 },
@@ -215,13 +214,13 @@ const s = StyleSheet.create({
   barberoHead: { flexDirection: 'row', alignItems: 'center', gap: 11 },
   nombreFila: { flexDirection: 'row', alignItems: 'center', gap: 7 },
   barberoN: { fontFamily: FONTS.semibold, letterSpacing: -0.2, fontSize: 17, color: COLORS.ink, flexShrink: 1 },
-  mio: { fontFamily: FONTS.bold, fontSize: 11, letterSpacing: 1.2, color: COLORS.onInk, backgroundColor: COLORS.ink, paddingHorizontal: 6, paddingVertical: 2, overflow: 'hidden', borderRadius: 999 },
+  mio: { fontFamily: FONTS.semibold, fontSize: 13, color: COLORS.onInk, backgroundColor: COLORS.ink, paddingHorizontal: 6, paddingVertical: 2, overflow: 'hidden', borderRadius: 999 },
   barberoMeta: { fontFamily: FONTS.regular, fontSize: 12, color: COLORS.textMid, marginTop: 2 },
   pausa: { flexDirection: 'row', alignItems: 'center', gap: 7, marginTop: 9 },
   pausaT: { fontFamily: FONTS.semibold, fontSize: 13, color: COLORS.textMid, flexShrink: 1 },
   sinServ: { fontFamily: FONTS.regular, fontSize: 13, color: COLORS.textLight, marginTop: 10 },
 
-  serv: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 11, marginTop: 1, backgroundColor: GLASS.fill, borderWidth: 1, borderColor: GLASS.border, borderRadius: GLASS.radioFila, paddingHorizontal: 14, marginBottom: 8 },
+  serv: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 11, marginTop: 1, borderTopWidth: 1, borderTopColor: GLASS.border },
   servN: { fontFamily: FONTS.semibold, fontSize: 14, color: COLORS.ink },
   servD: { fontFamily: FONTS.regular, fontSize: 12, color: COLORS.textMid, marginTop: 1 },
   servP: { fontFamily: FONTS.monoBold, fontSize: 18, color: COLORS.ink },

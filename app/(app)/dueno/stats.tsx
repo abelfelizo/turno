@@ -29,7 +29,7 @@ import PanelBadge from '../../../components/panel-badge'
 const PERIODOS = [{ k: 'hoy', l: 'Hoy' }, { k: '7d', l: '7 días' }, { k: '30d', l: '30 días' }, { k: 'todo', l: 'Todo' }] as const
 type PeriodoK = typeof PERIODOS[number]['k']
 const DIAS: Record<PeriodoK, number> = { hoy: 1, '7d': 7, '30d': 30, todo: 0 }
-const TITULO: Record<PeriodoK, string> = { hoy: 'HOY', '7d': 'ÚLTIMOS 7 DÍAS', '30d': 'ÚLTIMOS 30 DÍAS', todo: 'DESDE SIEMPRE' }
+const TITULO: Record<PeriodoK, string> = { hoy: 'HOY', '7d': 'Últimos 7 días', '30d': 'Últimos 30 días', todo: 'Desde siempre' }
 const ANTES: Record<PeriodoK, string> = { hoy: 'ayer', '7d': 'los 7 días antes', '30d': 'los 30 días antes', todo: '' }
 /** Lo que la API devuelve como mucho en una lista (max_rows de Supabase). */
 const CORTE_API = 1000
@@ -236,7 +236,7 @@ export default function EstadisticasLocal() {
 const s = StyleSheet.create({
   container: { flex: 1, backgroundColor: 'transparent' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: 'transparent' },
-  lbl: { fontFamily: FONTS.bold, fontSize: 11, letterSpacing: 1.2, color: COLORS.textLight },
+  lbl: { fontFamily: FONTS.semibold, fontSize: 13, color: COLORS.textLight },
   grande: { fontFamily: FONTS.monoBold, fontSize: 44, lineHeight: 52, letterSpacing: -1, color: COLORS.ink, marginTop: 6 },
   sub: { fontFamily: FONTS.regular, fontSize: 13, lineHeight: 18, color: COLORS.textMid, marginTop: 4 },
   chip: { alignSelf: 'flex-start', backgroundColor: COLORS.ink, paddingHorizontal: 12, paddingVertical: 6, marginTop: 8, borderRadius: 999 },
@@ -245,7 +245,7 @@ const s = StyleSheet.create({
   silla: { paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: GLASS.hairline },
   sillaTop: { flexDirection: 'row', alignItems: 'baseline', gap: 10 },
   sillaN: { flex: 1, fontFamily: FONTS.semibold, fontSize: 15, color: COLORS.ink },
-  tu: { fontFamily: FONTS.bold, fontSize: 11, color: COLORS.redText, letterSpacing: 1.2 },
+  tu: { fontFamily: FONTS.semibold, fontSize: 13, color: COLORS.redText },
   sillaP: { fontFamily: FONTS.monoBold, fontSize: 18, color: COLORS.ink },
   sillaBarra: { height: 10, backgroundColor: GLASS.fillStrong, marginTop: 8, borderRadius: 5, overflow: 'hidden' },
   sillaLlena: { height: 10, backgroundColor: COLORS.ink, borderRadius: 5 },
@@ -255,7 +255,7 @@ const s = StyleSheet.create({
   leyItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   leyCuadro: { width: 9, height: 9 },
   leyT: { fontFamily: FONTS.semibold, fontSize: 12, color: COLORS.ink },
-  fila: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 12, backgroundColor: GLASS.fill, borderWidth: 1, borderColor: GLASS.border, borderRadius: GLASS.radioFila, paddingHorizontal: 14, marginBottom: 8 },
+  fila: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 12, borderTopWidth: 1, borderTopColor: GLASS.border },
   filaN: { flex: 1, fontFamily: FONTS.semibold, fontSize: 15, color: COLORS.ink },
   filaP: { fontFamily: FONTS.monoBold, fontSize: 20, color: COLORS.ink },
   nota: { fontFamily: FONTS.regular, fontSize: 13, color: COLORS.textMid, marginTop: 18, lineHeight: 18 },

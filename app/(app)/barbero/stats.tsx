@@ -33,7 +33,7 @@ import PanelBadge from '../../../components/panel-badge'
 const PERIODOS = [{ k: 'hoy', l: 'Hoy' }, { k: '7d', l: '7 días' }, { k: '30d', l: '30 días' }, { k: 'todo', l: 'Todo' }] as const
 type PeriodoK = typeof PERIODOS[number]['k']
 const DIAS: Record<PeriodoK, number> = { hoy: 1, '7d': 7, '30d': 30, todo: 0 }
-const TITULO: Record<PeriodoK, string> = { hoy: 'HOY', '7d': 'ÚLTIMOS 7 DÍAS', '30d': 'ÚLTIMOS 30 DÍAS', todo: 'DESDE SIEMPRE' }
+const TITULO: Record<PeriodoK, string> = { hoy: 'HOY', '7d': 'Últimos 7 días', '30d': 'Últimos 30 días', todo: 'Desde siempre' }
 const ANTES: Record<PeriodoK, string> = { hoy: 'ayer', '7d': 'los 7 días antes', '30d': 'los 30 días antes', todo: '' }
 
 const hace = (d: number) => fechaISOLocal(new Date(Date.now() - d * 864e5))
@@ -260,7 +260,7 @@ export default function Stats() {
 const s = StyleSheet.create({
   container: { flex: 1, backgroundColor: 'transparent' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: 'transparent' },
-  lbl: { fontFamily: FONTS.bold, fontSize: 11, letterSpacing: 1.2, color: COLORS.textLight },
+  lbl: { fontFamily: FONTS.semibold, fontSize: 13, color: COLORS.textLight },
   grande: { fontFamily: FONTS.monoBold, fontSize: 44, lineHeight: 52, letterSpacing: -1, color: COLORS.ink, marginTop: 6 },
   chip: { alignSelf: 'flex-start', backgroundColor: COLORS.ink, paddingHorizontal: 12, paddingVertical: 6, marginTop: 8, borderRadius: 999 },
   chipT: { fontFamily: FONTS.semibold, fontSize: 13, color: COLORS.onInk },
@@ -270,7 +270,7 @@ const s = StyleSheet.create({
   leyItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   leyCuadro: { width: 10, height: 10, borderRadius: 5 },
   leyT: { fontFamily: FONTS.semibold, fontSize: 12, color: COLORS.ink },
-  serv: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11, backgroundColor: GLASS.fill, borderWidth: 1, borderColor: GLASS.border, borderRadius: GLASS.radioFila, paddingHorizontal: 14, marginBottom: 8 },
+  serv: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11, borderTopWidth: 1, borderTopColor: GLASS.border },
   servN: { width: 104, fontFamily: FONTS.semibold, fontSize: 13, color: COLORS.ink },
   servBarra: { flex: 1, height: 10, backgroundColor: GLASS.fillStrong, borderRadius: 5, overflow: 'hidden' },
   servLlena: { height: 10, backgroundColor: COLORS.ink, borderRadius: 5 },
@@ -282,7 +282,7 @@ const s = StyleSheet.create({
   resD: { fontFamily: FONTS.regular, fontSize: 13, color: SOBRE.tinta.t2, marginTop: 3 },
   resVer: { fontFamily: FONTS.semibold, fontSize: 13, color: SOBRE.tinta.t1 },
   resCita: { marginTop: 13, paddingTop: 13, borderTopWidth: 1, borderTopColor: SOBRE.tinta.linea, borderStyle: 'dashed', fontFamily: FONTS.regular, fontSize: 13, lineHeight: 19, color: SOBRE.tinta.t2 },
-  fila: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 12, backgroundColor: GLASS.fill, borderWidth: 1, borderColor: GLASS.border, borderRadius: GLASS.radioFila, paddingHorizontal: 14, marginBottom: 8 },
+  fila: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 12, borderTopWidth: 1, borderTopColor: GLASS.border },
   filaF: { width: 58, fontFamily: FONTS.monoBold, fontSize: 17, color: COLORS.ink },
   filaN: { fontFamily: FONTS.semibold, fontSize: 15, color: COLORS.ink },
   filaD: { fontFamily: FONTS.regular, fontSize: 12, color: COLORS.textMid, marginTop: 2 },

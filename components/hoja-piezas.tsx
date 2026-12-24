@@ -9,7 +9,7 @@
 import { ReactNode } from 'react'
 import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
-import { COLORS, FONTS, GLASS } from '../constants'
+import { COLORS, FONTS, GLASS, RADIO } from '../constants'
 
 export function Titulo({ children }: { children: ReactNode }) {
   return <Text style={s.titulo}>{children}</Text>
@@ -20,7 +20,7 @@ export function Sub({ children }: { children: ReactNode }) {
 export function Seccion({ children }: { children: ReactNode }) {
   return (
     <View style={{ marginTop: 18 }}>
-      <Text style={s.secT}>{String(children).toUpperCase()}</Text>
+      <Text style={s.secT}>{children}</Text>
     </View>
   )
 }
@@ -47,7 +47,7 @@ export function Opcion({ t, d, rojo, flecha, disabled, onPress }: {
   t: string; d?: string; rojo?: boolean; flecha?: boolean; disabled?: boolean; onPress: () => void
 }) {
   return (
-    <TouchableOpacity style={[s.opc, disabled && s.apagado]} onPress={onPress} disabled={disabled}
+    <TouchableOpacity style={[s.opc, ]} onPress={onPress} disabled={disabled}
       activeOpacity={0.7} accessibilityRole="button">
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text style={[s.opcT, rojo && { color: COLORS.redDark }, disabled && { color: COLORS.disabled }]}>{t}</Text>
@@ -88,22 +88,22 @@ export function AhoraNo({ texto = 'Ahora no', onPress }: { texto?: string; onPre
 const s = StyleSheet.create({
   titulo: { fontFamily: FONTS.bold, fontSize: 24, lineHeight: 30, color: COLORS.ink, letterSpacing: -0.5, marginTop: 4 },
   sub: { fontFamily: FONTS.regular, fontSize: 14, lineHeight: 20, color: COLORS.textMid, marginTop: 4, marginBottom: 8 },
-  secT: { fontFamily: FONTS.bold, fontSize: 11, letterSpacing: 1.2, color: COLORS.textMid },
-  nota: { marginVertical: 10, backgroundColor: GLASS.fillStrong, borderRadius: 16, padding: 12 },
+  secT: { fontFamily: FONTS.semibold, fontSize: 14, color: COLORS.textMid, marginBottom: 6 },
+  nota: { marginVertical: 10, backgroundColor: COLORS.bg, borderRadius: RADIO.caja, padding: 12 },
   notaT: { fontFamily: FONTS.regular, fontSize: 13, lineHeight: 19, color: COLORS.ink },
   dato: { paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: GLASS.hairline },
   datoFila: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   datoL: { fontFamily: FONTS.regular, fontSize: 13, color: COLORS.textMid },
   datoV: { flex: 1, textAlign: 'right', fontFamily: FONTS.semibold, fontSize: 15, color: COLORS.ink },
-  opc: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, backgroundColor: GLASS.fill, borderWidth: 1, borderColor: GLASS.border, borderRadius: GLASS.radioFila, paddingHorizontal: 14, marginBottom: 8 },
+  opc: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 13, borderTopWidth: 1, borderTopColor: GLASS.hairline },
   opcT: { fontFamily: FONTS.semibold, fontSize: 15, color: COLORS.ink },
   opcD: { fontFamily: FONTS.regular, fontSize: 13, lineHeight: 18, color: COLORS.textLight, marginTop: 2 },
   pie: { borderTopWidth: 1, borderTopColor: GLASS.hairline, marginTop: 18, paddingTop: 16, gap: 8 },
-  // Regla 2: apagado = borde punteado y color «Apagado», nunca opacidad.
+  // Apagado = borde punteado y color «Apagado», nunca opacidad.
   apagado: { backgroundColor: 'transparent', borderColor: COLORS.disabled, borderStyle: 'dashed' },
-  rojo: { height: 52, borderRadius: 26, borderWidth: 1, borderColor: COLORS.red, backgroundColor: COLORS.red, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
+  rojo: { minHeight: 52, borderRadius: RADIO.boton, borderWidth: 1.5, borderColor: COLORS.red, backgroundColor: COLORS.red, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
   rojoT: { fontFamily: FONTS.semibold, fontSize: 16, color: '#FFFFFF' },
-  contorno: { height: 52, borderRadius: 26, borderWidth: 1, borderColor: GLASS.border, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12, backgroundColor: GLASS.fillStrong },
+  contorno: { minHeight: 52, borderRadius: RADIO.boton, borderWidth: 1.5, borderColor: GLASS.contorno, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
   contornoT: { fontFamily: FONTS.semibold, fontSize: 15, color: COLORS.ink },
   ahoraNo: { alignItems: 'center', paddingVertical: 12 },
   ahoraNoT: { fontFamily: FONTS.semibold, fontSize: 14, color: COLORS.textMid },

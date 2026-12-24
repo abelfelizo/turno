@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons'
 import { entrarACola, entrarAColaDoble, getResumenFila, getConfiguracion, getMiUsuario } from '../lib/db'
 import { avisos } from '../lib/notificaciones'
 import { dinero } from '../lib/format'
-import { COLORS, FONTS, GLASS } from '../constants'
+import { COLORS, FONTS, GLASS, RADIO } from '../constants'
 import { Display, Avatar } from './ui'
 import { useArrastrarParaCerrar, Agarre } from './gestos'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -51,16 +51,19 @@ export default function HojaFila({ seleccion, visible, onClose, onEntrado, abier
     // La hoja se reutiliza para cada selección: sin esto, el segundo servicio
     // elegido y descartado volvía a aparecer en la siguiente.
     setSegundo(null); setEligiendo(false)
+    let vigente = true
     Promise.all([
-      getResumenFila(seleccion.negocio.id, seleccion.perfil?.id).catch(() => ({ delante: 0, espera_min: 0 })),
+      getResumenFila(seleccion.negocio.id, seleccion.perfil?.id).catch(() => null),
       getConfiguracion(seleccion.negocio.id).catch(() => null),
     ]).then(([r, cfg]) => {
+      if (!vigente) return
       setResumen(r); setVentana(cfg?.ventana_llegada_min ?? 10); setCargando(false)
     })
+    return () => { vigente = false }
   }, [visible, seleccion])
 
   async function entrar() {
-    if (!seleccion) return
+    if (!seleccion || entrando) return
     setEntrando(true)
     try {
       const u = await getMiUsuario().catch(() => null)
@@ -136,12 +139,12 @@ export default function HojaFila({ seleccion, visible, onClose, onEntrado, abier
       <View style={s.bg}>
         <Animated.View style={[s.sheet, { paddingBottom: 24 + abajo, transform: [{ translateY: y }] }]}>
           <View {...panHandlers}><Agarre /></View>
-          <Display size={24} style={{ marginBottom: 4 }}>Entrar a la fila digital</Display>
-          <Text style={s.sub}>Revisa antes de confirmar. Reservas un lugar en la fila digital.</Text>
+          <Display size={24} style={{ marginBottom: 4 }}>Entrar a la fila</Display>
+          <Text style={s.sub}>Guardas tu puesto desde donde estés.</Text>
 
           <View style={s.top}>
             {segundo && <Text style={s.orden}>1º</Text>}
-            <Avatar name={perfil?.turno_usuarios?.nombre ?? negocio?.nombre} uri={perfil?.turno_usuarios?.foto_url} size={52} />
+            <Avatar name={perfil?.turno_usuarios?.nombre ?? negocio?.nombre} uri={perfil?.turno_usuarios?.foto_url} size={44} />
             <View style={{ flex: 1 }}>
               <Text style={s.barbero}>{perfil?.turno_usuarios?.nombre ?? 'Cualquiera disponible'}</Text>
               <Text style={s.serv}>{servicio.nombre} · {servicio.duracion_min} min</Text>
@@ -242,7 +245,10 @@ export default function HojaFila({ seleccion, visible, onClose, onEntrado, abier
             <View style={s.recuento}>
               <Text style={s.recuentoT}>
                 {cargando ? 'Consultando la fila…'
-                  : `Entras ${(resumen?.delante ?? 0) + 1}º · unos ${espera} min`}
+                  // Si no se pudo preguntar se dice: «entras 1º, 0 min» sería inventarlo.
+                  : !resumen ? 'No pudimos consultar la espera'
+                  : resumen.delante === 0 && !espera ? 'Pasas directo'
+                  : perfil ? `Entras ${resumen.delante + 1}º, unos ${espera} min` : `${resumen.delante} esperando, unos ${espera} min`}
               </Text>
               <Text style={s.recuentoP}>{dinero(total, negocio?.moneda)}</Text>
             </View>
@@ -261,10 +267,9 @@ export default function HojaFila({ seleccion, visible, onClose, onEntrado, abier
 
 const s = StyleSheet.create({
   bg: { flex: 1, backgroundColor: GLASS.scrim, justifyContent: 'flex-end' },
-  // Hoja sólida, esquinas de arriba 36 (Reglas 1 y 4).
-  sheet: { backgroundColor: GLASS.hoja, paddingHorizontal: 20, paddingTop: 6, paddingBottom: 24, borderTopLeftRadius: 36, borderTopRightRadius: 36, borderWidth: 1, borderBottomWidth: 0, borderColor: GLASS.border },
+  sheet: { backgroundColor: GLASS.hoja, paddingHorizontal: 20, paddingTop: 6, paddingBottom: 24, borderTopLeftRadius: RADIO.hoja, borderTopRightRadius: RADIO.hoja },
   sub: { fontFamily: FONTS.regular, fontSize: 14, color: COLORS.textMid, marginBottom: 18 },
-  top: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: GLASS.fill, borderWidth: 1, borderColor: GLASS.border, borderRadius: GLASS.radioCard, padding: 14, marginBottom: 10 },
+  top: { flexDirection: 'row', alignItems: 'center', gap: 12, borderTopWidth: 1, borderTopColor: GLASS.border, paddingVertical: 14 },
   barbero: { fontFamily: FONTS.semibold, fontSize: 16, color: COLORS.ink },
   serv: { fontFamily: FONTS.regular, fontSize: 13, color: COLORS.textLight, marginTop: 2 },
   precio: { fontFamily: FONTS.monoBold, fontSize: 16, color: COLORS.ink },
@@ -282,16 +287,16 @@ const s = StyleSheet.create({
   elegirX: { fontFamily: FONTS.semibold, fontSize: 13, color: COLORS.textLight },
   candHead: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 6 },
   candN: { fontFamily: FONTS.semibold, fontSize: 14, color: COLORS.ink },
-  candServ: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 11, backgroundColor: GLASS.fill, borderWidth: 1, borderColor: GLASS.border, borderRadius: GLASS.radioFila, paddingHorizontal: 14, marginBottom: 8 },
+  candServ: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 11, borderTopWidth: 1, borderTopColor: GLASS.border },
   candServN: { fontFamily: FONTS.regular, fontSize: 13, color: COLORS.textMid },
   candServP: { fontFamily: FONTS.monoBold, fontSize: 16, color: COLORS.ink },
-  aviso: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: GLASS.fillStrong, borderRadius: 16, padding: 12, marginBottom: 18 },
+  aviso: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: COLORS.bg, borderRadius: RADIO.caja, padding: 12, marginBottom: 14 },
   avisoT: { flex: 1, fontFamily: FONTS.regular, fontSize: 13, color: COLORS.textMid },
-  cta: { height: 52, backgroundColor: COLORS.red, borderRadius: 26, alignItems: 'center', justifyContent: 'center' },
+  cta: { height: 52, backgroundColor: COLORS.red, borderRadius: RADIO.boton, alignItems: 'center', justifyContent: 'center' },
   ctaT: { fontFamily: FONTS.semibold, fontSize: 16, color: '#FFFFFF' },
   pie: { borderTopWidth: 1, borderTopColor: GLASS.hairline, paddingTop: 14, marginTop: 4 },
   recuento: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 11 },
-  recuentoT: { fontFamily: FONTS.semibold, fontSize: 13, color: COLORS.textMid, flexShrink: 1 },
+  recuentoT: { fontFamily: FONTS.semibold, fontSize: 15, color: COLORS.ink, flexShrink: 1 },
   recuentoP: { fontFamily: FONTS.monoBold, fontSize: 20, color: COLORS.ink },
   cancel: { fontFamily: FONTS.semibold, textAlign: 'center', color: COLORS.textLight, fontSize: 14, marginTop: 14 },
 })

@@ -95,7 +95,7 @@ export default function PuertaPruebas() {
 const s = StyleSheet.create({
   c: { padding: 24, paddingTop: 72, paddingBottom: 48, backgroundColor: SOBRE.tinta.fondo, flexGrow: 1 },
   sub: { fontFamily: FONTS.regular, fontSize: 14, color: SOBRE.tinta.t2, lineHeight: 20 },
-  grupo: { fontFamily: FONTS.bold, fontSize: 11, color: SOBRE.tinta.azul, letterSpacing: 1.2, marginBottom: 10 },
+  grupo: { fontFamily: FONTS.semibold, fontSize: 13, color: SOBRE.tinta.azul, marginBottom: 10 },
   ficha: {
     flexDirection: 'row', alignItems: 'center', gap: 12,
     backgroundColor: SOBRE.tinta.elevado, borderWidth: 1, borderColor: SOBRE.tinta.borde,

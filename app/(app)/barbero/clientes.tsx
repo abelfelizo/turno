@@ -26,7 +26,7 @@ import { dinero, fechaDeISO } from '../../../lib/format'
 import { escribirCliente } from '../../../lib/whatsapp'
 import { enviarPush } from '../../../lib/notificaciones'
 import { useRecargaAlEnfocar } from '../../../lib/recarga'
-import { COLORS, FONTS, GLASS, SOBRE } from '../../../constants'
+import { COLORS, FONTS, GLASS, SOBRE, RADIO } from '../../../constants'
 import { NoCargo } from '../../../components/ui'
 import { Encabezado, Pestanas, Rotulo } from '../../../components/d2'
 import PanelBadge from '../../../components/panel-badge'
@@ -418,13 +418,13 @@ const s = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: 'transparent' },
   vacio: { fontFamily: FONTS.regular, fontSize: 14, color: COLORS.textMid, paddingVertical: 36, textAlign: 'center' },
   b: { fontFamily: FONTS.semibold, color: COLORS.ink },
-  buscar: { flexDirection: 'row', alignItems: 'center', gap: 10, height: 52, borderWidth: 1, borderColor: GLASS.border, paddingHorizontal: 16, marginTop: 16, backgroundColor: GLASS.fillStrong, borderRadius: 26 },
+  buscar: { flexDirection: 'row', alignItems: 'center', gap: 10, height: 52, borderWidth: 1, borderColor: GLASS.border, paddingHorizontal: 16, marginTop: 16, backgroundColor: GLASS.fillStrong, borderRadius: RADIO.boton },
   buscarT: { flex: 1, fontFamily: FONTS.regular, fontSize: 15, color: COLORS.ink, paddingVertical: 0 },
   ordenes: { flexDirection: 'row', gap: 7, marginTop: 12, marginBottom: 4, flexWrap: 'wrap' },
-  orden: { height: 36, justifyContent: 'center', paddingHorizontal: 14, borderWidth: 1, borderColor: GLASS.border, borderRadius: 18, backgroundColor: GLASS.fillStrong },
+  orden: { height: 36, justifyContent: 'center', paddingHorizontal: 14, borderWidth: 1, borderColor: GLASS.border, borderRadius: RADIO.caja, backgroundColor: GLASS.fillStrong },
   ordenOn: { backgroundColor: COLORS.ink, borderColor: COLORS.ink },
   ordenT: { fontFamily: FONTS.semibold, fontSize: 14, color: COLORS.ink },
-  fila: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 13, backgroundColor: GLASS.fill, borderWidth: 1, borderColor: GLASS.border, borderRadius: GLASS.radioFila, paddingHorizontal: 14, marginBottom: 8 },
+  fila: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 13, borderTopWidth: 1, borderTopColor: GLASS.border },
   nombre: { fontFamily: FONTS.semibold, fontSize: 15, color: COLORS.ink },
   meta: { fontFamily: FONTS.regular, fontSize: 13, color: COLORS.textMid, marginTop: 3 },
   notaPrev: { fontFamily: FONTS.semibold, fontSize: 12, color: COLORS.blue, marginTop: 3 },
@@ -436,12 +436,12 @@ const s = StyleSheet.create({
   dias: { fontFamily: FONTS.monoBold, fontSize: 28, lineHeight: 32, color: COLORS.redText },
   diasD: { fontSize: 14 },
   recupBtns: { flexDirection: 'row', alignItems: 'center', gap: 9, marginTop: 12 },
-  btnRojo: { flex: 1, height: 44, backgroundColor: COLORS.ink, alignItems: 'center', justifyContent: 'center', borderRadius: 22 },
+  btnRojo: { flex: 1, height: 44, backgroundColor: COLORS.ink, alignItems: 'center', justifyContent: 'center', borderRadius: RADIO.boton },
   btnRojoT: { fontFamily: FONTS.semibold, fontSize: 15, color: COLORS.onInk },
-  btnContorno: { width: 96, height: 44, borderWidth: 1, borderColor: GLASS.border, alignItems: 'center', justifyContent: 'center', borderRadius: 22, backgroundColor: GLASS.fillStrong },
+  btnContorno: { width: 96, height: 44, borderWidth: 1, borderColor: GLASS.border, alignItems: 'center', justifyContent: 'center', borderRadius: RADIO.boton, backgroundColor: GLASS.fillStrong },
   btnContornoT: { fontFamily: FONTS.semibold, fontSize: 15, color: COLORS.ink },
   // Aviso en TINTA: texto de SOBRE.tinta (Regla 1).
-  avisar: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 20, borderRadius: 22, backgroundColor: SOBRE.tinta.fondo, padding: 15 },
+  avisar: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 20, borderRadius: RADIO.tarjeta, backgroundColor: SOBRE.tinta.fondo, padding: 15 },
   avisarT: { flex: 1, fontFamily: FONTS.semibold, fontSize: 14, color: SOBRE.tinta.t1 },
   fTitulo: { fontFamily: FONTS.bold, letterSpacing: -0.5, fontSize: 24, lineHeight: 30, color: COLORS.ink, marginTop: 4 },
   fSub: { fontFamily: FONTS.regular, fontSize: 13, color: COLORS.textMid, marginTop: 3, marginBottom: 6 },
@@ -452,12 +452,12 @@ const s = StyleSheet.create({
   datoN: { flex: 1, textAlign: 'right', fontFamily: FONTS.monoBold, fontSize: 19, color: COLORS.ink },
   barra: { height: 8, backgroundColor: GLASS.fillStrong, marginTop: 10, borderRadius: 4 },
   barraLlena: { height: 8, backgroundColor: COLORS.ink, borderRadius: 4 },
-  visita: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11, backgroundColor: GLASS.fill, borderWidth: 1, borderColor: GLASS.border, borderRadius: GLASS.radioFila, paddingHorizontal: 14, marginBottom: 8 },
+  visita: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11, borderTopWidth: 1, borderTopColor: GLASS.border },
   visitaF: { width: 58, fontFamily: FONTS.monoBold, fontSize: 17, color: COLORS.ink },
   visitaS: { fontFamily: FONTS.semibold, fontSize: 14, color: COLORS.ink },
   visitaP: { fontFamily: FONTS.monoBold, fontSize: 16, color: COLORS.ink },
-  input: { borderWidth: 1, borderColor: GLASS.border, backgroundColor: GLASS.fillStrong, padding: 14, marginTop: 12, minHeight: 90, fontFamily: FONTS.regular, fontSize: 15, color: COLORS.ink, textAlignVertical: 'top', borderRadius: 16, overflow: 'hidden' },
-  guardar: { height: 52, backgroundColor: COLORS.ink, alignItems: 'center', justifyContent: 'center', marginTop: 12, borderRadius: 26 },
+  input: { borderWidth: 1, borderColor: GLASS.border, backgroundColor: GLASS.fillStrong, padding: 14, marginTop: 12, minHeight: 90, fontFamily: FONTS.regular, fontSize: 15, color: COLORS.ink, textAlignVertical: 'top', borderRadius: RADIO.caja, overflow: 'hidden' },
+  guardar: { height: 52, backgroundColor: COLORS.ink, alignItems: 'center', justifyContent: 'center', marginTop: 12, borderRadius: RADIO.boton },
   guardarT: { fontFamily: FONTS.semibold, fontSize: 16, color: COLORS.onInk, letterSpacing: 0 },
   contactoFila: { flexDirection: 'row', gap: 10, marginTop: 14 },
   cerrar: { fontFamily: FONTS.semibold, textAlign: 'center', color: COLORS.textMid, fontSize: 14 },

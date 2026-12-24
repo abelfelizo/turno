@@ -5,12 +5,14 @@ import { StatusBar } from 'expo-status-bar'
 import { View, ActivityIndicator } from 'react-native'
 import { useEffect } from 'react'
 import * as Notifications from 'expo-notifications'
-// La línea gráfica de Turno usa Geist y Geist Mono (provisional hasta que se
-// elija la familia final; los nombres viven en FONTS, constants/index.ts).
-import {
-  useFonts, Geist_400Regular, Geist_500Medium, Geist_600SemiBold, Geist_700Bold,
-} from '@expo-google-fonts/geist'
-import { GeistMono_500Medium, GeistMono_700Bold } from '@expo-google-fonts/geist-mono'
+// Se importa cada peso de su carpeta: el índice del paquete metería en la app
+// los dieciocho ficheros de la familia.
+import { useFonts } from 'expo-font'
+import { Archivo_400Regular } from '@expo-google-fonts/archivo/400Regular'
+import { Archivo_500Medium } from '@expo-google-fonts/archivo/500Medium'
+import { Archivo_600SemiBold } from '@expo-google-fonts/archivo/600SemiBold'
+import { Archivo_700Bold } from '@expo-google-fonts/archivo/700Bold'
+import { Archivo_800ExtraBold } from '@expo-google-fonts/archivo/800ExtraBold'
 import { Text } from 'react-native'
 import { COLORS, NOCHE, SOBRE } from '../constants'
 import { ErrorBoundary } from '../components/error-boundary'
@@ -60,9 +62,8 @@ const DESTINO_PUSH: Record<string, { panel: PanelActivo; ruta: string }> = {
 
 export default function RootLayout() {
   const router = useRouter()
-  const [loaded] = useFonts({
-    Geist_400Regular, Geist_500Medium, Geist_600SemiBold, Geist_700Bold,
-    GeistMono_500Medium, GeistMono_700Bold,
+  const [loaded, falloLetra] = useFonts({
+    Archivo_400Regular, Archivo_500Medium, Archivo_600SemiBold, Archivo_700Bold, Archivo_800ExtraBold,
   })
 
   // Tocar una notificación abre la pantalla pertinente, EN SU PANEL.
@@ -109,7 +110,9 @@ export default function RootLayout() {
     </View>
   )
 
-  if (!loaded) return <View style={{ flex: 1, backgroundColor: SOBRE.tinta.fondo, alignItems: 'center', justifyContent: 'center' }}><ActivityIndicator color="#FFFFFF" size="large" /></View>
+  // Si la letra no carga se sigue con la del sistema: una app con otra letra
+  // sirve; una rueda que no para, no.
+  if (!loaded && !falloLetra) return <View style={{ flex: 1, backgroundColor: SOBRE.tinta.fondo, alignItems: 'center', justifyContent: 'center' }}><ActivityIndicator color="#FFFFFF" size="large" /></View>
   // SafeAreaProvider envuelve TODO: es de donde salen las medidas reales del
   // teléfono (la barra de gestos, los botones de Android, la muesca). Sin él,
   // useSafeAreaInsets devuelve ceros y las barras de abajo vuelven a quedar
@@ -122,7 +125,6 @@ export default function RootLayout() {
             terminar de bajarse en cualquier momento, y el aviso no sirve si
             solo aparece en una pantalla a la que hay que saber llegar. */}
         <AvisoActualizacion />
-        {/* Liquid glass: un solo fondo detrás de todo; las pantallas son transparentes. */}
         <Stack screenLayout={capaGlass} screenOptions={{ headerShown: false, contentStyle: { backgroundColor: 'transparent' } }} />
       </ErrorBoundary>
     </SafeAreaProvider>

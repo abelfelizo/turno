@@ -25,7 +25,7 @@ import {
 } from '../../../lib/db'
 import { enviarPush } from '../../../lib/notificaciones'
 import { useRecargaAlEnfocar } from '../../../lib/recarga'
-import { COLORS, FONTS, GLASS, SOBRE, BOTON_CLARO } from '../../../constants'
+import { COLORS, FONTS, GLASS, SOBRE, BOTON_CLARO, RADIO } from '../../../constants'
 import { nombreOficio } from '../../../types'
 import { NoCargo } from '../../../components/ui'
 import { Encabezado, Rotulo } from '../../../components/d2'
@@ -35,7 +35,7 @@ import Hoja from '../../../components/hoja'
 
 /** El rol se llama ADMINISTRADOR, no dueño: puede ser quien montó el local o
  *  alguien designado. El valor `dueno` de la base se queda como está. */
-const ROL: Record<string, string> = { empleado: 'EMPLEADO', barbero_renta: 'RENTA', dueno: 'ADMINISTRADOR' }
+const ROL: Record<string, string> = { empleado: 'Empleado', barbero_renta: 'Renta', dueno: 'Administrador' }
 
 export default function Equipo() {
   const insets = useSafeAreaInsets()
@@ -181,7 +181,7 @@ export default function Equipo() {
         {solicitudes.length > 0 && (
           <View style={s.solicitudes}>
             <Text style={s.solT}>
-              {solicitudes.length === 1 ? 'UNA SOLICITUD' : `${solicitudes.length} SOLICITUDES`}
+              {solicitudes.length === 1 ? 'Una solicitud' : `${solicitudes.length} SOLICITUDES`}
             </Text>
             {solicitudes.map((p: any) => (
               <View key={p.id} style={s.sol}>
@@ -194,7 +194,7 @@ export default function Equipo() {
                   <Ionicons name="close" size={20} color={SOBRE.tinta.t1} />
                 </TouchableOpacity>
                 <TouchableOpacity style={s.solSi} onPress={() => aprobar(p)} disabled={ocupado === p.id} accessibilityRole="button">
-                  {ocupado === p.id ? <ActivityIndicator color={BOTON_CLARO.texto} size="small" /> : <Text style={s.solSiT}>APROBAR</Text>}
+                  {ocupado === p.id ? <ActivityIndicator color={BOTON_CLARO.texto} size="small" /> : <Text style={s.solSiT}>Aprobar</Text>}
                 </TouchableOpacity>
               </View>
             ))}
@@ -217,7 +217,7 @@ export default function Equipo() {
                 </View>
                 <View style={s.chips}>
                   {!!ROL[p.rol] && <Text style={[s.chip, p.rol === 'barbero_renta' && s.chipAzul]}>{ROL[p.rol]}</Text>}
-                  {p.suspendido && <Text style={[s.chip, s.chipRojo]}>SUSPENDIDO</Text>}
+                  {p.suspendido && <Text style={[s.chip, s.chipRojo]}>Suspendido</Text>}
                   <Text style={s.meta} numberOfLines={1}>{nombreOficio(p.tipo_servicio)}</Text>
                 </View>
               </TouchableOpacity>
@@ -299,26 +299,26 @@ const s = StyleSheet.create({
   vacio: { fontFamily: FONTS.regular, fontSize: 14, lineHeight: 19, color: COLORS.textMid, paddingVertical: 18 },
   // Solicitudes en TINTA: texto de SOBRE.tinta; aprobar = botón claro; rechazar = contorno (Reglas 1 y 3).
   solicitudes: { marginTop: 18, backgroundColor: SOBRE.tinta.fondo, padding: 14, borderRadius: 22 },
-  solT: { fontFamily: FONTS.bold, fontSize: 11, letterSpacing: 1.2, color: SOBRE.tinta.t2, marginBottom: 4 },
+  solT: { fontFamily: FONTS.semibold, fontSize: 13, color: SOBRE.tinta.t2, marginBottom: 4 },
   sol: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 11, borderTopWidth: 1, borderTopColor: SOBRE.tinta.linea },
   solNombre: { fontFamily: FONTS.semibold, fontSize: 15, color: SOBRE.tinta.t1 },
   solMeta: { fontFamily: FONTS.regular, fontSize: 13, color: SOBRE.tinta.t2, marginTop: 2 },
   solNo: { width: 44, height: 44, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.6)', alignItems: 'center', justifyContent: 'center', borderRadius: 22 },
-  solSi: { height: 44, paddingHorizontal: 16, backgroundColor: BOTON_CLARO.fondo, alignItems: 'center', justifyContent: 'center', minWidth: 92, borderRadius: 22, borderWidth: 0 },
+  solSi: { height: 44, paddingHorizontal: 16, backgroundColor: BOTON_CLARO.fondo, alignItems: 'center', justifyContent: 'center', minWidth: 92, borderRadius: RADIO.boton, borderWidth: 0 },
   solSiT: { fontFamily: FONTS.semibold, fontSize: 15, color: BOTON_CLARO.texto },
-  fila: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 13, backgroundColor: GLASS.fill, borderWidth: 1, borderColor: GLASS.border, borderRadius: GLASS.radioFila, paddingHorizontal: 14, marginBottom: 8 },
+  fila: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 13, borderTopWidth: 1, borderTopColor: GLASS.border },
   filaApagada: { backgroundColor: 'transparent', borderColor: COLORS.disabled, borderStyle: 'dashed' },
   nombreFila: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   nombre: { flexShrink: 1, fontFamily: FONTS.semibold, fontSize: 15, color: COLORS.ink },
-  tu: { fontFamily: FONTS.bold, fontSize: 11, color: COLORS.redText, letterSpacing: 1.2 },
+  tu: { fontFamily: FONTS.semibold, fontSize: 13, color: COLORS.redText },
   chips: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 5 },
-  chip: { fontFamily: FONTS.bold, fontSize: 11, letterSpacing: 1.2, color: COLORS.ink, borderWidth: 1, borderColor: COLORS.border, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, overflow: 'hidden' },
+  chip: { fontFamily: FONTS.semibold, fontSize: 13, color: COLORS.ink, borderWidth: 1, borderColor: COLORS.border, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, overflow: 'hidden' },
   chipAzul: { color: COLORS.blue, borderColor: COLORS.border },
   chipRojo: { color: COLORS.redText, borderColor: COLORS.border },
   meta: { flexShrink: 1, fontFamily: FONTS.regular, fontSize: 13, color: COLORS.textMid, marginTop: 2 },
   icono: { width: 44, height: 44, borderWidth: 1, borderColor: GLASS.border, alignItems: 'center', justifyContent: 'center', borderRadius: 22, backgroundColor: GLASS.fillStrong },
-  reactivar: { height: 44, paddingHorizontal: 16, borderWidth: 1, borderColor: GLASS.border, alignItems: 'center', justifyContent: 'center', borderRadius: 22, backgroundColor: GLASS.fillStrong },
+  reactivar: { height: 44, paddingHorizontal: 16, borderWidth: 1, borderColor: GLASS.border, alignItems: 'center', justifyContent: 'center', borderRadius: RADIO.boton, backgroundColor: GLASS.fillStrong },
   reactivarT: { fontFamily: FONTS.semibold, fontSize: 13, color: COLORS.ink },
   cuadro: { width: 40, height: 40, backgroundColor: GLASS.fillStrong, borderWidth: 1, borderColor: GLASS.border, alignItems: 'center', justifyContent: 'center', borderRadius: 20 },
-  input: { borderWidth: 1, borderColor: GLASS.border, backgroundColor: GLASS.fillStrong, padding: 14, marginTop: 14, fontSize: 17, fontFamily: FONTS.bold, color: COLORS.ink, letterSpacing: 1.2, borderRadius: 16, overflow: 'hidden' },
+  input: { borderWidth: 1, borderColor: GLASS.border, backgroundColor: GLASS.fillStrong, padding: 14, marginTop: 14, fontSize: 17, fontFamily: FONTS.bold, color: COLORS.ink, borderRadius: RADIO.caja, overflow: 'hidden' },
 })

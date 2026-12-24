@@ -305,9 +305,12 @@ export async function registrarUsuario(nombre: string, telefono: string, tipo: '
 
 /** Devuelve la fila turno_usuarios del usuario autenticado, o null si aún no se registró. */
 export async function getMiUsuario() {
-  const { data: auth } = await supabase.auth.getUser()
-  if (!auth.user) return null
-  const { data, error } = await supabase.from(T('usuarios')).select('*').eq('auth_id', auth.user.id).maybeSingle()
+  // La sesión guardada en el teléfono, no `getUser()`: ese pregunta al servidor,
+  // y sin red contestaba «no hay nadie» a quien sí tiene cuenta.
+  const { data: auth, error: sinSesion } = await supabase.auth.getSession()
+  if (sinSesion) throw sinSesion
+  if (!auth.session) return null
+  const { data, error } = await supabase.from(T('usuarios')).select('*').eq('auth_id', auth.session.user.id).maybeSingle()
   if (error) throw error
   return data
 }

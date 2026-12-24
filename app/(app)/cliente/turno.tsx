@@ -1,5 +1,5 @@
 /**
- * MI TURNO. LA PRIMERA PANTALLA, Y LA RAZÓN DE QUE LA APP SE LLAME TURNO.
+ * MI TURNO.
  *
  * Antes esta pantalla era una lista: el ticket del turno, debajo el catálogo
  * entero de barberos con sus servicios colgando, y entre medias dos botones
@@ -29,20 +29,22 @@ import { useRecargaAlEnfocar } from '../../../lib/recarga'
 import { Ionicons } from '@expo/vector-icons'
 import { getSesion } from '../../../lib/storage'
 import {
-  getMisTurnosActivos, getTurnoExpirado, confirmarCamino, salirDeCola, etaCola, yaLlegue,
+  getMisTurnosActivos, getTurnoExpirado, confirmarCita, cancelarCita, confirmarCamino, salirDeCola, etaCola, yaLlegue,
   getPerfilesNegocio, getNegocioById, getConfiguracion, puedeConfirmar, getMisCitas, getMiUsuario,
   getRatingsNegocio, getPuesto, getMiPreferido, getEstadoLocal, getResumenFila, getMisNegociosCliente,
   slotsDisponibles,
 } from '../../../lib/db'
-import { hora12, fechaLarga, fechaDeISO, fechaISOLocal, dinero } from '../../../lib/format'
+import { hora12, fechaLarga, fechaDeISO, dinero, ahoraEn } from '../../../lib/format'
 import { avisos } from '../../../lib/notificaciones'
 import { filaAbierta, aceptaCitas } from '../../../lib/atencion'
 import { suscribirCola, suscribirMisCitas, suscribirEstadoPerfil, desuscribir } from '../../../lib/realtime'
-import { COLORS, FONTS, GLASS } from '../../../constants'
-import { NoCargo } from '../../../components/ui'
+import { COLORS, FONTS, GLASS, NUMEROS, SOBRE } from '../../../constants'
+import { NoCargo, Button } from '../../../components/ui'
 import TarjetaTurno, { TarjetaEsqueleto, soloConCita, type TurnoVivo } from '../../../components/tarjeta-turno'
 import HojaPedir, { type Via } from '../../../components/hoja-pedir'
 import HojaFila from '../../../components/hoja-fila'
+import Hoja from '../../../components/hoja'
+import { Titulo, Sub, Opcion, Nota, AhoraNo } from '../../../components/hoja-piezas'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 export default function MiTurno() {
@@ -52,7 +54,7 @@ export default function MiTurno() {
   const router = useRouter()
   // Se llega aquí desde la ficha de un barbero en «Mi barbería». Ese toque ya
   // eligió persona: la hoja se abre con él y solo queda el servicio.
-  const params = useLocalSearchParams<{ perfil?: string }>()
+  const params = useLocalSearchParams<{ perfil?: string; toque?: string }>()
   const [turnos, setTurnos] = useState<any[]>([])
   const [etas, setEtas] = useState<Record<string, number | null>>({})
   const [puede, setPuede] = useState<Record<string, boolean>>({})
@@ -82,6 +84,7 @@ export default function MiTurno() {
   const [via, setVia] = useState<Via | null>(null)
   const [soloPerfil, setSoloPerfil] = useState<string | null>(null)
   const [hoja, setHoja] = useState<any>(null)
+  const [citaSel, setCitaSel] = useState<any>(null)
   const [citas, setCitas] = useState<any[]>([])
   const [usuarioNombre, setUsuarioNombre] = useState('')
   const [ratings, setRatings] = useState<Record<string, { promedio: number; total: number }>>({})
@@ -210,20 +213,21 @@ export default function MiTurno() {
     const ss = await getSesion()
     if (!ss?.usuario_id || !ss?.negocio_id) return
     const [ts, cts, est, res] = await Promise.all([
-      getMisTurnosActivos(ss.usuario_id, ss.negocio_id).catch(() => []),
-      getMisCitas(ss.usuario_id, ss.negocio_id).catch(() => []),
+      getMisTurnosActivos(ss.usuario_id, ss.negocio_id).catch(() => null),
+      getMisCitas(ss.usuario_id, ss.negocio_id).catch(() => null),
       getEstadoLocal(ss.negocio_id).catch(() => null),
       getResumenFila(ss.negocio_id).catch(() => null),
     ])
-    setTurnos(ts as any[]); setCitas(cts as any[])
-    // `null` aquí es "no pude preguntar", no "no hay nadie": pisar las sillas
-    // con una lista vacía apagaría un local que está abierto. Se conserva lo
-    // último que se supo y se marca como viejo — un dato viejo etiquetado
-    // sirve, uno viejo disfrazado de fresco manda al cliente al local.
-    setDesconectado(!est || !res)
+    // `null` aquí es "no pude preguntar", no "no hay": borrar el turno de quien
+    // ESTÁ en la fila le hace perder el puesto. Se conserva lo último que se
+    // supo y se marca como viejo.
+    setDesconectado(!ts || !est || !res)
+    if (cts) setCitas(cts as any[])
     if (est) setSillas(est as any[])
     if (res) setResumen(res as any)
-    if (est && res) setMedidoEn(Date.now())
+    if (ts && est && res) setMedidoEn(Date.now())
+    if (!ts) return
+    setTurnos(ts as any[])
     setExpirado((ts as any[]).length === 0 ? await getTurnoExpirado(ss.usuario_id, ss.negocio_id).catch(() => null) : null)
     await calcularEtas(ts as any[])
   }, [calcularEtas])
@@ -262,7 +266,7 @@ export default function MiTurno() {
       .filter((c: any) => !!c.sv)
       .sort((a: any, b: any) => (b.p.id === preferido ? 1 : 0) - (a.p.id === preferido ? 1 : 0))
     if (candidatos.length === 0) { setHueco(null); return }
-    const hoy = fechaISOLocal()
+    const hoy = ahoraEn(negocio?.tz).fecha
     Promise.all(candidatos.map((c: any) =>
       slotsDisponibles(c.p.id, hoy, c.sv.id).catch(() => [] as string[])))
       .then(listas => {
@@ -272,7 +276,7 @@ export default function MiTurno() {
           : { hora: hora12(listas[i][0]), mio: candidatos[i].p.id === preferido })
       })
     return () => { vigente = false }
-  }, [soloCitas, hayTurno, perfiles, preferido])
+  }, [soloCitas, hayTurno, perfiles, preferido, negocio?.tz])
 
   /**
    * El parámetro se consume UNA vez: sin esto, cada vuelta a la pestaña
@@ -284,14 +288,17 @@ export default function MiTurno() {
    * resolver algo que es nuestro y que se acuerda aquí sin salir del
    * componente.
    */
+  // `toque` cambia con cada pulsación: sin él, volver a tocar al mismo barbero
+  // traía el mismo parámetro y no abría nada.
   const perfilParam = params.perfil
+  const toque = `${params.perfil ?? ''}|${params.toque ?? ''}`
   const gastado = useRef<string | null>(null)
   useEffect(() => {
-    if (!perfilParam || gastado.current === perfilParam) return
-    gastado.current = perfilParam
+    if (!perfilParam || gastado.current === toque) return
+    gastado.current = toque
     setSoloPerfil(perfilParam)
     setVia('fila')
-  }, [perfilParam])
+  }, [perfilParam, toque])
 
   // Una acción dispara varios eventos de cola casi a la vez; se agrupan.
   const pendiente = useRef<any>(null)
@@ -341,17 +348,24 @@ export default function MiTurno() {
   }, [cargarVivo, refrescar])
 
   /**
-   * LA RESPUESTA AL "ES TU TURNO" ES UNA SOLA, Y DEPENDE DE DÓNDE ESTÉS.
-   *
-   * Llamado significa que la silla te espera: lo que hace falta es apagar la
-   * cuenta atrás, y eso es «ya llegué». Todavía en la fila, lo útil es avisar
-   * de que vienes para que no llamen al siguiente mientras cruzas la calle.
+   * «Voy en camino» y «ya llegué» son dos botones con nombre propio: antes era
+   * uno que cambiaba de sentido, y tocarlo dos veces decía «ya llegué» desde la
+   * casa. Llegar sin que te hayan llamado se pregunta, porque el barbero va a
+   * contar contigo de pie en el local.
    */
-  async function responder(t: any) {
+  function yaLlegueConfirmando(t: any) {
+    if (t.estado !== 'en_fila') { responder(t, true); return }
+    Alert.alert('¿Ya estás en el local?', 'Se lo decimos al barbero. Tu puesto en la fila no cambia.', [
+      { text: 'Todavía no', style: 'cancel' },
+      { text: 'Sí, estoy aquí', onPress: () => responder(t, true) },
+    ])
+  }
+  async function responder(t: any, llego: boolean) {
+    if (accion) return
     setAccion(t.id)
     try {
       const barbero = perfiles.find((p: any) => p.id === t.perfil_id)
-      if (t.estado === 'llamado' || t.estado === 'en_camino') {
+      if (llego) {
         await yaLlegue(t.id)
         if (barbero?.usuario_id) avisos.barberoYaLlego(barbero.usuario_id, usuarioNombre || 'Tu cliente')
       } else {
@@ -364,13 +378,30 @@ export default function MiTurno() {
   }
 
   function salir(t: any) {
-    Alert.alert('Salir de la fila digital', '¿Seguro que quieres cancelar este turno?', [
-      { text: 'No' },
+    Alert.alert('¿Salir de la fila?', 'Pierdes tu puesto. Si vuelves a entrar, vas al final.', [
+      { text: 'Quedarme', style: 'cancel' },
       { text: 'Sí, salir', style: 'destructive', onPress: async () => {
         setAccion(t.id)
         try { await salirDeCola(t.id); await cargarVivo() }
         catch (e: any) { Alert.alert('Error', e.message ?? 'Intenta de nuevo.') } finally { setAccion(null) }
       } },
+    ])
+  }
+
+  async function sobreCita(fn: () => Promise<any>) {
+    if (accion) return
+    setAccion('cita')
+    try { await fn(); setCitaSel(null); await cargarVivo() }
+    catch (e: any) { Alert.alert('No se pudo', e.message ?? 'Intenta de nuevo.') } finally { setAccion(null) }
+  }
+  function cancelarMiCita(c: any) {
+    Alert.alert('¿Cancelar la cita?', `${c.turno_servicios?.nombre ?? 'Tu cita'}, ${fechaLarga(fechaDeISO(c.fecha))} a las ${hora12(c.hora_inicio)}.`, [
+      { text: 'Conservarla', style: 'cancel' },
+      { text: 'Cancelar la cita', style: 'destructive', onPress: () => sobreCita(async () => {
+        await cancelarCita(c.id)
+        const uid = c.turno_perfiles?.usuario_id
+        if (uid) avisos.barberoCitaCancelada(uid, usuarioNombre || 'Un cliente', `${fechaLarga(fechaDeISO(c.fecha))} a las ${hora12(c.hora_inicio)}`)
+      }) },
     ])
   }
 
@@ -424,13 +455,11 @@ export default function MiTurno() {
     precio: principal.turno_servicios?.precio != null
       ? dinero(principal.turno_servicios.precio, negocio?.moneda) : null,
     llego: !!principal.llego_at,
+    avisado: !!principal.en_camino_at,
+    expiraAt: principal.expira_at ?? null,
   } : null
-
-  // El cerrojo de distancia solo tiene sentido mientras haya algo que
-  // responder; ya dentro de la silla no hay botón que apagar.
-  const bloqueo = principal && !puede[principal.id]
-    && principal.estado !== 'atendiendo' && !principal.llego_at
-    ? 'Se activa cuando estés cerca' : null
+  // «Te toca» es la única pantalla roja: todo lo demás se aparta.
+  const teToca = !!vivo && !vivo.llego && (vivo.estado === 'llamado' || vivo.estado === 'en_camino')
 
   function abrir(v: Via) {
     // Con el local repartiendo los turnos no hay barbero que elegir: la hoja
@@ -448,7 +477,9 @@ export default function MiTurno() {
   }
 
   return (
-    <ScrollView style={s.container} contentContainerStyle={{ padding: 20, paddingTop: insets.top + 12, paddingBottom: 32 }}
+    <>
+    <ScrollView style={[s.container, teToca && { backgroundColor: SOBRE.rojo.fondo }]}
+      contentContainerStyle={{ flexGrow: 1, padding: 20, paddingTop: insets.top + 12, paddingBottom: 28 }}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); cargar() }} />}>
 
       {expirado && (
@@ -456,7 +487,7 @@ export default function MiTurno() {
           <Ionicons name="time-outline" size={20} color={COLORS.ink} />
           <View style={{ flex: 1 }}>
             <Text style={s.expT}>Tu turno expiró</Text>
-            <Text style={s.expS}>No alcanzaste a llegar en la ventana. Puedes entrar de nuevo desde la tarjeta.</Text>
+            <Text style={s.expS}>No llegaste a tiempo cuando te llamaron. Puedes entrar de nuevo.</Text>
           </View>
         </View>
       )}
@@ -482,10 +513,12 @@ export default function MiTurno() {
         puesto={principal ? puestos[principal.id] ?? null : null}
         etaMin={principal ? etas[principal.id] ?? null : null}
         quedanMin={principal ? quedan[principal.id] ?? null : null}
-        bloqueo={bloqueo}
+        puedeAvisar={principal ? !!puede[principal.id] : false}
+        ocupado={!!accion}
         onFila={() => abrir('fila')}
         onAgendar={() => abrir('cita')}
-        onVoyEnCamino={() => principal && accion !== principal.id && responder(principal)}
+        onVoyEnCamino={() => principal && responder(principal, false)}
+        onYaLlegue={() => principal && yaLlegueConfirmando(principal)}
         onCancelar={() => principal && salir(principal)}
       />
 
@@ -493,30 +526,30 @@ export default function MiTurno() {
           no te toca, y darle el mismo tamaño haría dudar de cuál de los dos
           es el que corre. */}
       {detras.map((t: any) => (
-        <View key={t.id} style={s.detras}>
-          <Ionicons name="return-down-forward-outline" size={17} color={COLORS.textMid} />
+        <View key={t.id} style={[s.detras, teToca && { borderTopColor: SOBRE.rojo.linea }]}>
+          <Ionicons name="return-down-forward-outline" size={17} color={teToca ? SOBRE.rojo.t1 : COLORS.textMid} />
           <View style={{ flex: 1 }}>
-            <Text style={s.detrasT}>Después: {t.turno_servicios?.nombre ?? 'tu otro servicio'}</Text>
-            <Text style={s.detrasM}>
+            <Text style={[s.detrasT, teToca && { color: SOBRE.rojo.t1 }]}>Después: {t.turno_servicios?.nombre ?? 'tu otro servicio'}</Text>
+            <Text style={[s.detrasM, teToca && { color: SOBRE.rojo.t2 }]}>
               {t.turno_perfiles?.turno_usuarios?.nombre ?? 'Sin asignar'}
               {t.turno_servicios?.duracion_min ? ` · ${t.turno_servicios.duracion_min} min` : ''}
             </Text>
           </View>
           <TouchableOpacity onPress={() => salir(t)} hitSlop={8} disabled={accion === t.id}>
-            <Text style={s.detrasX}>Quitar</Text>
+            <Text style={[s.detrasX, teToca && { color: SOBRE.rojo.t1 }]}>Quitar</Text>
           </TouchableOpacity>
         </View>
       ))}
 
-      {citas.length > 0 && (
+      {citas.length > 0 && !teToca && (
         <>
-          <Text style={s.sec}>TUS CITAS RESERVADAS</Text>
+          <Text style={s.sec}>Tus citas</Text>
           {citas.map((c: any) => (
-            <View key={c.id} style={s.cita}>
+            <TouchableOpacity key={c.id} style={s.cita} onPress={() => setCitaSel(c)} activeOpacity={0.7} accessibilityRole="button">
               <View style={s.citaFecha}>
                 <Text style={s.citaDia}>{fechaDeISO(c.fecha).getDate()}</Text>
                 <Text style={s.citaMes}>
-                  {fechaDeISO(c.fecha).toLocaleDateString('es', { month: 'short' }).replace('.', '').toUpperCase()}
+                  {fechaDeISO(c.fecha).toLocaleDateString('es', { month: 'short' }).replace('.', '')}
                 </Text>
               </View>
               <View style={{ flex: 1 }}>
@@ -524,9 +557,10 @@ export default function MiTurno() {
                 <Text style={s.citaMeta}>
                   {hora12(c.hora_inicio)} · {c.turno_perfiles?.turno_usuarios?.nombre ?? 'Sin asignar'}
                 </Text>
-                <Text style={s.citaDia2}>{fechaLarga(fechaDeISO(c.fecha))}</Text>
+                <Text style={s.citaDia2}>{ESTADO_CITA[c.estado] ?? ''}</Text>
               </View>
-            </View>
+              <Ionicons name="chevron-forward" size={18} color={COLORS.textLight} />
+            </TouchableOpacity>
           ))}
         </>
       )}
@@ -536,7 +570,7 @@ export default function MiTurno() {
           igual, en un local donde el dueño ha dicho que reparte él. Con ella
           encendida la hoja de elegir ni se abre, y se dice por qué en vez de
           dejar al cliente preguntándose qué pasó. */}
-      {porDueno && (
+      {porDueno && !teToca && (
         <Text style={s.nota}>Aquí el local reparte los turnos: te toca el barbero que se desocupe.</Text>
       )}
 
@@ -565,31 +599,60 @@ export default function MiTurno() {
       <HojaFila seleccion={hoja} visible={!!hoja} onClose={() => setHoja(null)} onEntrado={() => { setHoja(null); cargarVivo() }}
         abiertos={abiertos} dobleActivo={dobleActivo} />
     </ScrollView>
+
+    <Hoja visible={!!citaSel} onClose={() => setCitaSel(null)}>
+      {citaSel && (
+        <>
+          <Titulo>{citaSel.turno_servicios?.nombre ?? 'Tu cita'}</Titulo>
+          <Sub>
+            {`${fechaLarga(fechaDeISO(citaSel.fecha))} a las ${hora12(citaSel.hora_inicio)}`}
+            {citaSel.turno_perfiles?.turno_usuarios?.nombre ? `, con ${citaSel.turno_perfiles.turno_usuarios.nombre}` : ''}
+          </Sub>
+          {(citaSel.estado === 'creada' || citaSel.estado === 'no_confirmada') ? (
+            <>
+              <Nota tono="gris">Confírmala para que tu barbero sepa que vienes.</Nota>
+              <Button label="Confirmar que voy" variant="accent" loading={accion === 'cita'}
+                onPress={() => sobreCita(() => confirmarCita(citaSel.id))} style={{ marginBottom: 12 }} />
+            </>
+          ) : <Nota tono="gris">Ya la confirmaste. Tu barbero te espera.</Nota>}
+          <Opcion t="Cambiar el día o la hora" flecha disabled={!!accion} onPress={() => {
+            const c = citaSel; setCitaSel(null)
+            router.push({ pathname: '/(app)/cliente/agendar', params: { perfil: c.perfil_id, servicio: c.servicio_id, reagendar: c.id } })
+          }} />
+          <Opcion t="Cancelar la cita" rojo disabled={!!accion} onPress={() => cancelarMiCita(citaSel)} />
+          <AhoraNo texto="Cerrar" onPress={() => setCitaSel(null)} />
+        </>
+      )}
+    </Hoja>
+    </>
   )
+}
+
+const ESTADO_CITA: Record<string, string> = {
+  creada: 'Falta que la confirmes', no_confirmada: 'Falta que la confirmes', confirmada: 'Confirmada', en_camino: 'Vas en camino',
 }
 
 const s = StyleSheet.create({
   container: { flex: 1, backgroundColor: 'transparent' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: 'transparent' },
 
-  expirado: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: GLASS.fill, borderWidth: 1, borderColor: GLASS.border, borderRadius: GLASS.radioCard, padding: 14, marginBottom: 16 },
-  expT: { fontFamily: FONTS.semibold, fontSize: 15, color: COLORS.redText },
-  expS: { fontFamily: FONTS.regular, fontSize: 13, color: COLORS.textMid, marginTop: 2 },
+  expirado: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: GLASS.fill, borderWidth: 1, borderColor: GLASS.border, borderRadius: GLASS.radioCard, padding: 14, marginBottom: 14 },
+  expT: { fontFamily: FONTS.semibold, fontSize: 16, color: COLORS.redText },
+  expS: { fontFamily: FONTS.regular, fontSize: 14, lineHeight: 20, color: COLORS.textMid, marginTop: 2 },
 
-  detras: { flexDirection: 'row', alignItems: 'center', gap: 11, paddingVertical: 13, paddingHorizontal: 13, borderWidth: 1, borderColor: GLASS.border, marginBottom: 10, borderRadius: GLASS.radioCard, backgroundColor: GLASS.fill },
-  detrasT: { fontFamily: FONTS.semibold, fontSize: 14, color: COLORS.ink },
-  detrasM: { fontFamily: FONTS.regular, fontSize: 12, color: COLORS.textMid, marginTop: 2 },
-  detrasX: { fontFamily: FONTS.semibold, fontSize: 13, color: COLORS.danger },
+  detras: { flexDirection: 'row', alignItems: 'center', gap: 11, paddingVertical: 13, borderTopWidth: 1, borderTopColor: GLASS.border },
+  detrasT: { fontFamily: FONTS.semibold, fontSize: 15, color: COLORS.ink },
+  detrasM: { fontFamily: FONTS.regular, fontSize: 14, color: COLORS.textMid, marginTop: 2 },
+  detrasX: { fontFamily: FONTS.semibold, fontSize: 14, color: COLORS.danger },
 
-  nota: { fontFamily: FONTS.regular, fontSize: 13, color: COLORS.textMid, marginTop: 14, lineHeight: 18 },
+  nota: { fontFamily: FONTS.regular, fontSize: 14, color: COLORS.textMid, marginTop: 14, lineHeight: 20 },
 
-  sec: { fontFamily: FONTS.bold, fontSize: 11, color: COLORS.textMid, letterSpacing: 1.2, marginTop: 12, marginBottom: 10, textTransform: 'uppercase' },
-  cita: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: GLASS.fill, borderWidth: 1, borderColor: GLASS.border, borderRadius: GLASS.radioFila, padding: 14, marginBottom: 8 },
-  // La FECHA es sólida (como lo elegido): radio 16, texto del sólido.
-  citaFecha: { width: 52, height: 52, borderRadius: 16, backgroundColor: COLORS.ink, alignItems: 'center', justifyContent: 'center' },
-  citaDia: { fontFamily: FONTS.monoBold, fontSize: 20, color: COLORS.onInk, lineHeight: 22 },
-  citaMes: { fontFamily: FONTS.bold, fontSize: 11, color: COLORS.onInk, letterSpacing: 1.2 },
-  citaServ: { fontFamily: FONTS.semibold, fontSize: 15, color: COLORS.ink },
-  citaMeta: { fontFamily: FONTS.mono, fontSize: 13, color: COLORS.ink, marginTop: 2 },
-  citaDia2: { fontFamily: FONTS.regular, fontSize: 13, color: COLORS.textLight, marginTop: 1, textTransform: 'capitalize' },
+  sec: { fontFamily: FONTS.bold, fontSize: 20, letterSpacing: -0.4, color: COLORS.ink, marginTop: 18, marginBottom: 10 },
+  cita: { flexDirection: 'row', alignItems: 'center', gap: 16, borderTopWidth: 1, borderTopColor: GLASS.border, paddingVertical: 13 },
+  citaFecha: { width: 40, alignItems: 'center' },
+  citaDia: { ...NUMEROS, fontFamily: FONTS.bold, fontSize: 24, color: COLORS.ink, lineHeight: 27 },
+  citaMes: { fontFamily: FONTS.medium, fontSize: 13, color: COLORS.textMid },
+  citaServ: { fontFamily: FONTS.semibold, fontSize: 16, color: COLORS.ink },
+  citaMeta: { ...NUMEROS, fontFamily: FONTS.regular, fontSize: 14, color: COLORS.textMid, marginTop: 2 },
+  citaDia2: { fontFamily: FONTS.regular, fontSize: 14, color: COLORS.textMid, marginTop: 1 },
 })

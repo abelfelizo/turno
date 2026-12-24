@@ -10,7 +10,7 @@ import { estadoAvisos, registrarPush } from '../../../lib/notificaciones'
 import { hora12 } from '../../../lib/format'
 import { planDeMiSilla } from '../../../lib/pricing'
 import { aceptaCitas, aceptaFila } from '../../../lib/atencion'
-import { COLORS, FONTS, GLASS, SOBRE } from '../../../constants'
+import { COLORS, FONTS, GLASS, SOBRE, RADIO } from '../../../constants'
 import { Display, Avatar, NoCargo } from '../../../components/ui'
 import CambiarRol from '../../../components/cambiar-rol'
 import { Encabezado, Rotulo } from '../../../components/d2'
@@ -550,7 +550,7 @@ export default function Config() {
 
       {seccion === 'cuenta' && (
         <>
-        <Text style={s.sec}>MI PERFIL PÚBLICO</Text>
+        <Text style={s.sec}>Mi perfil público</Text>
         <View style={s.perfilCard}>
           <View style={s.perfilTop}>
             <TouchableOpacity onPress={cambiarFoto} disabled={subiendoFoto} activeOpacity={0.85}>
@@ -562,7 +562,7 @@ export default function Config() {
             <View style={{ flex: 1 }}>
               {usuario?.codigo_barbero ? (
                 <View style={s.codigoBox}>
-                  <Text style={s.codigoLbl}>TU CÓDIGO DE BARBERO</Text>
+                  <Text style={s.codigoLbl}>Tu código de barbero</Text>
                   <Text style={s.codigoVal}>{usuario.codigo_barbero}</Text>
                   <Text style={s.codigoHint}>Compártelo: tus clientes te siguen a donde trabajes.</Text>
                 </View>
@@ -602,7 +602,7 @@ export default function Config() {
           </TouchableOpacity>
         </View>
   
-        <Text style={[s.sec, { marginTop: 18 }]}>SUSCRIPCIÓN</Text>
+        <Text style={[s.sec, { marginTop: 18 }]}>Suscripción</Text>
         {(() => {
           const plan = planDeMiSilla(rolMembresia, cfgLocalTipo)
           return (
@@ -620,7 +620,7 @@ export default function Config() {
 
       {seccion === 'estado' && (
         <>
-        <Text style={s.sec}>¿ACEPTAS CLIENTES?</Text>
+        <Text style={s.sec}>¿Aceptas clientes?</Text>
         <Text style={s.nota}>Si estás ocupado no hace falta tocar nada: la app lo sabe por tu silla. Esto es solo para dejar de aparecer.</Text>
         <View style={{ gap: 8, marginBottom: 14 }}>
           {ESTADOS.map(e => {
@@ -642,7 +642,7 @@ export default function Config() {
             arriba vista desde otro lado: aquella dice SI aceptas trabajo, esta
             dice POR DÓNDE. Separarlas en dos secciones obligaría a recordar en
             cuál está cada mitad. */}
-        <Text style={[s.sec, { marginTop: 22 }]}>¿POR DÓNDE TE LLEGAN?</Text>
+        <Text style={[s.sec, { marginTop: 22 }]}>¿Por dónde te llegan?</Text>
         {/* AL EMPLEADO ESTO SE LO PONE SU BARBERÍA (migración 108).
             `modo_atencion` entró en el trigger que vigila lo que no es tuyo, y
             la silla ya no puede escribírselo. La pantalla seguía ofreciendo los
@@ -679,7 +679,7 @@ export default function Config() {
         {/* El barbero es autónomo salvo que sea EMPLEADO: ahí los servicios y el
             horario los pone la barbería, y aquí solo se consultan. */}
         <View style={s.secRow}>
-          <Text style={s.sec}>{empleado ? 'SERVICIOS DEL LOCAL' : 'MIS SERVICIOS'}</Text>
+          <Text style={s.sec}>{empleado ? 'Servicios del local' : 'Mis servicios'}</Text>
           {!empleado && <TouchableOpacity onPress={() => abrirServicio()}><Text style={s.accion}>+ Agregar</Text></TouchableOpacity>}
         </View>
         {empleado && <Text style={s.deLocal}>Los define {negocioNombre ?? 'tu barbería'}. Si algo no cuadra, háblalo con el administrador.</Text>}
@@ -710,7 +710,7 @@ export default function Config() {
 
       {seccion === 'horario' && (
         <>
-        <Text style={[s.sec, { marginTop: 18 }]}>{empleado ? 'HORARIO DEL LOCAL' : 'MIS HORARIOS'}</Text>
+        <Text style={[s.sec, { marginTop: 18 }]}>{empleado ? 'Horario del local' : 'Mis horarios'}</Text>
         {empleado && <Text style={s.deLocal}>Tu jornada la fija la barbería. Para un rato fuera, usa “Bloquear hora” en tu agenda.</Text>}
         {/* LA JORNADA SEMBRADA (migración 85). Antes el perfil nacía sin horario
             y con la fila cerrada, sin decírselo a nadie: se montaba la barbería,
@@ -755,7 +755,7 @@ export default function Config() {
         {/* «MIS reglas» no, si el empleado no pone ninguna: el menú ya le dice
             "Las pone la barbería" y al entrar se encontraba el título
             contrario. */}
-        <Text style={[s.sec, { marginTop: 18 }]}>{empleado ? 'REGLAS DEL LOCAL' : 'MIS REGLAS'}</Text>
+        <Text style={[s.sec, { marginTop: 18 }]}>{empleado ? 'Reglas del local' : 'Mis reglas'}</Text>
         {empleado && (
           <Text style={s.deLocal}>
             Las pone {negocioNombre ?? 'tu barbería'}. Aquí las ves para saber con qué cuentas.
@@ -806,7 +806,7 @@ export default function Config() {
           const umb = perfil?.umbral_confirmacion ?? cfgLocal?.umbral_confirmacion ?? 2
           return (
             <>
-              <Text style={[s.sec, { marginTop: 18 }]}>MIS TIEMPOS</Text>
+              <Text style={[s.sec, { marginTop: 18 }]}>Mis tiempos</Text>
               <View style={s.regla}>
                 <View style={{ flex: 1, paddingRight: 12 }}>
                   <Text style={s.reglaL}>Usar mis propios tiempos</Text>
@@ -861,7 +861,7 @@ export default function Config() {
         <>
         {puntosPropios && (
           <>
-            <Text style={[s.sec, { marginTop: 18 }]}>MI PROGRAMA DE FIDELIDAD</Text>
+            <Text style={[s.sec, { marginTop: 18 }]}>Mi programa de fidelidad</Text>
             <View style={s.regla}>
               <View style={{ flex: 1, paddingRight: 12 }}>
                 <Text style={s.reglaL}>Premiar a mis clientes</Text>
@@ -897,7 +897,7 @@ export default function Config() {
 
       {seccion === 'recordatorios' && (
         <>
-        <Text style={[s.sec, { marginTop: 18 }]}>RECORDATORIO DE RE-VISITA</Text>
+        <Text style={[s.sec, { marginTop: 18 }]}>Recordatorio de re-visita</Text>
         <View style={s.regla}>
           <View style={{ flex: 1, paddingRight: 12 }}>
             <Text style={s.reglaL}>Marcar "por recuperar"</Text>
@@ -928,7 +928,7 @@ export default function Config() {
           uno que no lleva a ningún sitio. */}
       {seccion === 'suscripcion' && suscripcion && (
         <>
-        <Text style={[s.sec, { marginTop: 18 }]}>MI SUSCRIPCIÓN</Text>
+        <Text style={[s.sec, { marginTop: 18 }]}>Mi suscripción</Text>
         <View style={[s.miSusCard, suscripcion.estado === 'vencida' && s.miSusCardOff]}>
           <Text style={[s.miSusEstado, suscripcion.estado === 'vencida' && { color: COLORS.danger }]}>
             {suscripcion.estado === 'cortesia' ? 'Cortesía'
@@ -960,7 +960,7 @@ export default function Config() {
 
       {seccion === 'locales' && (
         <>
-        <Text style={[s.sec, { marginTop: 18 }]}>MIS LOCALES</Text>
+        <Text style={[s.sec, { marginTop: 18 }]}>Mis locales</Text>
         {locales.map((l: any) => {
           const activo = l.negocio_id === sesion?.negocio_id
           return (
@@ -1008,7 +1008,7 @@ export default function Config() {
           tiene vuelta atrás no debería parecerse a los otros dos. */}
       {seccion === 'otros' && (
         <>
-        <Text style={[s.sec, { marginTop: 18 }]}>CUENTA</Text>
+        <Text style={[s.sec, { marginTop: 18 }]}>Cuenta</Text>
 
         <TouchableOpacity style={s.cuentaFila} onPress={salir}>
           <View style={s.cuentaIcono}><Ionicons name="log-out-outline" size={18} color={COLORS.textMid} /></View>
@@ -1050,7 +1050,7 @@ export default function Config() {
         {!avisosOn && <Ionicons name="chevron-forward" size={18} color={COLORS.textLight} />}
       </TouchableOpacity>
 
-      <Text style={[s.sec, { marginTop: 22 }]}>SIN VUELTA ATRÁS</Text>
+      <Text style={[s.sec, { marginTop: 22 }]}>Sin vuelta atrás</Text>
         <TouchableOpacity style={s.cuentaBorrar} onPress={eliminarMiCuenta}>
           <Ionicons name="trash-outline" size={18} color={COLORS.redText} />
           <View style={{ flex: 1 }}>
@@ -1167,7 +1167,7 @@ function ReglaNum({ l, d, v, suf, paso = 1, onSet }: { l: string; d?: string; v:
 }
 
 const s = StyleSheet.create({
-  menuFila: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 13, backgroundColor: GLASS.fill, borderWidth: 1, borderColor: GLASS.border, borderRadius: GLASS.radioFila, paddingHorizontal: 14, marginBottom: 8 },
+  menuFila: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 13, borderTopWidth: 1, borderTopColor: GLASS.border },
   menuIcono: { width: 40, height: 40, backgroundColor: GLASS.fillStrong, borderWidth: 1, borderColor: GLASS.border, alignItems: 'center', justifyContent: 'center', borderRadius: 20 },
   menuT: { fontFamily: FONTS.semibold, color: COLORS.ink, fontSize: 15 },
   menuV: { fontFamily: FONTS.regular, color: COLORS.textMid, fontSize: 13, marginTop: 2 },
@@ -1178,15 +1178,15 @@ const s = StyleSheet.create({
   aplicarTodosT: { color: COLORS.blue, fontSize: 14, fontWeight: '700' },
   container: { flex: 1, backgroundColor: 'transparent' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: 'transparent' },
-  sec: { fontFamily: FONTS.bold, fontSize: 11, color: COLORS.textMid, letterSpacing: 1.2, textTransform: 'uppercase', marginBottom: 12 },
+  sec: { fontFamily: FONTS.semibold, fontSize: 13, color: COLORS.textMid, marginBottom: 12 },
   secRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   perfilCard: { paddingBottom: 6, marginBottom: 18 },
   perfilTop: { flexDirection: 'row', gap: 14, marginBottom: 4 },
   perfilHint: { fontFamily: FONTS.regular, fontSize: 12, color: COLORS.textLight, marginBottom: 8 },
   // Caja de TINTA: texto de SOBRE.tinta (Regla 1).
-  codigoBox: { backgroundColor: SOBRE.tinta.fondo, borderRadius: 22, padding: 14, marginBottom: 10 },
-  codigoLbl: { fontFamily: FONTS.bold, fontSize: 11, color: SOBRE.tinta.t2, letterSpacing: 1.2 },
-  codigoVal: { fontFamily: FONTS.monoBold, fontSize: 22, color: SOBRE.tinta.t1, letterSpacing: 1.2, marginTop: 2 },
+  codigoBox: { backgroundColor: SOBRE.tinta.fondo, borderRadius: RADIO.tarjeta, padding: 14, marginBottom: 10 },
+  codigoLbl: { fontFamily: FONTS.semibold, fontSize: 13, color: SOBRE.tinta.t2 },
+  codigoVal: { fontFamily: FONTS.monoBold, fontSize: 22, color: SOBRE.tinta.t1, marginTop: 2 },
   codigoHint: { fontFamily: FONTS.regular, fontSize: 12, color: SOBRE.tinta.t2, marginTop: 3 },
   fotoBadge: { position: 'absolute', right: -4, bottom: -4, width: 26, height: 26, backgroundColor: COLORS.ink, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: COLORS.bg, borderRadius: 13 },
   fotoBadgeT: { color: COLORS.onInk, fontSize: 13, fontFamily: FONTS.semibold },
@@ -1195,13 +1195,13 @@ const s = StyleSheet.create({
   domicilioRow: { flexDirection: 'row', alignItems: 'center', marginTop: 14, paddingTop: 14, borderTopWidth: 1, borderTopColor: GLASS.hairline },
   domicilioL: { fontFamily: FONTS.semibold, fontSize: 14, color: COLORS.ink },
   domicilioD: { fontFamily: FONTS.regular, fontSize: 12, color: COLORS.textLight, marginTop: 2 },
-  guardarBtn: { backgroundColor: COLORS.ink, height: 52, alignItems: 'center', justifyContent: 'center', marginTop: 16, borderRadius: 26 },
+  guardarBtn: { backgroundColor: COLORS.ink, height: 52, alignItems: 'center', justifyContent: 'center', marginTop: 16, borderRadius: RADIO.boton },
   guardarT: { fontFamily: FONTS.semibold, fontSize: 16, color: COLORS.onInk, letterSpacing: 0 },
-  susCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: SOBRE.tinta.fondo, borderRadius: 22, padding: 16, marginBottom: 8 },
+  susCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: SOBRE.tinta.fondo, borderRadius: RADIO.tarjeta, padding: 16, marginBottom: 8 },
   susTitulo: { fontFamily: FONTS.semibold, fontSize: 15, color: SOBRE.tinta.t1 },
   susDetalle: { fontFamily: FONTS.regular, fontSize: 12, color: SOBRE.tinta.t2, marginTop: 3 },
   susMonto: { fontFamily: FONTS.monoBold, fontSize: 20, color: SOBRE.tinta.t1 },
-  regla: { flexDirection: 'row', alignItems: 'center', paddingVertical: 14, backgroundColor: GLASS.fill, borderWidth: 1, borderColor: GLASS.border, borderRadius: GLASS.radioFila, paddingHorizontal: 14, marginBottom: 8 },
+  regla: { flexDirection: 'row', alignItems: 'center', paddingVertical: 14, borderTopWidth: 1, borderTopColor: GLASS.border },
   reglaL: { fontFamily: FONTS.semibold, fontSize: 15, color: COLORS.ink },
   reglaD: { fontFamily: FONTS.regular, fontSize: 12, color: COLORS.textLight, marginTop: 2 },
   stepCtrl: { flexDirection: 'row', alignItems: 'center', gap: 12 },
@@ -1211,7 +1211,7 @@ const s = StyleSheet.create({
   estadoD2: { fontFamily: FONTS.regular, fontSize: 12, color: COLORS.textLight, marginTop: 2 },
   estadoT: { fontFamily: FONTS.semibold, fontSize: 15, color: COLORS.textMid, flex: 1 },
   estadoActivo: { fontFamily: FONTS.semibold, fontSize: 12 },
-  serv: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 13, backgroundColor: GLASS.fill, borderWidth: 1, borderColor: GLASS.border, borderRadius: GLASS.radioFila, paddingHorizontal: 14, marginBottom: 8 },
+  serv: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 13, borderTopWidth: 1, borderTopColor: GLASS.border },
   // Servicio pausado: apagado con borde punteado (Regla 2), el texto sigue legible.
   servApagado: { backgroundColor: 'transparent', borderColor: COLORS.disabled, borderStyle: 'dashed' },
   servName: { fontFamily: FONTS.semibold, fontSize: 15, color: COLORS.ink },
@@ -1224,14 +1224,14 @@ const s = StyleSheet.create({
   sembrada: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, paddingVertical: 4, marginTop: -4, marginBottom: 12 },
   sembradaT: { flex: 1, fontFamily: FONTS.regular, fontSize: 13, color: COLORS.ink, lineHeight: 18 },
   cruza: { fontFamily: FONTS.regular, fontSize: 12, color: COLORS.redText, marginTop: 6, marginBottom: 2, lineHeight: 17 },
-  dia: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 15, backgroundColor: GLASS.fill, borderWidth: 1, borderColor: GLASS.border, borderRadius: GLASS.radioFila, paddingHorizontal: 14, marginBottom: 8 },
+  dia: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 15, borderTopWidth: 1, borderTopColor: GLASS.border },
   diaL: { fontFamily: FONTS.semibold, fontSize: 15, color: COLORS.ink },
   diaH: { fontFamily: FONTS.semibold, fontSize: 14, color: COLORS.ink },
-  local: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, backgroundColor: GLASS.fill, borderWidth: 1, borderColor: GLASS.border, borderRadius: GLASS.radioFila, paddingHorizontal: 14, marginBottom: 8 },
+  local: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, borderTopWidth: 1, borderTopColor: GLASS.border },
   localOn: { backgroundColor: GLASS.fillStrong, paddingHorizontal: 12 },
   localN: { fontFamily: FONTS.semibold, letterSpacing: -0.2, fontSize: 17, color: COLORS.ink },
   localE: { fontFamily: FONTS.regular, fontSize: 12, color: COLORS.textLight, marginTop: 2 },
-  otroLocal: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 6, borderWidth: 1, borderColor: GLASS.border, borderRadius: 22, height: 44, marginTop: 12, marginBottom: 8, backgroundColor: GLASS.fillStrong },
+  otroLocal: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 6, borderWidth: 1, borderColor: GLASS.border, borderRadius: RADIO.boton, height: 44, marginTop: 12, marginBottom: 8, backgroundColor: GLASS.fillStrong },
   otroLocalT: { fontFamily: FONTS.semibold, fontSize: 14, color: COLORS.ink },
   otroLocalD: { fontFamily: FONTS.regular, fontSize: 13, color: COLORS.textMid, lineHeight: 17, paddingHorizontal: 4, marginTop: -2, marginBottom: 10 },
   miSusCard: { borderWidth: 1, borderColor: GLASS.border, padding: 16, marginBottom: 12, borderRadius: GLASS.radioCard, backgroundColor: GLASS.fill },
@@ -1242,10 +1242,10 @@ const s = StyleSheet.create({
   miSusD: { fontFamily: FONTS.regular, fontSize: 14, color: COLORS.textMid, lineHeight: 19, marginTop: 6 },
   miSusNota: { fontFamily: FONTS.regular, fontSize: 13, color: COLORS.textLight, lineHeight: 17, marginTop: 12 },
   rolRow: { flexDirection: 'row', gap: 10 },
-  rolChip: { flex: 1, height: 44, justifyContent: 'center', borderWidth: 1, borderColor: GLASS.border, alignItems: 'center', backgroundColor: GLASS.fillStrong, borderRadius: 22 },
+  rolChip: { flex: 1, height: 44, justifyContent: 'center', borderWidth: 1, borderColor: GLASS.border, alignItems: 'center', backgroundColor: GLASS.fillStrong, borderRadius: RADIO.boton },
   rolChipOn: { backgroundColor: COLORS.ink, borderColor: COLORS.ink},
   rolChipT: { fontFamily: FONTS.semibold, fontSize: 14, color: COLORS.ink },
-  cuentaFila: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, backgroundColor: GLASS.fill, borderWidth: 1, borderColor: GLASS.border, borderRadius: GLASS.radioFila, paddingHorizontal: 14, marginBottom: 8 },
+  cuentaFila: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, borderTopWidth: 1, borderTopColor: GLASS.border },
   cuentaIcono: { width: 40, height: 40, borderWidth: 1, borderColor: GLASS.border, alignItems: 'center', justifyContent: 'center', borderRadius: 20, backgroundColor: GLASS.fillStrong },
   cuentaT: { fontFamily: FONTS.semibold, fontSize: 15, color: COLORS.ink },
   cuentaD: { fontFamily: FONTS.regular, fontSize: 13, color: COLORS.textMid, marginTop: 3, lineHeight: 17 },
@@ -1255,12 +1255,12 @@ const s = StyleSheet.create({
   mbg: { flex: 1, backgroundColor: GLASS.scrim, justifyContent: 'flex-end' },
   modal: { backgroundColor: GLASS.hoja, borderTopLeftRadius: 36, borderTopRightRadius: 36, padding: 24, paddingBottom: 40, borderWidth: 1, borderBottomWidth: 0, borderColor: GLASS.border },
   flabel: { fontFamily: FONTS.semibold, fontSize: 13, color: COLORS.textMid, marginBottom: 7, marginTop: 14 },
-  input: { backgroundColor: GLASS.fillStrong, borderWidth: 1, borderColor: GLASS.border, height: 52, paddingHorizontal: 18, fontSize: 15, fontFamily: FONTS.regular, color: COLORS.ink, borderRadius: 26, overflow: 'hidden' },
+  input: { backgroundColor: GLASS.fillStrong, borderWidth: 1, borderColor: GLASS.border, height: 52, paddingHorizontal: 18, fontSize: 15, fontFamily: FONTS.regular, color: COLORS.ink, borderRadius: RADIO.boton, overflow: 'hidden' },
   stepRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 6 },
   stepBtn: { width: 44, height: 44, borderWidth: 1, borderColor: GLASS.border, alignItems: 'center', justifyContent: 'center', borderRadius: 22, backgroundColor: GLASS.fillStrong },
   stepT: { fontFamily: FONTS.bold, fontSize: 22, color: COLORS.ink },
   stepVal: { fontFamily: FONTS.monoBold, fontSize: 20, color: COLORS.ink },
-  mbtn: { backgroundColor: COLORS.ink, height: 52, alignItems: 'center', justifyContent: 'center', marginTop: 18, borderRadius: 26 },
+  mbtn: { backgroundColor: COLORS.ink, height: 52, alignItems: 'center', justifyContent: 'center', marginTop: 18, borderRadius: RADIO.boton },
   mbtnT: { fontFamily: FONTS.semibold, fontSize: 16, color: COLORS.onInk },
   mbtnGhost: { padding: 14, alignItems: 'center', marginTop: 6 },
   mbtnGhostT: { fontFamily: FONTS.semibold, fontSize: 14, color: COLORS.textMid },

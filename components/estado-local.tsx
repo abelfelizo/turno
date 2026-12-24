@@ -101,7 +101,7 @@ export default function EstadoLocal({ sillas, delante, esperaMin }: {
           <PuntoVivo color={abierto ? SOBRE.tinta.ok : SOBRE.tinta.t3} vivo={abierto} />
         </View>
         <View style={{ flex: 1 }}>
-          <Text style={s.lbl}>LA BARBERÍA AHORA</Text>
+          <Text style={s.lbl}>La barbería ahora</Text>
           <Text style={s.titulo}>{titulo}</Text>
         </View>
         {figura !== null && (
@@ -109,7 +109,7 @@ export default function EstadoLocal({ sillas, delante, esperaMin }: {
             {/* El rojo de marca no se lee sobre carbón: el que va aquí es el
                 tono claro, que es el mismo rojo pero visible en oscuro. */}
             <Text style={s.figuraN}>{figura}′</Text>
-            <Text style={s.figuraL}>DE ESPERA</Text>
+            <Text style={s.figuraL}>De espera</Text>
           </View>
         )}
       </View>
@@ -179,12 +179,12 @@ const s = StyleSheet.create({
   card: { backgroundColor: SOBRE.tinta.fondo, borderRadius: RADIO.pintada, marginBottom: 16, overflow: 'hidden' },
   cuerpo: { padding: 18 },
   head: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
-  lbl: { fontFamily: FONTS.bold, fontSize: 11, color: SOBRE.tinta.t2, letterSpacing: 1.2 },
+  lbl: { fontFamily: FONTS.semibold, fontSize: 13, color: SOBRE.tinta.t2 },
   titulo: { fontFamily: FONTS.semibold, fontSize: 17, color: SOBRE.tinta.t1, marginTop: 3 },
   detalle: { fontFamily: FONTS.regular, fontSize: 13, color: SOBRE.tinta.t2, marginTop: 8, lineHeight: 18 },
   figura: { alignItems: 'flex-end' },
   figuraN: { fontFamily: FONTS.monoBold, fontSize: 40, lineHeight: 42, color: SOBRE.tinta.rojo },
-  figuraL: { fontFamily: FONTS.bold, fontSize: 11, letterSpacing: 1.2, color: SOBRE.tinta.t2, marginTop: 1 },
+  figuraL: { fontFamily: FONTS.semibold, fontSize: 13, color: SOBRE.tinta.t2, marginTop: 1 },
   sillas: { flexDirection: 'row', flexWrap: 'wrap', gap: 7, marginTop: 14 },
   chip: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: SOBRE.tinta.elevado,
     borderRadius: 999, paddingVertical: 7, paddingHorizontal: 12, maxWidth: '100%' },

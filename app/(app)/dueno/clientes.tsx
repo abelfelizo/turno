@@ -21,7 +21,7 @@ import { getClientesDelLocalAdmin, getHistorialCliente, getPreferenciasCliente, 
 import { dinero, fechaDeISO } from '../../../lib/format'
 import { escribirCliente } from '../../../lib/whatsapp'
 import { useRecargaAlEnfocar } from '../../../lib/recarga'
-import { COLORS, FONTS, GLASS } from '../../../constants'
+import { COLORS, FONTS, GLASS, RADIO } from '../../../constants'
 import { NoCargo } from '../../../components/ui'
 import { Encabezado, Pestanas, Rotulo } from '../../../components/d2'
 import { Titulo, Sub, Dato, Nota, AhoraNo } from '../../../components/hoja-piezas'
@@ -286,24 +286,24 @@ const s = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: 'transparent' },
   aviso: { fontFamily: FONTS.regular, fontSize: 13, lineHeight: 18, color: COLORS.textMid, marginTop: 8 },
   vacio: { fontFamily: FONTS.regular, fontSize: 14, lineHeight: 20, color: COLORS.textMid, paddingVertical: 36, textAlign: 'center' },
-  buscar: { flexDirection: 'row', alignItems: 'center', gap: 10, height: 52, borderWidth: 1, borderColor: GLASS.border, paddingHorizontal: 16, marginTop: 16, backgroundColor: GLASS.fillStrong, borderRadius: 26 },
+  buscar: { flexDirection: 'row', alignItems: 'center', gap: 10, height: 52, borderWidth: 1, borderColor: GLASS.border, paddingHorizontal: 16, marginTop: 16, backgroundColor: GLASS.fillStrong, borderRadius: RADIO.boton },
   buscarT: { flex: 1, fontFamily: FONTS.regular, fontSize: 15, color: COLORS.ink, paddingVertical: 0 },
   ordenes: { flexDirection: 'row', gap: 7, marginTop: 12, marginBottom: 4, flexWrap: 'wrap' },
-  orden: { height: 36, justifyContent: 'center', paddingHorizontal: 14, borderWidth: 1, borderColor: GLASS.border, borderRadius: 18, backgroundColor: GLASS.fillStrong },
+  orden: { height: 36, justifyContent: 'center', paddingHorizontal: 14, borderWidth: 1, borderColor: GLASS.border, borderRadius: RADIO.caja, backgroundColor: GLASS.fillStrong },
   ordenOn: { backgroundColor: COLORS.ink, borderColor: COLORS.ink },
   ordenT: { fontFamily: FONTS.semibold, fontSize: 14, color: COLORS.ink },
   regla: { fontFamily: FONTS.regular, fontSize: 13, lineHeight: 18, color: COLORS.textMid, marginTop: 14 },
-  fila: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 13, backgroundColor: GLASS.fill, borderWidth: 1, borderColor: GLASS.border, borderRadius: GLASS.radioFila, paddingHorizontal: 14, marginBottom: 8 },
+  fila: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 13, borderTopWidth: 1, borderTopColor: GLASS.border },
   nombre: { fontFamily: FONTS.semibold, fontSize: 15, color: COLORS.ink },
   meta: { fontFamily: FONTS.regular, fontSize: 13, color: COLORS.textMid, marginTop: 3 },
   contacto: { width: 44, height: 44, borderWidth: 1, borderColor: GLASS.border, alignItems: 'center', justifyContent: 'center', borderRadius: 22, backgroundColor: GLASS.fillStrong },
   dias: { fontFamily: FONTS.monoBold, fontSize: 26, lineHeight: 30, color: COLORS.redText, marginRight: 4 },
   diasD: { fontSize: 13 },
-  visita: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11, backgroundColor: GLASS.fill, borderWidth: 1, borderColor: GLASS.border, borderRadius: GLASS.radioFila, paddingHorizontal: 14, marginBottom: 8 },
+  visita: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11, borderTopWidth: 1, borderTopColor: GLASS.border },
   visitaF: { width: 58, fontFamily: FONTS.monoBold, fontSize: 17, color: COLORS.ink },
   visitaS: { fontFamily: FONTS.semibold, fontSize: 14, color: COLORS.ink },
   visitaP: { fontFamily: FONTS.monoBold, fontSize: 16, color: COLORS.ink },
   contactoFila: { flexDirection: 'row', gap: 10, marginTop: 14 },
-  btn: { flex: 1, height: 44, borderWidth: 1, borderColor: GLASS.border, alignItems: 'center', justifyContent: 'center', backgroundColor: GLASS.fillStrong, borderRadius: 22 },
+  btn: { flex: 1, height: 44, borderWidth: 1, borderColor: GLASS.border, alignItems: 'center', justifyContent: 'center', backgroundColor: GLASS.fillStrong, borderRadius: RADIO.boton },
   btnT: { fontFamily: FONTS.semibold, fontSize: 15, color: COLORS.ink },
 })

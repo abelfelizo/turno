@@ -1,18 +1,23 @@
-import { useEffect } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useRouter } from 'expo-router'
 import { View, ActivityIndicator } from 'react-native'
 import { getAuthSession } from '../lib/auth'
 import { getMiUsuario, getMisMembresias, getMiPerfil } from '../lib/db'
 import { guardarSesion, limpiarSesion, getSesion } from '../lib/storage'
 import { registrarPush } from '../lib/notificaciones'
+import { NoCargo } from '../components/ui'
 import { COLORS, SOBRE } from '../constants'
 import type { RolUsuario, PanelActivo } from '../types'
 
 export default function Index() {
   const router = useRouter()
 
-  useEffect(() => {
-    (async () => {
+  // Un fallo de red no es «no tienes cuenta»: se queda aquí y ofrece reintentar.
+  // Mandarlo a la entrada hacía creer que había perdido la sesión.
+  const [fallo, setFallo] = useState(false)
+  const arrancar = useCallback(() => {
+    setFallo(false)
+    ;(async () => {
       // 1) ¿Hay sesión de Supabase Auth?
       const session = await getAuthSession()
       if (!session) { router.replace('/(auth)/login'); return }
@@ -37,7 +42,7 @@ export default function Index() {
       const rol = m.rol as RolUsuario
       let perfil_id: string | undefined
       if (rol !== 'cliente') {
-        const perfil = await getMiPerfil(usuario.id, m.negocio_id).catch(() => null)
+        const perfil = await getMiPerfil(usuario.id, m.negocio_id)
         perfil_id = perfil?.id
         // Barbero aún no aprobado por el dueño → pantalla de espera
         if ((rol === 'empleado' || rol === 'barbero_renta') && perfil && !perfil.aprobado) {
@@ -56,8 +61,15 @@ export default function Index() {
       if (panel === 'cliente') router.replace('/(app)/cliente/turno')
       else if (panel === 'barberia') router.replace('/(app)/dueno/dashboard')
       else router.replace('/(app)/barbero/silla')
-    })().catch(() => router.replace('/(auth)/login'))
-  }, [])
+    })().catch(() => setFallo(true))
+  }, [router])
+  useEffect(() => { arrancar() }, [arrancar])
+
+  if (fallo) return (
+    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: COLORS.bg }}>
+      <NoCargo que="tu cuenta" onReintentar={arrancar} />
+    </View>
+  )
 
   return (
     <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: SOBRE.tinta.fondo }}>

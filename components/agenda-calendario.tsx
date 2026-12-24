@@ -37,7 +37,7 @@ import { suscribirCitas, suscribirBloqueos, desuscribir } from '../lib/realtime'
 import { getSesion } from '../lib/storage'
 import { useRecargaAlEnfocar } from '../lib/recarga'
 import { CITA_ABIERTA, MOTIVO_PAUSA } from '../lib/silla'
-import { COLORS, FONTS, GLASS, SOBRE, BOTON_CLARO } from '../constants'
+import { COLORS, FONTS, GLASS, SOBRE, BOTON_CLARO, RADIO } from '../constants'
 import { NoCargo } from './ui'
 import { Encabezado, Rotulo } from './d2'
 import Hoja from './hoja'
@@ -230,7 +230,7 @@ export default function AgendaCalendario() {
           <View style={s.codigo}>
             <View style={s.codigoFila}>
               <View style={{ flex: 1, minWidth: 0 }}>
-                <Text style={s.codigoL}>TU CÓDIGO DE BARBERO</Text>
+                <Text style={s.codigoL}>Tu código de barbero</Text>
                 <Text style={s.codigoV}>{usuario.codigo_barbero}</Text>
               </View>
               <TouchableOpacity style={s.compartir} activeOpacity={0.85} accessibilityRole="button"
@@ -456,7 +456,7 @@ export default function AgendaCalendario() {
               menos={() => setBIni(Math.max(0, bIni - 1))} mas={() => { const n = Math.min(23, bIni + 1); setBIni(n); if (bFin <= n) setBFin(n + 1) }} />
             <Paso etiqueta="Hasta" valor={hora12(`${String(bFin % 24).padStart(2, '0')}:00`)}
               menos={() => setBFin(Math.max(bIni + 1, bFin - 1))} mas={() => setBFin(Math.min(24, bFin + 1))} />
-            <Text style={s.lbl}>MOTIVO · SI QUIERES</Text>
+            <Text style={s.lbl}>Motivo · si quieres</Text>
             <TextInput style={s.input} placeholder="Almuerzo, diligencia…" placeholderTextColor={COLORS.textLight} selectionColor={COLORS.ink}
               value={bMotivo} onChangeText={setBMotivo} maxLength={60} />
             <Pie>
@@ -487,33 +487,33 @@ const s = StyleSheet.create({
   // Caja de TINTA: su texto sale de SOBRE.tinta (Regla 1).
   codigo: { marginTop: 16, borderRadius: 22, backgroundColor: SOBRE.tinta.fondo, overflow: 'hidden' },
   codigoFila: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 13 },
-  codigoL: { fontFamily: FONTS.bold, fontSize: 11, letterSpacing: 1.2, color: SOBRE.tinta.t2 },
-  codigoV: { fontFamily: FONTS.monoBold, fontSize: 26, lineHeight: 31, color: SOBRE.tinta.t1, letterSpacing: 1.2, marginTop: 2 },
+  codigoL: { fontFamily: FONTS.semibold, fontSize: 13, color: SOBRE.tinta.t2 },
+  codigoV: { fontFamily: FONTS.monoBold, fontSize: 26, lineHeight: 31, color: SOBRE.tinta.t1, marginTop: 2 },
   // Botón principal sobre tinta: blanco con texto negro, 44 (Regla 3).
-  compartir: { flexDirection: 'row', alignItems: 'center', gap: 7, backgroundColor: BOTON_CLARO.fondo, paddingHorizontal: 16, height: 44, borderRadius: 22 },
+  compartir: { flexDirection: 'row', alignItems: 'center', gap: 7, backgroundColor: BOTON_CLARO.fondo, paddingHorizontal: 16, height: 44, borderRadius: RADIO.boton },
   compartirT: { fontFamily: FONTS.semibold, fontSize: 15, color: BOTON_CLARO.texto },
-  dia: { width: 52, height: 66, alignItems: 'center', justifyContent: 'center', borderRadius: 16, backgroundColor: GLASS.fill, borderWidth: 1, borderColor: GLASS.border },
+  dia: { width: 52, height: 66, alignItems: 'center', justifyContent: 'center', borderRadius: RADIO.caja, backgroundColor: GLASS.fill, borderWidth: 1, borderColor: GLASS.border },
   diaOn: { backgroundColor: COLORS.ink, borderColor: COLORS.ink},
   diaSem: { fontFamily: FONTS.medium, fontSize: 11, color: COLORS.textMid, letterSpacing: 0.4 },
   diaNum: { fontFamily: FONTS.monoBold, fontSize: 18, color: COLORS.ink, marginTop: 1 },
   diaPunto: { width: 6, height: 6, borderRadius: 3, marginTop: 3, backgroundColor: 'transparent' },
-  fila: { flexDirection: 'row', alignItems: 'center', gap: 13, paddingVertical: 13, backgroundColor: GLASS.fill, borderWidth: 1, borderColor: GLASS.border, borderRadius: GLASS.radioFila, paddingHorizontal: 14, marginBottom: 8 },
-  filaDeuda: { backgroundColor: GLASS.fillStrong, borderRadius: 16, paddingHorizontal: 12 },
+  fila: { flexDirection: 'row', alignItems: 'center', gap: 13, paddingVertical: 13, borderTopWidth: 1, borderTopColor: GLASS.border },
+  filaDeuda: { backgroundColor: GLASS.fillStrong, borderRadius: RADIO.caja, paddingHorizontal: 12 },
   filaHora: { width: 58, fontFamily: FONTS.monoBold, fontSize: 15, color: COLORS.blue },
   filaN: { fontFamily: FONTS.semibold, fontSize: 15, color: COLORS.ink },
   filaD: { fontFamily: FONTS.regular, fontSize: 13, color: COLORS.textMid, marginTop: 2 },
   vino: { fontFamily: FONTS.semibold, fontSize: 13, color: COLORS.redText },
-  jornada: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, marginTop: 14, backgroundColor: GLASS.fill, borderWidth: 1, borderColor: GLASS.border, borderRadius: GLASS.radioFila, paddingHorizontal: 14, marginBottom: 8 },
+  jornada: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, marginTop: 14, borderTopWidth: 1, borderTopColor: GLASS.border },
   vacio: { fontFamily: FONTS.regular, fontSize: 14, color: COLORS.textMid, paddingVertical: 16 },
   canceladas: { fontFamily: FONTS.regular, fontSize: 13, color: COLORS.textLight, marginTop: 10 },
-  bloquear: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 6, height: 52, borderWidth: 1, borderColor: GLASS.border, borderRadius: 26, marginTop: 8, backgroundColor: GLASS.fillStrong },
+  bloquear: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 6, height: 52, borderWidth: 1, borderColor: GLASS.border, borderRadius: RADIO.boton, marginTop: 8, backgroundColor: GLASS.fillStrong },
   bloquearT: { fontFamily: FONTS.semibold, fontSize: 15, color: COLORS.ink },
   cerradaT: { fontFamily: FONTS.regular, fontSize: 13, lineHeight: 19, color: COLORS.textMid, marginVertical: 8 },
-  paso: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, backgroundColor: GLASS.fill, borderWidth: 1, borderColor: GLASS.border, borderRadius: GLASS.radioFila, paddingHorizontal: 14, marginBottom: 8 },
+  paso: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, borderTopWidth: 1, borderTopColor: GLASS.border },
   pasoL: { flex: 1, fontFamily: FONTS.semibold, fontSize: 14, color: COLORS.textMid },
   pasoBtn: { width: 44, height: 44, borderWidth: 1, borderColor: GLASS.border, alignItems: 'center', justifyContent: 'center', borderRadius: 22, backgroundColor: GLASS.fillStrong },
   pasoBtnT: { fontFamily: FONTS.bold, fontSize: 22, color: COLORS.ink },
   pasoV: { width: 96, textAlign: 'center', fontFamily: FONTS.monoBold, fontSize: 20, color: COLORS.ink },
-  lbl: { fontFamily: FONTS.bold, fontSize: 11, letterSpacing: 1.2, color: COLORS.textLight, marginTop: 18 },
-  input: { backgroundColor: GLASS.fillStrong, borderWidth: 1, borderColor: GLASS.border, borderRadius: 26, height: 52, paddingHorizontal: 18, fontSize: 15, fontFamily: FONTS.regular, color: COLORS.ink, marginBottom: 12, marginTop: 8 },
+  lbl: { fontFamily: FONTS.semibold, fontSize: 13, color: COLORS.textLight, marginTop: 18 },
+  input: { backgroundColor: GLASS.fillStrong, borderWidth: 1, borderColor: GLASS.border, borderRadius: RADIO.boton, height: 52, paddingHorizontal: 18, fontSize: 15, fontFamily: FONTS.regular, color: COLORS.ink, marginBottom: 12, marginTop: 8 },
 })

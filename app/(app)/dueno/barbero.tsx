@@ -6,7 +6,7 @@ import { getServiciosPerfil, getHorariosPerfil, crearServicio, actualizarServici
 import { getSesion } from '../../../lib/storage'
 import { enviarPush } from '../../../lib/notificaciones'
 import { hora12 } from '../../../lib/format'
-import { COLORS, FONTS, GLASS } from '../../../constants'
+import { COLORS, FONTS, GLASS, RADIO } from '../../../constants'
 import { Display, NoCargo } from '../../../components/ui'
 import Hoja from '../../../components/hoja'
 import Resenas from '../../../components/resenas'
@@ -480,7 +480,7 @@ function Paso({ valor, menos, mas }: { valor: string; menos: () => void; mas: ()
 }
 
 const s = StyleSheet.create({
-  accionFila: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, backgroundColor: GLASS.fill, borderWidth: 1, borderColor: GLASS.border, borderRadius: GLASS.radioFila, paddingHorizontal: 14, marginBottom: 8 },
+  accionFila: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, borderTopWidth: 1, borderTopColor: GLASS.border },
   accionFilaOn: { backgroundColor: GLASS.fillStrong, paddingHorizontal: 12 },
   accionFilaT: { fontFamily: FONTS.semibold, fontSize: 15, color: COLORS.ink },
   accionFilaD: { fontFamily: FONTS.regular, fontSize: 13, color: COLORS.textMid, marginTop: 3, lineHeight: 17 },
@@ -490,34 +490,34 @@ const s = StyleSheet.create({
   volver: { flexDirection: 'row', alignItems: 'center', marginBottom: 10 },
   volverT: { fontFamily: FONTS.semibold, fontSize: 14, color: COLORS.textMid },
   sub: { fontFamily: FONTS.regular, fontSize: 13, color: COLORS.textLight, marginBottom: 18, lineHeight: 18 },
-  flabelTop: { fontFamily: FONTS.bold, fontSize: 11, color: COLORS.textLight, letterSpacing: 1.2, marginTop: 6, marginBottom: 8 },
+  flabelTop: { fontFamily: FONTS.semibold, fontSize: 13, color: COLORS.textLight, marginTop: 6, marginBottom: 8 },
   modRow: { flexDirection: 'row', gap: 8, marginBottom: 10 },
-  modChip: { flex: 1, borderWidth: 1, borderColor: GLASS.border, height: 44, borderRadius: 22, justifyContent: 'center', alignItems: 'center', backgroundColor: GLASS.fillStrong },
+  modChip: { flex: 1, borderWidth: 1, borderColor: GLASS.border, height: 44, borderRadius: RADIO.boton, justifyContent: 'center', alignItems: 'center', backgroundColor: GLASS.fillStrong },
   modChipOn: { backgroundColor: COLORS.ink, borderColor: COLORS.ink },
   modChipT: { fontFamily: FONTS.semibold, fontSize: 13, color: COLORS.ink },
   secRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  sec: { fontFamily: FONTS.bold, fontSize: 11, color: COLORS.textLight, letterSpacing: 1.2, textTransform: 'uppercase', marginBottom: 12 },
+  sec: { fontFamily: FONTS.semibold, fontSize: 13, color: COLORS.textLight, marginBottom: 12 },
   accion: { fontFamily: FONTS.semibold, fontSize: 13, color: COLORS.blue, marginBottom: 12 },
   empty: { fontFamily: FONTS.regular, fontSize: 14, color: COLORS.textLight, paddingVertical: 12 },
-  serv: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 13, backgroundColor: GLASS.fill, borderWidth: 1, borderColor: GLASS.border, borderRadius: GLASS.radioFila, paddingHorizontal: 14, marginBottom: 8 },
+  serv: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 13, borderTopWidth: 1, borderTopColor: GLASS.border },
   // Servicio pausado: apagado con borde punteado (Regla 2), el texto sigue legible.
   servApagado: { backgroundColor: 'transparent', borderColor: COLORS.disabled, borderStyle: 'dashed' },
   servName: { fontFamily: FONTS.semibold, fontSize: 15, color: COLORS.ink },
   servMeta: { fontFamily: FONTS.regular, fontSize: 12, color: COLORS.textLight, marginTop: 2 },
   servPrecio: { fontFamily: FONTS.monoBold, fontSize: 20, color: COLORS.ink },
   servEstado: { fontFamily: FONTS.semibold, fontSize: 12, color: COLORS.textLight, width: 52, textAlign: 'right' },
-  dia: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 13, backgroundColor: GLASS.fill, borderWidth: 1, borderColor: GLASS.border, borderRadius: GLASS.radioFila, paddingHorizontal: 14, marginBottom: 8 },
+  dia: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 13, borderTopWidth: 1, borderTopColor: GLASS.border },
   diaL: { fontFamily: FONTS.semibold, fontSize: 14, color: COLORS.ink },
   diaH: { fontFamily: FONTS.regular, fontSize: 13, color: COLORS.textMid },
   modalBg: { flex: 1, backgroundColor: GLASS.scrim, justifyContent: 'flex-end' },
   modal: { backgroundColor: GLASS.hoja, borderTopLeftRadius: 36, borderTopRightRadius: 36, padding: 24, paddingBottom: 40, borderWidth: 1, borderBottomWidth: 0, borderColor: GLASS.border },
   flabel: { fontFamily: FONTS.semibold, fontSize: 13, color: COLORS.textMid, marginBottom: 7, marginTop: 12 },
-  input: { backgroundColor: GLASS.fillStrong, borderWidth: 1, borderColor: GLASS.border, borderRadius: 26, height: 52, paddingHorizontal: 18, fontSize: 15, fontFamily: FONTS.regular, color: COLORS.ink },
+  input: { backgroundColor: GLASS.fillStrong, borderWidth: 1, borderColor: GLASS.border, borderRadius: RADIO.boton, height: 52, paddingHorizontal: 18, fontSize: 15, fontFamily: FONTS.regular, color: COLORS.ink },
   stepRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: GLASS.fill, borderWidth: 1, borderColor: GLASS.border, borderRadius: GLASS.radioCard, padding: 8 },
   stepBtn: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: GLASS.border, backgroundColor: GLASS.fillStrong, alignItems: 'center', justifyContent: 'center' },
   stepT: { fontFamily: FONTS.bold, fontSize: 22, color: COLORS.ink },
   stepVal: { fontFamily: FONTS.semibold, fontSize: 16, color: COLORS.ink },
-  btn: { backgroundColor: COLORS.ink, borderRadius: 26, height: 52, justifyContent: 'center', alignItems: 'center', marginTop: 20 },
+  btn: { backgroundColor: COLORS.ink, borderRadius: RADIO.boton, height: 52, justifyContent: 'center', alignItems: 'center', marginTop: 20 },
   btnT: { fontFamily: FONTS.semibold, fontSize: 16, color: COLORS.onInk },
   cerrar: { fontFamily: FONTS.semibold, textAlign: 'center', color: COLORS.textLight, fontSize: 14, marginTop: 14 },
   cerrarRojo: { fontFamily: FONTS.semibold, textAlign: 'center', color: COLORS.redText, fontSize: 14, marginTop: 14 },

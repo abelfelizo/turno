@@ -27,7 +27,7 @@ import { Ionicons } from '@expo/vector-icons'
 import Hoja from './hoja'
 import { Titulo, Sub, Seccion, Nota, Dato, Opcion, Pie, BotonRojo, BotonContorno, AhoraNo } from './hoja-piezas'
 import { ordinal } from './tarjeta-turno'
-import { COLORS, FONTS, GLASS } from '../constants'
+import { COLORS, FONTS, GLASS, RADIO } from '../constants'
 import { dinero, fechaDeISO } from '../lib/format'
 import {
   getCanjeActivoCliente, getFidelidad, getTarjetaCliente, getPreferenciasCliente, getNotaBarbero, getHistorialCliente,
@@ -600,9 +600,9 @@ const s = StyleSheet.create({
   titulo: { fontFamily: FONTS.bold, letterSpacing: -0.5, fontSize: 24, lineHeight: 30, color: COLORS.ink, marginTop: 4 },
   sub: { fontFamily: FONTS.regular, fontSize: 13, lineHeight: 19, color: COLORS.textMid, marginTop: 4, marginBottom: 8 },
   b: { fontFamily: FONTS.semibold, color: COLORS.ink },
-  secT: { fontFamily: FONTS.bold, fontSize: 11, letterSpacing: 1.2, color: COLORS.ink },
+  secT: { fontFamily: FONTS.semibold, fontSize: 13, color: COLORS.ink },
   secFilete: { height: 0, marginTop: 4 },
-  nota: { marginVertical: 10, backgroundColor: GLASS.fillStrong, borderRadius: 16, padding: 12 },
+  nota: { marginVertical: 10, backgroundColor: GLASS.fillStrong, borderRadius: RADIO.caja, padding: 12 },
   notaT: { fontFamily: FONTS.regular, fontSize: 13, lineHeight: 19, color: COLORS.ink },
   dato: { paddingVertical: 13, borderBottomWidth: 1, borderBottomColor: GLASS.hairline },
   datoFila: { flexDirection: 'row', alignItems: 'center', gap: 12 },
@@ -611,7 +611,7 @@ const s = StyleSheet.create({
   tarjetaN: { flex: 1, textAlign: 'right', fontFamily: FONTS.monoBold, fontSize: 20, color: COLORS.ink },
   barra: { height: 8, backgroundColor: GLASS.fillStrong, marginTop: 10, borderRadius: 4 },
   barraLlena: { height: 8, backgroundColor: COLORS.ink, borderRadius: 4 },
-  opc: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, backgroundColor: GLASS.fill, borderWidth: 1, borderColor: GLASS.border, borderRadius: GLASS.radioFila, paddingHorizontal: 14, marginBottom: 8 },
+  opc: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, borderTopWidth: 1, borderTopColor: GLASS.border },
   opcT: { fontFamily: FONTS.semibold, fontSize: 15, color: COLORS.ink },
   opcD: { fontFamily: FONTS.regular, fontSize: 13, lineHeight: 17, color: COLORS.textMid, marginTop: 2 },
   serv: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 13, paddingHorizontal: 12, backgroundColor: GLASS.fill, borderWidth: 1, borderColor: GLASS.border, borderRadius: GLASS.radioFila, marginBottom: 8 },
@@ -620,16 +620,16 @@ const s = StyleSheet.create({
   servD: { fontFamily: FONTS.regular, fontSize: 13, color: COLORS.textMid, marginTop: 2 },
   servP: { fontFamily: FONTS.monoBold, fontSize: 19, color: COLORS.ink },
   vacio: { fontFamily: FONTS.regular, fontSize: 13, color: COLORS.textMid, marginVertical: 14 },
-  input: { borderWidth: 1, borderColor: GLASS.border, height: 52, paddingHorizontal: 18, marginTop: 12, fontFamily: FONTS.regular, fontSize: 15, color: COLORS.ink, backgroundColor: GLASS.fillStrong, borderRadius: 16, overflow: 'hidden' },
+  input: { borderWidth: 1, borderColor: GLASS.border, height: 52, paddingHorizontal: 18, marginTop: 12, fontFamily: FONTS.regular, fontSize: 15, color: COLORS.ink, backgroundColor: GLASS.fillStrong, borderRadius: RADIO.caja, overflow: 'hidden' },
   chips: { flexDirection: 'row', gap: 8, marginTop: 10, marginBottom: 4 },
-  chip: { flex: 1, height: 44, borderWidth: 1, borderColor: GLASS.border, alignItems: 'center', justifyContent: 'center', backgroundColor: GLASS.fillStrong, borderRadius: 22 },
+  chip: { flex: 1, height: 44, borderWidth: 1, borderColor: GLASS.border, alignItems: 'center', justifyContent: 'center', backgroundColor: GLASS.fillStrong, borderRadius: RADIO.boton },
   chipSel: { backgroundColor: COLORS.ink},
   chipT: { fontFamily: FONTS.semibold, fontSize: 15, color: COLORS.ink },
   local: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 16, paddingHorizontal: 14, backgroundColor: GLASS.fill, borderWidth: 1, borderColor: GLASS.border, borderRadius: GLASS.radioFila, marginBottom: 8 },
-  localAqui: { backgroundColor: GLASS.fillStrong, borderRadius: 16, paddingHorizontal: 12 },
+  localAqui: { backgroundColor: GLASS.fillStrong, borderRadius: RADIO.caja, paddingHorizontal: 12 },
   localN: { flex: 1, fontFamily: FONTS.semibold, letterSpacing: -0.2, fontSize: 17, color: COLORS.ink },
-  aqui: { fontFamily: FONTS.bold, fontSize: 11, letterSpacing: 1.2, color: COLORS.onInk, backgroundColor: COLORS.ink, paddingHorizontal: 8, paddingVertical: 3, overflow: 'hidden', borderRadius: 999 },
-  visita: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 12, backgroundColor: GLASS.fill, borderWidth: 1, borderColor: GLASS.border, borderRadius: GLASS.radioFila, paddingHorizontal: 14, marginBottom: 8 },
+  aqui: { fontFamily: FONTS.semibold, fontSize: 13, color: COLORS.onInk, backgroundColor: COLORS.ink, paddingHorizontal: 8, paddingVertical: 3, overflow: 'hidden', borderRadius: 999 },
+  visita: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 12, borderTopWidth: 1, borderTopColor: GLASS.border },
   visitaF: { width: 62, fontFamily: FONTS.monoBold, fontSize: 18, color: COLORS.ink },
   todo: { paddingVertical: 14 },
   todoT: { fontFamily: FONTS.semibold, fontSize: 14, color: COLORS.blue },
@@ -637,9 +637,9 @@ const s = StyleSheet.create({
   resumen: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 },
   resumenT: { fontFamily: FONTS.semibold, fontSize: 13, color: COLORS.textMid },
   resumenP: { fontFamily: FONTS.monoBold, fontSize: 22, color: COLORS.ink },
-  rojo: { height: 52, backgroundColor: COLORS.red, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12, borderRadius: 26 },
+  rojo: { height: 52, backgroundColor: COLORS.red, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12, borderRadius: RADIO.boton },
   rojoT: { fontFamily: FONTS.semibold, fontSize: 16, color: '#FFFFFF' },
-  contorno: { height: 52, borderWidth: 1, borderColor: GLASS.border, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12, borderRadius: 26, backgroundColor: GLASS.fillStrong },
+  contorno: { height: 52, borderWidth: 1, borderColor: GLASS.border, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12, borderRadius: RADIO.boton, backgroundColor: GLASS.fillStrong },
   contornoT: { fontFamily: FONTS.semibold, fontSize: 16, color: COLORS.ink, letterSpacing: 0 },
   ahoraNo: { alignItems: 'center', paddingVertical: 12 },
   ahoraNoT: { fontFamily: FONTS.semibold, fontSize: 14, color: COLORS.textMid },

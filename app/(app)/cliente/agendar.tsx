@@ -7,7 +7,7 @@ import { getSesion } from '../../../lib/storage'
 import { getPerfilesNegocio, slotsDisponibles, agendarCita, agendarGrupo, getNegocioById, getHorariosPerfil, cancelarCita, getMiUsuario, getMisCitas, getMiPreferido } from '../../../lib/db'
 import { aceptaCitas } from '../../../lib/atencion'
 import { avisos, programarRecordatoriosCitas } from '../../../lib/notificaciones'
-import { COLORS, FONTS, GLASS, SOBRE } from '../../../constants'
+import { COLORS, FONTS, GLASS, SOBRE, RADIO } from '../../../constants'
 import { dinero, fechaDeISO, fechaISOLocal, fechaLarga, hora12 } from '../../../lib/format'
 import { Display, Avatar, NoCargo } from '../../../components/ui'
 import { useGestoVolver } from '../../../components/gestos'
@@ -38,6 +38,8 @@ export default function Agendar() {
   const [loading, setLoading] = useState(true)
   /** «No hay horarios» y «no pude preguntar» no son lo mismo. Ver NoCargo. */
   const [fallo, setFallo] = useState(false)
+  const [falloSlots, setFalloSlots] = useState(false)
+  const [otraVez, setOtraVez] = useState(0)
   const [cargandoSlots, setCargandoSlots] = useState(false)
   const [enviando, setEnviando] = useState(false)
   const dias = proximosDias(14)
@@ -128,12 +130,19 @@ export default function Agendar() {
 
   useEffect(() => {
     if (!perfil || !servicio || !fecha) { setSlots([]); return }
-    setCargandoSlots(true); setHora('')
-    slotsDisponibles(perfil.id, fecha, servicio.id).then(x => setSlots(x.map(t => t.slice(0, 5)))).catch(() => setSlots([])).finally(() => setCargandoSlots(false))
-  }, [perfil, servicio, fecha])
+    // Tocar dos días seguidos lanza dos consultas y puede llegar antes la segunda:
+    // la respuesta vieja se tira, o saldrían las horas de otro día.
+    let vigente = true
+    setCargandoSlots(true); setHora(''); setFalloSlots(false); setSlots([])
+    slotsDisponibles(perfil.id, fecha, servicio.id)
+      .then(x => { if (vigente) setSlots(x.map(t => t.slice(0, 5))) })
+      .catch(() => { if (vigente) setFalloSlots(true) })
+      .finally(() => { if (vigente) setCargandoSlots(false) })
+    return () => { vigente = false }
+  }, [perfil, servicio, fecha, otraVez])
 
   async function confirmar() {
-    if (!perfil || !servicio || !fecha || !hora) return
+    if (!perfil || !servicio || !fecha || !hora || enviando) return
     /**
      * LA ÚLTIMA COMPROBACIÓN ANTES DE CREAR NADA: ¿este barbero es del local
      * en el que estoy? La cita se crea en el local DEL BARBERO —el servidor lo
@@ -152,7 +161,8 @@ export default function Agendar() {
     try {
       if (params.reagendar) {
         await agendarCita(perfil.id, servicio.id, fecha, hora)
-        await cancelarCita(params.reagendar).catch(() => {})   // reprogramar: cancela la vieja
+        try { await cancelarCita(params.reagendar) }
+        catch { Alert.alert('Tienes las dos citas', 'La nueva quedó guardada, pero no pudimos cancelar la anterior. Cancélala desde Mi turno.') }
       } else if (personas > 1) {
         await agendarGrupo(perfil.id, servicio.id, fecha, hora, personas)   // R5: N espacios seguidos
       } else {
@@ -176,7 +186,7 @@ export default function Agendar() {
         })))
       }
       const titulo = params.reagendar ? 'Cita reprogramada' : personas > 1 ? 'Grupo agendado' : 'Cita agendada'
-      const detalle = personas > 1 ? `${personas} personas · ${servicio.nombre} el ${fecha} desde las ${hora12(hora)}.` : `${servicio.nombre} el ${fecha} a las ${hora12(hora)}.`
+      const detalle = personas > 1 ? `${personas} personas · ${servicio.nombre} el ${fechaLarga(fechaDeISO(fecha))} desde las ${hora12(hora)}.` : `${servicio.nombre} el ${fechaLarga(fechaDeISO(fecha))} a las ${hora12(hora)}.`
       Alert.alert(titulo, detalle, [{ text: 'Listo', onPress: () => router.replace('/(app)/cliente/turno') }])
     } catch (e: any) { Alert.alert('No se pudo agendar', e.message ?? 'Intenta otro horario.') }
     finally { setEnviando(false) }
@@ -218,7 +228,7 @@ export default function Agendar() {
           </View>
         )}
 
-        <Text style={s.sec}>1 · BARBERO</Text>
+        <Text style={s.sec}>Con quién</Text>
         {/* Un local entero en modo "solo fila" deja esta tira VACÍA, y una tira
             vacía no explica nada: parecía que la pantalla no había cargado.
             Inicio ya lo avisa antes de entrar; si aun así se llega aquí —por un
@@ -248,7 +258,7 @@ export default function Agendar() {
 
         {perfil && (
           <>
-            <Text style={s.sec}>2 · SERVICIO</Text>
+            <Text style={s.sec}>Qué te haces</Text>
             {(perfil.turno_servicios ?? []).filter((sv: any) => sv.activo).map((sv: any) => {
               const on = servicio?.id === sv.id
               return (
@@ -277,7 +287,7 @@ export default function Agendar() {
 
         {servicio && (
           <>
-            <Text style={[s.sec, { marginTop: 22 }]}>3 · DÍA</Text>
+            <Text style={[s.sec, { marginTop: 22 }]}>Qué día</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
               {dias.map(d => {
                 const on = fecha === d.fecha
@@ -295,8 +305,9 @@ export default function Agendar() {
 
         {fecha && (
           <>
-            <Text style={[s.sec, { marginTop: 22 }]}>4 · HORA</Text>
+            <Text style={[s.sec, { marginTop: 22 }]}>A qué hora</Text>
             {cargandoSlots ? <ActivityIndicator color={COLORS.ink} style={{ marginVertical: 16 }} /> :
+              falloSlots ? <NoCargo que="las horas" onReintentar={() => setOtraVez(x => x + 1)} /> :
               slots.length === 0 ? <Text style={s.empty}>No hay horarios disponibles ese día.</Text> :
                 <View style={s.slots}>
                   {/* Cuadradas y sin la píldora azul de antes: es el último
@@ -358,7 +369,7 @@ const s = StyleSheet.create({
   miniMeta: { fontFamily: FONTS.regular, fontSize: 13, color: SOBRE.tinta.t2, marginTop: 2 },
   miniPrice: { fontFamily: FONTS.monoBold, fontSize: 20, color: SOBRE.tinta.t1 },
   vacio: { fontFamily: FONTS.regular, fontSize: 14, color: COLORS.textMid, lineHeight: 19, marginBottom: 16 },
-  sec: { fontFamily: FONTS.bold, fontSize: 11, color: COLORS.textMid, letterSpacing: 1.2, textTransform: 'uppercase', marginBottom: 12 },
+  sec: { fontFamily: FONTS.semibold, fontSize: 13, color: COLORS.textMid, marginBottom: 12 },
   bChip: { width: 104, paddingHorizontal: 10, paddingVertical: 12, borderWidth: 1, borderColor: GLASS.border, alignItems: 'center', gap: 6, borderRadius: GLASS.radioCard, backgroundColor: GLASS.fill },
   bChipOn: { backgroundColor: COLORS.ink, borderColor: COLORS.ink },
   bChipT: { fontFamily: FONTS.semibold, fontSize: 13, color: COLORS.ink, textAlign: 'center' },
@@ -377,7 +388,7 @@ const s = StyleSheet.create({
   stepBtn: { width: 44, height: 44, borderWidth: 1, borderColor: GLASS.border, alignItems: 'center', justifyContent: 'center', borderRadius: 22, backgroundColor: GLASS.fillStrong },
   stepT: { fontFamily: FONTS.bold, fontSize: 22, color: COLORS.ink },
   stepVal: { fontFamily: FONTS.monoBold, fontSize: 22, color: COLORS.ink, minWidth: 24, textAlign: 'center' },
-  dia: { width: 58, height: 66, borderWidth: 1, borderColor: GLASS.border, alignItems: 'center', justifyContent: 'center', borderRadius: 16, backgroundColor: GLASS.fillStrong },
+  dia: { width: 58, height: 66, borderWidth: 1, borderColor: GLASS.border, alignItems: 'center', justifyContent: 'center', borderRadius: RADIO.caja, backgroundColor: GLASS.fillStrong },
   diaOn: { backgroundColor: COLORS.ink, borderColor: COLORS.ink },
   // Regla 2: cerrado = apagado con borde punteado, nunca opacidad.
   diaOff: { backgroundColor: 'transparent', borderColor: COLORS.disabled, borderStyle: 'dashed' },
@@ -387,13 +398,13 @@ const s = StyleSheet.create({
   empty: { fontFamily: FONTS.regular, fontSize: 14, color: COLORS.textLight, paddingVertical: 16 },
   ctaWrap: { paddingHorizontal: 16, paddingTop: 14, paddingBottom: 24, borderTopWidth: 1, borderTopColor: GLASS.hairline, backgroundColor: GLASS.fill, borderRadius: GLASS.radioCard, borderWidth: 1, borderColor: GLASS.border },
   recuento: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 11, gap: 10 },
-  recuentoT: { flexShrink: 1, fontFamily: FONTS.semibold, fontSize: 13, color: COLORS.textMid, textTransform: 'capitalize' },
+  recuentoT: { flexShrink: 1, fontFamily: FONTS.semibold, fontSize: 13, color: COLORS.textMid },
   recuentoP: { fontFamily: FONTS.monoBold, fontSize: 20, color: COLORS.ink },
-  cta: { backgroundColor: COLORS.red, height: 52, alignItems: 'center', justifyContent: 'center', borderRadius: 26, borderWidth: 1, borderColor: COLORS.red },
+  cta: { backgroundColor: COLORS.red, height: 52, alignItems: 'center', justifyContent: 'center', borderRadius: RADIO.boton, borderWidth: 1, borderColor: COLORS.red },
   ctaOff: { backgroundColor: 'transparent', borderColor: COLORS.disabled, borderStyle: 'dashed' },
   ctaT: { fontFamily: FONTS.semibold, fontSize: 16, color: '#FFFFFF' },
   subtitulo: { fontFamily: FONTS.regular, fontSize: 13, color: COLORS.textMid, marginTop: 3 },
-  slot: { width: '31%', height: 44, borderWidth: 1, borderColor: GLASS.border, alignItems: 'center', justifyContent: 'center', borderRadius: 22, backgroundColor: GLASS.fillStrong },
+  slot: { width: '31%', height: 44, borderWidth: 1, borderColor: GLASS.border, alignItems: 'center', justifyContent: 'center', borderRadius: RADIO.boton, backgroundColor: GLASS.fillStrong },
   slotOn: { backgroundColor: COLORS.red, borderColor: COLORS.red },
   slotT: { fontFamily: FONTS.mono, fontSize: 14, color: COLORS.ink },
 })

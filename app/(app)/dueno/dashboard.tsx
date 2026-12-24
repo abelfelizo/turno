@@ -21,15 +21,16 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { getSesion, guardarSesion } from '../../../lib/storage'
 import {
   getNegocioById, getColaActiva, getSolicitudesPendientes, getEstadisticasNegocio, getPerfilesNegocio,
-  getConfiguracion, asignarCola, getEstadoLocal, getLocalOperativo, marcarNoEsta,
+  getConfiguracion, asignarCola, llamarA, getEstadoLocal, getLocalOperativo, marcarNoEsta,
 } from '../../../lib/db'
 import { suscribirCola, desuscribir } from '../../../lib/realtime'
+import { avisos } from '../../../lib/notificaciones'
 import { relojesDeSilla, fechaLarga, hora12 } from '../../../lib/format'
 import { useRecargaAlEnfocar } from '../../../lib/recarga'
-import { COLORS, FONTS, GLASS, SOBRE } from '../../../constants'
+import { COLORS, FONTS, GLASS, SOBRE, RADIO, NUMEROS } from '../../../constants'
 import { NoCargo } from '../../../components/ui'
-import { Encabezado, Rotulo, Cifras } from '../../../components/d2'
-import { Titulo, Sub, Seccion, Nota, Opcion, AhoraNo } from '../../../components/hoja-piezas'
+import { Encabezado, Rotulo } from '../../../components/d2'
+import { Titulo, Sub, Seccion, Nota, Opcion, AhoraNo, BotonRojo } from '../../../components/hoja-piezas'
 import PanelBadge from '../../../components/panel-badge'
 import Hoja from '../../../components/hoja'
 
@@ -152,7 +153,10 @@ export default function MiLocal() {
   if (fallo) return <View style={s.center}><NoCargo que="tu local" onReintentar={() => { setLoading(true); void correr() }} /></View>
 
   const conEmpleados = negocio?.tipo !== 'espacios_rentados'
+  // Con la renta, la fila de cada quien es suya y el servidor no se la enseña al
+  // casero: la suma sale de lo que cada silla dice que tiene esperando.
   const enFila = cola.filter(c => c.estado === 'en_fila')
+  const esperando = Math.max(enFila.length, Object.values(estados).reduce((n: number, e: any) => n + (e?.en_cola ?? 0), 0))
   const masEspera = enFila.map(esperaDe).filter((m): m is number => m != null).sort((a, b) => b - a)[0] ?? null
 
   const sillas = equipo.map((p: any) => {
@@ -182,6 +186,20 @@ export default function MiLocal() {
   const candidatos = (item: any) => sillas.filter(x =>
     x.alDia && !x.p.suspendido && (!item?.tipo_servicio || x.p.tipo_servicio === item.tipo_servicio))
 
+  /** ¿Es el siguiente de su silla? La misma cuenta que hace turno_llamar_a. */
+  const esPrimero = (item: any) => {
+    if (item?.estado !== 'en_fila' || item.espera_a_id || !conEmpleados) return false
+    if (cola.some(q => q.perfil_id && q.perfil_id === item.perfil_id && ['llamado', 'en_camino', 'atendiendo'].includes(q.estado))) return false
+    const suya = enFila.filter(q => !q.espera_a_id && (!item.perfil_id || q.perfil_id === item.perfil_id || !q.perfil_id))
+    return suya[0]?.id === item.id
+  }
+  const puedePasar = (item: any) => {
+    if (item?.estado !== 'en_fila') return false
+    if (config?.asignacion_por_dueno) return true
+    const x = sillas.find(y => y.p.id === item.perfil_id)
+    return conEmpleados && !!x && (x.p.suspendido || !x.alDia || x.cerrada)
+  }
+
   const codigo = negocio?.codigo_acceso ?? null
 
   return (
@@ -195,7 +213,7 @@ export default function MiLocal() {
           derecha={codigo ? (
             <TouchableOpacity style={s.codigo} accessibilityRole="button" accessibilityLabel="Compartir el código del local"
               onPress={() => Share.share({ message: `Únete a ${negocio?.nombre} en Turno con el código ${codigo}` })}>
-              <Text style={s.codigoL}>CÓDIGO</Text>
+              <Text style={s.codigoL}>Código</Text>
               <Text style={s.codigoV}>{codigo}</Text>
             </TouchableOpacity>
           ) : null} />
@@ -224,13 +242,15 @@ export default function MiLocal() {
             </TouchableOpacity>
           </View>
         ) : (
-          <View style={{ marginTop: 18 }}>
-            <Cifras items={[
-              { n: enFila.length, l: 'En fila', color: enFila.length ? COLORS.redText : undefined },
-              { n: atendidosHoy, l: 'Atendidos hoy' },
-              { n: `${abiertas}/${sillas.length}`, l: 'Sillas abiertas' },
-              { n: masEspera ? `${masEspera}′` : '—', l: 'Espera máx.' },
-            ]} />
+          <View style={s.panel}>
+            <Text style={s.panelN} allowFontScaling={false}>{esperando}</Text>
+            <Text style={s.panelT}>
+              {esperando === 1 ? 'persona esperando' : 'personas esperando'}
+              {masEspera ? `. La que más lleva, ${masEspera} min` : ''}
+            </Text>
+            <Text style={s.panelD}>
+              {atendidosHoy === 1 ? '1 atendido hoy' : `${atendidosHoy} atendidos hoy`} · {abiertas} de {sillas.length} {sillas.length === 1 ? 'silla abierta' : 'sillas abiertas'}
+            </Text>
           </View>
         )}
 
@@ -246,10 +266,10 @@ export default function MiLocal() {
             <View style={[s.punto, { backgroundColor: x.color }]} />
             <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={s.nombre} numberOfLines={1}>
-                {x.nombre}{x.tu ? <Text style={s.tu}>  TÚ</Text> : null}
+                {x.nombre}{x.tu ? <Text style={s.tu}>  (tú)</Text> : null}
               </Text>
               <Text style={s.meta} numberOfLines={1}>
-                {x.p.suspendido ? 'Suspendido'
+                {x.p.suspendido ? ['Suspendido', x.esperan ? `${x.esperan} ${x.esperan === 1 ? 'espera' : 'esperan'}: pásalos a otra silla` : null].filter(Boolean).join(' · ')
                   : !x.alDia ? 'No está al día · no aparece en la app'
                   : [estadoTexto(x.e), x.libreA, x.cerrada ? 'fila cerrada' : null,
                      x.esperan ? `${x.esperan} ${x.esperan === 1 ? 'espera' : 'esperan'}` : null].filter(Boolean).join(' · ')}
@@ -282,7 +302,9 @@ export default function MiLocal() {
           <>
             <Rotulo>Quién está esperando{cola.length ? ` · ${cola.length}` : ''}</Rotulo>
             {cola.length === 0 && (
-              <Text style={s.vacio}>Nadie en la fila ahora mismo.</Text>
+              <Text style={s.vacio}>{esperando > 0
+                ? 'Cada quien lleva su propia fila. Aquí ves cuántos esperan en cada silla.'
+                : 'Nadie en la fila ahora mismo.'}</Text>
             )}
             {cola.map((c: any, i: number) => {
               const e = ESTADO_TURNO[c.estado] ?? ESTADO_TURNO.en_fila
@@ -294,7 +316,7 @@ export default function MiLocal() {
                   <View style={{ flex: 1, minWidth: 0 }}>
                     <Text style={s.nombre} numberOfLines={1}>
                       {c.turno_usuarios?.nombre ?? 'Cliente'}
-                      {c.prioridad === 1 ? <Text style={s.cita}>  CITA</Text> : null}
+                      {c.prioridad === 1 ? <Text style={s.cita}>  tenía cita</Text> : null}
                     </Text>
                     <Text style={s.meta} numberOfLines={1}>
                       {[c.turno_servicios?.nombre ?? 'Servicio',
@@ -304,7 +326,7 @@ export default function MiLocal() {
                     </Text>
                   </View>
                   {sinAsignar && config?.asignacion_por_dueno
-                    ? <Text style={s.asignar}>ASIGNAR</Text>
+                    ? <Text style={s.asignar}>Asignar</Text>
                     : <Text style={[s.estado, { color: sinAsignar ? COLORS.redText : e.c }]}>{sinAsignar ? 'Sin asignar' : e.l}</Text>}
                 </TouchableOpacity>
               )
@@ -322,7 +344,27 @@ export default function MiLocal() {
             sel?.turno_perfiles?.turno_usuarios?.nombre ? `con ${sel.turno_perfiles.turno_usuarios.nombre}` : 'sin asignar'].filter(Boolean).join(' · ')}
         </Sub>
 
-        {sel?.estado === 'en_fila' && config?.asignacion_por_dueno && (
+        {sel?.estado === 'en_fila' && sel?.espera_a_id && (
+          <Nota tono="gris">Está en su otro servicio. Su turno aquí se abre solo cuando termine.</Nota>
+        )}
+        {/* LLAMARLO DESDE EL MOSTRADOR. Solo al primero de su silla: el orden lo
+            lleva la fila y el servidor rechaza adelantar a alguien. */}
+        {esPrimero(sel) && (
+          <View style={{ marginTop: 12 }}>
+            <BotonRojo texto={`Llamar a ${(sel.turno_usuarios?.nombre ?? 'este cliente').split(' ')[0]}`} ocupado={ocupado}
+              onPress={() => op(async () => {
+                const r: any = await llamarA(sel.id)
+                const min = r?.expira_at ? Math.max(1, Math.round((new Date(r.expira_at).getTime() - Date.now()) / 60000)) : 10
+                if (sel.cliente_id) avisos.clienteTuTurno(sel.cliente_id, negocio?.nombre ?? 'el local', min)
+              }, 'No se pudo llamar')} />
+          </View>
+        )}
+        {sel?.estado === 'en_fila' && !sel?.espera_a_id && !esPrimero(sel) && (
+          <Nota tono="gris">Hay alguien antes en esa fila. El orden no se salta.</Nota>
+        )}
+        {/* Pasarlo a otra silla: si el local reparte, siempre; si no, cuando la
+            suya está suspendida o cerrada, que es cuando se quedaría parado. */}
+        {puedePasar(sel) && (
           <>
             <Seccion>{sel?.perfil_id ? 'Pasárselo a otra silla' : 'Asignar a'}</Seccion>
             {candidatos(sel).filter(x => x.p.id !== sel?.perfil_id).map(x => (
@@ -332,9 +374,7 @@ export default function MiLocal() {
             {candidatos(sel).length === 0 && <Nota tono="gris">No hay ninguna silla trabajando que haga este servicio.</Nota>}
           </>
         )}
-        {sel?.estado === 'en_fila' && !config?.asignacion_por_dueno && (
-          <Nota tono="gris">Está esperando su turno. El orden lo lleva la fila: cuando le toque, el barbero lo llama.</Nota>
-        )}
+
         {(sel?.estado === 'llamado' || sel?.estado === 'en_camino') && (
           <>
             <Nota tono="gris">Ya le tocó. Si no aparece, márcalo: el turno pasa al siguiente y queda constancia.</Nota>
@@ -357,24 +397,27 @@ const s = StyleSheet.create({
   container: { flex: 1, backgroundColor: 'transparent' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: 'transparent' },
   codigo: { borderWidth: 1, borderColor: GLASS.border, paddingHorizontal: 12, paddingVertical: 7, alignItems: 'flex-end', borderRadius: 999, backgroundColor: GLASS.fillStrong },
-  codigoL: { fontFamily: FONTS.bold, fontSize: 11, letterSpacing: 1.2, color: COLORS.textLight },
+  codigoL: { fontFamily: FONTS.semibold, fontSize: 13, color: COLORS.textLight },
   codigoV: { fontFamily: FONTS.monoBold, fontSize: 17, color: COLORS.ink, letterSpacing: 1 },
-  // Aviso en TINTA (Regla 1).
-  aviso: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 16, backgroundColor: SOBRE.tinta.fondo, paddingHorizontal: 16, paddingVertical: 14, borderRadius: 22 },
-  avisoT: { flex: 1, fontFamily: FONTS.semibold, fontSize: 15, color: SOBRE.tinta.t1 },
-  avisoA: { fontFamily: FONTS.semibold, fontSize: 15, color: SOBRE.tinta.rojo },
+  aviso: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 16, backgroundColor: GLASS.fill, borderWidth: 1.5, borderColor: GLASS.contorno, paddingHorizontal: 16, minHeight: 52, borderRadius: RADIO.boton },
+  avisoT: { flex: 1, fontFamily: FONTS.semibold, fontSize: 15, color: COLORS.ink },
+  avisoA: { fontFamily: FONTS.semibold, fontSize: 15, color: COLORS.redText },
   apagado: { marginTop: 18, borderWidth: 1, borderColor: GLASS.border, padding: 14, borderRadius: GLASS.radioCard, backgroundColor: GLASS.fill },
   apagadoT: { fontFamily: FONTS.semibold, letterSpacing: -0.2, fontSize: 17, color: COLORS.ink },
   apagadoD: { fontFamily: FONTS.regular, fontSize: 13, lineHeight: 19, color: COLORS.textMid, marginTop: 6 },
-  apagadoBtn: { height: 44, borderWidth: 1, borderColor: GLASS.border, alignItems: 'center', justifyContent: 'center', marginTop: 12, borderRadius: 22, backgroundColor: GLASS.fillStrong },
+  apagadoBtn: { height: 44, borderWidth: 1, borderColor: GLASS.border, alignItems: 'center', justifyContent: 'center', marginTop: 12, borderRadius: RADIO.boton, backgroundColor: GLASS.fillStrong },
   apagadoBtnT: { fontFamily: FONTS.semibold, fontSize: 14, color: COLORS.ink },
+  panel: { marginTop: 18, borderRadius: RADIO.pintada, backgroundColor: SOBRE.tinta.fondo, padding: 20 },
+  panelN: { ...NUMEROS, fontFamily: FONTS.extrabold, fontSize: 80, lineHeight: 84, letterSpacing: -3.6, color: SOBRE.tinta.t1 },
+  panelT: { fontFamily: FONTS.semibold, fontSize: 18, lineHeight: 24, color: SOBRE.tinta.t1 },
+  panelD: { fontFamily: FONTS.regular, fontSize: 15, lineHeight: 21, color: SOBRE.tinta.t2, marginTop: 8 },
   vacio: { fontFamily: FONTS.regular, fontSize: 14, color: COLORS.textMid, paddingVertical: 18 },
-  fila: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 13, backgroundColor: GLASS.fill, borderWidth: 1, borderColor: GLASS.border, borderRadius: GLASS.radioFila, paddingHorizontal: 14, marginBottom: 8 },
+  fila: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 13, borderTopWidth: 1, borderTopColor: GLASS.border },
   punto: { width: 10, height: 10, borderRadius: 5 },
   pos: { width: 32, fontFamily: FONTS.monoBold, fontSize: 14, color: COLORS.ink, textAlign: 'center' },
   nombre: { fontFamily: FONTS.semibold, fontSize: 15, color: COLORS.ink },
-  tu: { fontFamily: FONTS.bold, fontSize: 11, color: COLORS.redText, letterSpacing: 1.2 },
-  cita: { fontFamily: FONTS.bold, fontSize: 11, color: COLORS.blue, letterSpacing: 1.2 },
+  tu: { fontFamily: FONTS.semibold, fontSize: 13, color: COLORS.redText },
+  cita: { fontFamily: FONTS.semibold, fontSize: 13, color: COLORS.blue },
   meta: { fontFamily: FONTS.regular, fontSize: 13, color: COLORS.textLight, marginTop: 2 },
   ir: { fontFamily: FONTS.semibold, fontSize: 12, color: COLORS.blue },
   estado: { fontFamily: FONTS.semibold, fontSize: 13 },

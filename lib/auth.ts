@@ -6,10 +6,13 @@
  * y verifyOtp({ phone, token, type: 'sms' }).
  */
 import { supabase } from './supabase'
+import { olvidarTelefono } from './notificaciones'
 import type { Session } from '@supabase/supabase-js'
 
 export async function getAuthSession(): Promise<Session | null> {
-  const { data } = await supabase.auth.getSession()
+  const { data, error } = await supabase.auth.getSession()
+  // Sin red, renovar la sesión falla: eso no es «no tienes sesión».
+  if (error && !data.session) throw error
   return data.session
 }
 
@@ -55,7 +58,10 @@ export async function entrarConClave(email: string, clave: string): Promise<Sess
 }
 
 export async function cerrarSesion() {
-  await supabase.auth.signOut()
+  // Antes de salir, no después: con la sesión cerrada ya no se puede borrar.
+  await olvidarTelefono()
+  // `local` cierra este teléfono aunque no haya red, y no toca los demás.
+  await supabase.auth.signOut({ scope: 'local' })
 }
 
 export function onAuthChange(cb: (session: Session | null) => void) {

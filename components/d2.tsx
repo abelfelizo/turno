@@ -1,16 +1,10 @@
 /**
- * LAS PIEZAS QUE SE REPITEN EN LAS PANTALLAS, CON LA LÍNEA GRÁFICA DE TURNO.
- *
- * Mismo nombre y misma forma de uso que en D2 —las pantallas no cambian—, con
- * el aspecto del handoff (docs/diseno-turno/README.md):
- *   · Encabezado: el subtítulo encima (14, gris) y el título h1 28/700.
- *   · Rótulo: overline 12/700 en mayúsculas espaciadas, sin raya.
- *   · Pestañas: segmento de chips; el activo en tinta con texto blanco.
- *   · Cifras: celdas con borde fino y el número en mono.
+ * LAS PIEZAS QUE SE REPITEN EN LAS PANTALLAS: encabezado, rótulo de sección,
+ * pestañas de periodo y cifras (docs/diseno-turno/REGLAS.md).
  */
 import { ReactNode } from 'react'
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native'
-import { COLORS, FONTS, GLASS } from '../constants'
+import { COLORS, FONTS, GLASS, NUMEROS, RADIO } from '../constants'
 
 export function Encabezado({ titulo, sub, derecha }: { titulo: string; sub?: string | null; derecha?: ReactNode }) {
   return (
@@ -24,8 +18,7 @@ export function Encabezado({ titulo, sub, derecha }: { titulo: string; sub?: str
   )
 }
 
-/** Rótulo de sección (overline). `accion` va a la derecha, en azul.
- *  `sinRaya` se acepta por compatibilidad: ya no hay raya. */
+/** Rótulo de sección. `accion` va a la derecha, en azul. */
 export function Rotulo({ children, accion, onAccion, style }: {
   children: ReactNode; accion?: string; onAccion?: () => void; sinRaya?: boolean; style?: any
 }) {
@@ -54,7 +47,7 @@ export function Pestanas<K extends string>({ opciones, valor, onCambio }: {
         return (
           <TouchableOpacity key={o.k} onPress={() => onCambio(o.k)} style={[s.pestBtn, on && s.pestOn]}
             accessibilityRole="tab" accessibilityState={{ selected: on }} activeOpacity={0.85}>
-            <Text style={[s.pestT, on && s.pestTOn]} numberOfLines={1}>{o.l}</Text>
+            <Text style={[s.pestT, on && s.pestTOn]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{o.l}</Text>
           </TouchableOpacity>
         )
       })}
@@ -78,18 +71,18 @@ export function Cifras({ items }: { items: { n: string | number; l: string; colo
 
 const s = StyleSheet.create({
   cab: { flexDirection: 'row', alignItems: 'flex-end', gap: 12 },
-  titulo: { fontFamily: FONTS.bold, fontSize: 30, lineHeight: 36, color: COLORS.ink, letterSpacing: -0.8 },
+  titulo: { fontFamily: FONTS.bold, fontSize: 30, lineHeight: 36, color: COLORS.ink, letterSpacing: -0.7 },
   sub: { fontFamily: FONTS.regular, fontSize: 14, color: COLORS.textMid, marginBottom: 4 },
   rotFila: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
-  rot: { flexShrink: 1, fontFamily: FONTS.bold, fontSize: 11, letterSpacing: 1.2, color: COLORS.textMid, textTransform: 'uppercase' },
+  rot: { flexShrink: 1, fontFamily: FONTS.semibold, fontSize: 15, color: COLORS.ink },
   rotAccion: { fontFamily: FONTS.semibold, fontSize: 13, color: COLORS.blue },
-  pest: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 16 },
-  pestBtn: { minHeight: 36, paddingVertical: 8, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: GLASS.border, justifyContent: 'center', backgroundColor: GLASS.fillStrong },
+  pest: { flexDirection: 'row', gap: 7, marginTop: 16 },
+  pestBtn: { flex: 1, minHeight: 44, paddingVertical: 8, paddingHorizontal: 6, borderRadius: RADIO.caja, borderWidth: 1.5, borderColor: GLASS.border, alignItems: 'center', justifyContent: 'center', backgroundColor: GLASS.fillStrong },
   pestOn: { backgroundColor: COLORS.ink, borderColor: COLORS.ink },
   pestT: { fontFamily: FONTS.semibold, fontSize: 14, color: COLORS.ink },
   pestTOn: { color: COLORS.onInk },
   cifras: { flexDirection: 'row', gap: 8 },
-  cifra: { flex: 1, minWidth: 0, borderWidth: 1, borderColor: GLASS.border, borderRadius: GLASS.radioCard, paddingVertical: 12, paddingHorizontal: 12, backgroundColor: GLASS.fill },
-  cifraN: { fontFamily: FONTS.monoBold, fontSize: 24, lineHeight: 28, color: COLORS.ink, letterSpacing: -0.5 },
+  cifra: { flex: 1, minWidth: 0, borderTopWidth: 1, borderTopColor: GLASS.border, paddingTop: 10, paddingBottom: 6 },
+  cifraN: { ...NUMEROS, fontFamily: FONTS.monoBold, fontSize: 24, lineHeight: 28, color: COLORS.ink, letterSpacing: -0.5 },
   cifraL: { fontFamily: FONTS.regular, fontSize: 12, color: COLORS.textLight, marginTop: 4 },
 })

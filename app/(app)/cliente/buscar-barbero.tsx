@@ -22,7 +22,7 @@ import { useRouter, Stack } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
 import { getSesion, guardarSesion } from '../../../lib/storage'
 import { getBarberoPorCodigo, getBarberoNegocios, seguirBarberoEnNegocio, getNegocioPorCodigo } from '../../../lib/db'
-import { COLORS, FONTS, GLASS } from '../../../constants'
+import { COLORS, FONTS, GLASS, RADIO } from '../../../constants'
 import { Display, Avatar } from '../../../components/ui'
 import { useGestoVolver } from '../../../components/gestos'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -86,7 +86,7 @@ export default function BuscarBarbero() {
       </View>
 
       <ScrollView contentContainerStyle={{ padding: 20 }} showsVerticalScrollIndicator={false}>
-        <Text style={s.sec}>EL CÓDIGO</Text>
+        <Text style={s.sec}>El código</Text>
         {/* El campo es GRANDE y las letras van separadas porque un código se
             copia de un papel mirando una letra cada vez. Apretado y en
             cuerpo normal se salta un carácter y el error llega al final. */}
@@ -118,7 +118,7 @@ export default function BuscarBarbero() {
               </View>
             </View>
 
-            <Text style={s.sec}>DÓNDE TRABAJA</Text>
+            <Text style={s.sec}>Dónde trabaja</Text>
             {negocios.length === 0 && <Text style={s.empty}>Este barbero no está activo en ningún local ahora.</Text>}
             {negocios.map((n) => (
               <TouchableOpacity key={n.negocio_id} style={s.local} onPress={() => irAlLocal(n)} disabled={yendo}>
@@ -142,8 +142,8 @@ const s = StyleSheet.create({
   back: { width: 44, height: 44, borderWidth: 1, borderColor: GLASS.border, alignItems: 'center', justifyContent: 'center', borderRadius: 22, backgroundColor: GLASS.fillStrong },
   hint: { fontFamily: FONTS.regular, fontSize: 13, color: COLORS.textMid, marginTop: 10, marginBottom: 26, lineHeight: 18 },
   buscarRow: { flexDirection: 'row', gap: 9, marginTop: 12 },
-  input: { flex: 1, height: 52, borderWidth: 1, borderColor: GLASS.border, paddingHorizontal: 18, fontFamily: FONTS.monoBold, fontSize: 24, letterSpacing: 1.2, color: COLORS.ink, backgroundColor: GLASS.fillStrong, borderRadius: 26 },
-  buscarBtn: { width: 112, height: 52, backgroundColor: COLORS.ink, borderWidth: 1, borderColor: COLORS.ink, alignItems: 'center', justifyContent: 'center', borderRadius: 26 },
+  input: { flex: 1, height: 52, borderWidth: 1, borderColor: GLASS.border, paddingHorizontal: 18, fontFamily: FONTS.monoBold, fontSize: 24, color: COLORS.ink, backgroundColor: GLASS.fillStrong, borderRadius: RADIO.boton },
+  buscarBtn: { width: 112, height: 52, backgroundColor: COLORS.ink, borderWidth: 1, borderColor: COLORS.ink, alignItems: 'center', justifyContent: 'center', borderRadius: RADIO.boton },
   // Regla 2: apagado con borde punteado, nunca un gris lleno con texto blanco.
   buscarBtnOff: { backgroundColor: 'transparent', borderColor: COLORS.disabled, borderStyle: 'dashed' },
   buscarBtnT: { fontFamily: FONTS.semibold, fontSize: 16, color: COLORS.onInk, letterSpacing: 0 },
@@ -151,10 +151,10 @@ const s = StyleSheet.create({
   nombre: { fontFamily: FONTS.semibold, letterSpacing: -0.2, fontSize: 17, color: COLORS.ink },
   esp: { fontFamily: FONTS.semibold, fontSize: 13, color: COLORS.blue, marginTop: 2 },
   bio: { fontFamily: FONTS.regular, fontSize: 13, color: COLORS.textLight, marginTop: 6 },
-  sec: { fontFamily: FONTS.bold, fontSize: 11, color: COLORS.textMid, letterSpacing: 1.2, textTransform: 'uppercase', marginBottom: 4 },
+  sec: { fontFamily: FONTS.semibold, fontSize: 13, color: COLORS.textMid, marginBottom: 4 },
   empty: { fontFamily: FONTS.regular, fontSize: 14, color: COLORS.textLight, paddingVertical: 12 },
-  local: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 15, backgroundColor: GLASS.fill, borderWidth: 1, borderColor: GLASS.border, borderRadius: GLASS.radioFila, paddingHorizontal: 14, marginBottom: 8 },
+  local: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 15, borderTopWidth: 1, borderTopColor: GLASS.border },
   localT: { flex: 1, fontFamily: FONTS.semibold, fontSize: 15, color: COLORS.ink },
-  agregar: { height: 44, justifyContent: 'center', paddingHorizontal: 16, backgroundColor: COLORS.ink, borderRadius: 22 },
+  agregar: { height: 44, justifyContent: 'center', paddingHorizontal: 16, backgroundColor: COLORS.ink, borderRadius: RADIO.boton },
   agregarT: { fontFamily: FONTS.semibold, fontSize: 15, color: COLORS.onInk },
 })

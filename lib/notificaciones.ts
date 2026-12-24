@@ -54,6 +54,21 @@ export async function registrarPush(): Promise<string | null> {
 }
 
 /**
+ * Al cerrar sesión, este teléfono deja de recibir los avisos de esa cuenta y sus
+ * recordatorios: el siguiente que entre no tiene por qué leerlos. Nunca lanza.
+ */
+export async function olvidarTelefono(): Promise<void> {
+  try { await Notifications.cancelAllScheduledNotificationsAsync() } catch { /* sin permisos no hay nada programado */ }
+  try {
+    const { status } = await Notifications.getPermissionsAsync()
+    if (status !== 'granted') return
+    const projectId = (Constants?.expoConfig as any)?.extra?.eas?.projectId ?? (Constants as any)?.easConfig?.projectId
+    const token = (await Notifications.getExpoPushTokenAsync(projectId ? { projectId } : undefined)).data
+    await supabase.from('turno_push_tokens').delete().eq('token', token)
+  } catch (e) { reportError(e, { where: 'olvidarTelefono' }) }
+}
+
+/**
  * ¿ESTÁN LOS AVISOS PUESTOS DE VERDAD?
  *
  * Reportado desde el teléfono: "aún no he recibido la primera notificación". Y

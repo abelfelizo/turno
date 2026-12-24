@@ -1,7 +1,7 @@
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native'
 import { StatusBar } from 'expo-status-bar'
 import { useRouter } from 'expo-router'
-import { COLORS, FONTS, SOBRE, BOTON_CLARO } from '../../constants'
+import { COLORS, FONTS, SOBRE, BOTON_CLARO, RADIO } from '../../constants'
 import { cerrarSesion } from '../../lib/auth'
 import { Display } from '../../components/ui'
 import { TurnoLogo } from '../../components/TurnoLogo'
@@ -43,12 +43,12 @@ export default function Welcome() {
 const s = StyleSheet.create({
   c: { flex: 1, backgroundColor: SOBRE.tinta.fondo, padding: 28, justifyContent: 'center' },
   brand: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 40 },
-  kicker: { fontFamily: FONTS.bold, color: SOBRE.tinta.azul, fontSize: 13, letterSpacing: 1.2, textTransform: 'uppercase', marginBottom: 12 },
+  kicker: { fontFamily: FONTS.bold, color: SOBRE.tinta.azul, fontSize: 13, marginBottom: 12 },
   sub: { fontFamily: FONTS.regular, fontSize: 15, color: SOBRE.tinta.t2, marginBottom: 28 },
   // Regla 3 sobre tinta: principal blanco, secundario de contorno; 52, pastilla.
-  btn: { width: '100%', height: 52, justifyContent: 'center', backgroundColor: BOTON_CLARO.fondo, borderRadius: 26, alignItems: 'center', marginBottom: 10 },
+  btn: { width: '100%', height: 52, justifyContent: 'center', backgroundColor: BOTON_CLARO.fondo, borderRadius: RADIO.boton, alignItems: 'center', marginBottom: 10 },
   btnT: { fontFamily: FONTS.semibold, fontSize: 16, color: BOTON_CLARO.texto },
-  btn2: { width: '100%', height: 52, justifyContent: 'center', backgroundColor: 'transparent', borderRadius: 26, alignItems: 'center', borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.6)', marginBottom: 10 },
+  btn2: { width: '100%', height: 52, justifyContent: 'center', backgroundColor: 'transparent', borderRadius: RADIO.boton, alignItems: 'center', borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.6)', marginBottom: 10 },
   btn2T: { fontFamily: FONTS.semibold, fontSize: 16, color: SOBRE.tinta.t1 },
   salir: { marginTop: 22, padding: 8, alignItems: 'center' },
   salirT: { fontFamily: FONTS.semibold, fontSize: 15, color: SOBRE.tinta.t2 },

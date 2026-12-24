@@ -1,26 +1,23 @@
-/**
- * EL LOGO DE TURNO (dirección C, «Ticket») — handoff v3,
- * docs/diseno-turno-v3/Logo C - Ticket.dc.html.
- */
+/** EL LOGO DE TURNO: un ticket con el talón del poste. */
 import { View, Text } from 'react-native'
 import Svg, { Defs, Pattern, Rect, ClipPath, Path, G, Line } from 'react-native-svg'
 import { useId } from 'react'
-import { FONTS } from '../constants'
+import { FONTS, POSTE } from '../constants'
 
 /** Símbolo "ticket" de Turno. negative = ticket blanco, T negra. */
 export function TurnoMark({ size = 30, negative = false }: { size?: number; negative?: boolean }) {
   // Ids propios por instancia: dos logos en la misma pantalla no se pisan el patrón.
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '')
   const h = size * 76 / 110
-  const body = negative ? '#FFFFFF' : '#0B0B0C'
-  const fg = negative ? '#0B0B0C' : '#FFFFFF'
+  const body = negative ? '#FFFFFF' : '#0B1628'
+  const fg = negative ? '#0B1628' : '#FFFFFF'
   return (
     <Svg width={size} height={h} viewBox="0 0 110 76">
       <Defs>
         <Pattern id={`tp${uid}`} width={18} height={18} patternUnits="userSpaceOnUse" patternTransform="rotate(-35)">
-          <Rect width={4.5} height={18} fill="#E1251B" />
+          <Rect width={4.5} height={18} fill={POSTE.rojo} />
           <Rect x={4.5} width={4.5} height={18} fill="#FFFFFF" />
-          <Rect x={9} width={4.5} height={18} fill="#1E4FD8" />
+          <Rect x={9} width={4.5} height={18} fill={POSTE.azul} />
           <Rect x={13.5} width={4.5} height={18} fill="#FFFFFF" />
         </Pattern>
         <ClipPath id={`tc${uid}`}><Path d="M6 2h98a4 4 0 0 1 4 4v24a8 8 0 0 0 0 16v24a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V46a8 8 0 0 0 0-16V6a4 4 0 0 1 4-4z" /></ClipPath>
@@ -41,7 +38,7 @@ export function TurnoLogo({ size = 30, negative = false }: { size?: number; nega
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
       <TurnoMark size={size} negative={negative} />
-      <Text style={{ fontFamily: FONTS.bold, fontSize: size * 0.57, letterSpacing: -0.2, color: negative ? '#FFFFFF' : '#0B0B0C' }}>Turno</Text>
+      <Text style={{ fontFamily: FONTS.bold, fontSize: size * 0.57, letterSpacing: -0.2, color: negative ? '#FFFFFF' : '#0B1628' }}>Turno</Text>
     </View>
   )
 }

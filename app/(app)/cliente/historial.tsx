@@ -17,7 +17,7 @@ import { useRecargaAlEnfocar } from '../../../lib/recarga'
 import { getSesion } from '../../../lib/storage'
 import { getHistorialCliente, getMisResenas, crearResena, getNegocioById } from '../../../lib/db'
 import { dinero, fechaDeISO } from '../../../lib/format'
-import { COLORS, FONTS, GLASS, SOBRE } from '../../../constants'
+import { COLORS, FONTS, GLASS, SOBRE, RADIO } from '../../../constants'
 import { Display, NoCargo } from '../../../components/ui'
 import Hoja from '../../../components/hoja'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -33,7 +33,7 @@ function diaCorto(iso?: string | null): string | null {
 }
 
 const PALABRA: Record<number, string> = {
-  1: 'MALO', 2: 'REGULAR', 3: 'BIEN', 4: 'MUY BUENO', 5: 'EXCELENTE',
+  1: 'MALO', 2: 'Regular', 3: 'BIEN', 4: 'Muy bueno', 5: 'Excelente',
 }
 
 /** El que más se repite. Un solo recorrido: la lista puede ser larga. */
@@ -120,7 +120,7 @@ export default function Historial() {
             {pendiente && (
               <View style={s.pedir}>
                 <View style={s.pedirCuerpo}>
-                  <Text style={s.pedirK}>TU ÚLTIMO CORTE</Text>
+                  <Text style={s.pedirK}>Tu último corte</Text>
                   <Text style={s.pedirT}>¿Cómo estuvo?</Text>
                   <Text style={s.pedirM} numberOfLines={1}>
                     {pendiente.turno_servicios?.nombre ?? 'Servicio'}
@@ -143,7 +143,7 @@ export default function Historial() {
 
             {visitas.length > 0 && (
               <>
-                <Text style={s.sec}>TUS NÚMEROS AQUÍ</Text>
+                <Text style={s.sec}>Tus números aquí</Text>
                 <View style={s.nums}>
                   <View style={s.num}>
                     <Text style={s.numN}>{visitas.length}</Text>
@@ -164,7 +164,7 @@ export default function Historial() {
                     <Text style={s.numL}>tu barbero</Text>
                   </View>
                 </View>
-                <Text style={s.sec}>CADA VISITA</Text>
+                <Text style={s.sec}>Cada visita</Text>
               </>
             )}
           </>
@@ -233,9 +233,9 @@ export default function Historial() {
                 </TouchableOpacity>
               ))}
             </View>
-            <Text style={s.rPalabra}>{PALABRA[rating] ?? 'TOCA LAS ESTRELLAS'}</Text>
+            <Text style={s.rPalabra}>{PALABRA[rating] ?? 'Toca las estrellas'}</Text>
 
-            <Text style={s.rSec}>CUÉNTALE</Text>
+            <Text style={s.rSec}>Cuéntale</Text>
             <TextInput style={s.rInput} placeholder="Lo que quieras decirle al barbero."
               placeholderTextColor={COLORS.textLight} selectionColor={COLORS.ink} value={comentario} onChangeText={setComentario} multiline />
 
@@ -256,12 +256,12 @@ const s = StyleSheet.create({
   container: { flex: 1, backgroundColor: 'transparent', padding: 20 },
   pedir: { backgroundColor: SOBRE.tinta.fondo, borderRadius: 22, overflow: 'hidden', marginBottom: 6 },
   pedirCuerpo: { paddingHorizontal: 18, paddingTop: 15, paddingBottom: 17 },
-  pedirK: { fontFamily: FONTS.bold, fontSize: 11, letterSpacing: 1.2, color: SOBRE.tinta.t2 },
+  pedirK: { fontFamily: FONTS.semibold, fontSize: 13, color: SOBRE.tinta.t2 },
   pedirT: { fontFamily: FONTS.semibold, fontSize: 17, lineHeight: 33, color: SOBRE.tinta.t1, marginTop: 5 },
   pedirM: { fontFamily: FONTS.regular, fontSize: 13, color: SOBRE.tinta.t2, marginTop: 3 },
   pedirStars: { flexDirection: 'row', gap: 12, marginTop: 13 },
   pedirStar: { fontSize: 32, lineHeight: 36, color: SOBRE.tinta.t2 },
-  sec: { fontFamily: FONTS.bold, fontSize: 11, color: COLORS.textMid, letterSpacing: 1.2, marginTop: 20, marginBottom: 2 },
+  sec: { fontFamily: FONTS.semibold, fontSize: 13, color: COLORS.textMid, marginTop: 20, marginBottom: 2 },
   nums: { flexDirection: 'row', gap: 14 },
   num: { flex: 1, paddingVertical: 13, paddingRight: 10, borderTopWidth: 1, borderTopColor: GLASS.hairline },
   numN: { fontFamily: FONTS.monoBold, fontSize: 30, lineHeight: 32, color: COLORS.ink },
@@ -269,30 +269,30 @@ const s = StyleSheet.create({
   numL: { fontFamily: FONTS.regular, fontSize: 12, color: COLORS.textLight, marginTop: 3 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: 'transparent' },
   empty: { fontFamily: FONTS.regular, fontSize: 14, color: COLORS.textLight, textAlign: 'center', paddingVertical: 40 },
-  card: { flexDirection: 'row', alignItems: 'center', gap: 13, paddingVertical: 14, backgroundColor: GLASS.fill, borderWidth: 1, borderColor: GLASS.border, borderRadius: GLASS.radioFila, paddingHorizontal: 14, marginBottom: 8 },
+  card: { flexDirection: 'row', alignItems: 'center', gap: 13, paddingVertical: 14, borderTopWidth: 1, borderTopColor: GLASS.border },
   // La FECHA es sólida, radio 16 (igual que en «Mi turno»).
-  dia: { width: 52, height: 52, backgroundColor: COLORS.ink, alignItems: 'center', justifyContent: 'center', borderRadius: 16 },
+  dia: { width: 52, height: 52, backgroundColor: COLORS.ink, alignItems: 'center', justifyContent: 'center', borderRadius: RADIO.caja },
   diaN: { fontFamily: FONTS.monoBold, fontSize: 20, lineHeight: 24, color: COLORS.onInk },
-  diaM: { fontFamily: FONTS.bold, fontSize: 11, color: COLORS.onInk, letterSpacing: 1.2 },
+  diaM: { fontFamily: FONTS.semibold, fontSize: 13, color: COLORS.onInk },
   servicio: { fontFamily: FONTS.semibold, fontSize: 15, color: COLORS.ink },
   fecha: { fontFamily: FONTS.regular, fontSize: 13, color: COLORS.textMid, marginTop: 2 },
   // Una acción en rojo con mayúsculas espaciadas, no un «★ Calificar» con
   // emoji: la estrella ya es de la hoja que se abre.
-  calificar: { fontFamily: FONTS.bold, fontSize: 11, letterSpacing: 1.2, color: COLORS.blue, marginTop: 6, textTransform: 'uppercase' },
-  calificado: { fontFamily: FONTS.bold, fontSize: 11, letterSpacing: 1.2, color: COLORS.textLight, marginTop: 6, textTransform: 'uppercase' },
+  calificar: { fontFamily: FONTS.semibold, fontSize: 13, color: COLORS.blue, marginTop: 6 },
+  calificado: { fontFamily: FONTS.semibold, fontSize: 13, color: COLORS.textLight, marginTop: 6 },
   precio: { fontFamily: FONTS.monoBold, fontSize: 20, color: COLORS.ink },
-  rVisita: { flexDirection: 'row', alignItems: 'center', gap: 13, marginTop: 14, paddingBottom: 15, backgroundColor: GLASS.fill, borderWidth: 1, borderColor: GLASS.border, borderRadius: GLASS.radioFila, paddingHorizontal: 14, marginBottom: 8 },
+  rVisita: { flexDirection: 'row', alignItems: 'center', gap: 13, marginTop: 14, paddingBottom: 15, borderTopWidth: 1, borderTopColor: GLASS.border },
   rIni: { width: 40, height: 40, backgroundColor: GLASS.fillStrong, borderWidth: 1, borderColor: GLASS.border, alignItems: 'center', justifyContent: 'center', borderRadius: 20 },
   rIniT: { fontFamily: FONTS.semibold, fontSize: 15, color: COLORS.ink },
   rServ: { fontFamily: FONTS.semibold, fontSize: 15, color: COLORS.ink },
   rMeta: { fontFamily: FONTS.regular, fontSize: 13, color: COLORS.textMid, marginTop: 2 },
   rStars: { flexDirection: 'row', justifyContent: 'center', gap: 10, marginTop: 22 },
   rStar: { fontFamily: FONTS.bold, fontSize: 46, lineHeight: 50, color: COLORS.textLight },
-  rPalabra: { fontFamily: FONTS.bold, fontSize: 11, letterSpacing: 1.2, color: COLORS.textMid, textAlign: 'center', marginTop: 8 },
-  rSec: { fontFamily: FONTS.bold, fontSize: 11, color: COLORS.textMid, letterSpacing: 1.2, marginTop: 22 },
+  rPalabra: { fontFamily: FONTS.semibold, fontSize: 13, color: COLORS.textMid, textAlign: 'center', marginTop: 8 },
+  rSec: { fontFamily: FONTS.semibold, fontSize: 13, color: COLORS.textMid, marginTop: 22 },
   rInput: { borderWidth: 1, borderColor: GLASS.border, padding: 14, fontSize: 14, fontFamily: FONTS.regular, color: COLORS.ink, minHeight: 104, textAlignVertical: 'top', marginTop: 11, borderRadius: 18, overflow: 'hidden', backgroundColor: GLASS.fillStrong },
   rPie: { borderTopWidth: 1, borderTopColor: GLASS.hairline, marginTop: 18, paddingTop: 14 },
-  rCta: { backgroundColor: COLORS.ink, height: 52, alignItems: 'center', justifyContent: 'center', borderRadius: 26 },
+  rCta: { backgroundColor: COLORS.ink, height: 52, alignItems: 'center', justifyContent: 'center', borderRadius: RADIO.boton },
   rCtaT: { fontFamily: FONTS.semibold, fontSize: 16, color: COLORS.onInk },
   rLuego: { fontFamily: FONTS.semibold, textAlign: 'center', color: COLORS.textMid, fontSize: 15, marginTop: 11 },
 })

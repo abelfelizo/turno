@@ -1,6 +1,6 @@
 import { Component, ReactNode } from 'react'
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native'
-import { COLORS, FONTS, SOBRE, BOTON_CLARO } from '../constants'
+import { COLORS, FONTS, SOBRE, BOTON_CLARO, RADIO } from '../constants'
 import { reportError } from '../lib/reporting'
 
 type Props = { children: ReactNode }
@@ -45,6 +45,6 @@ const s = StyleSheet.create({
   emoji: { fontSize: 44, marginBottom: 12 },
   title: { fontFamily: FONTS.bold, fontSize: 24, color: SOBRE.tinta.t1, marginBottom: 8 },
   sub: { fontFamily: FONTS.regular, fontSize: 15, color: SOBRE.tinta.t2, textAlign: 'center', marginBottom: 28 },
-  btn: { backgroundColor: BOTON_CLARO.fondo, borderRadius: 26, height: 52, justifyContent: 'center', paddingHorizontal: 32 },
+  btn: { backgroundColor: BOTON_CLARO.fondo, borderRadius: RADIO.boton, height: 52, justifyContent: 'center', paddingHorizontal: 32 },
   btnT: { fontFamily: FONTS.semibold, fontSize: 16, color: BOTON_CLARO.texto },
 })

@@ -11,11 +11,15 @@ export function fechaLarga(d: Date = new Date(), locale: string = LOCALE_DEFAULT
   }
 }
 
-/** Formatea un monto con su moneda: "RD$ 1,200". `moneda` viene del negocio. */
+/** El signo que la gente escribe, no el código del banco. */
+const SIGNO: Record<string, string> = { DOP: 'RD$', USD: 'US$' }
+
+/** Formatea un monto con su moneda: "RD$1,200". `moneda` viene del negocio. */
 export function dinero(monto?: number | string | null, moneda = ''): string {
   const n = Number(monto ?? 0)
   const num = isNaN(n) ? 0 : n
-  return `${moneda ? moneda + ' ' : ''}${num.toLocaleString()}`.trim()
+  const signo = SIGNO[moneda] ?? (moneda ? moneda + ' ' : '')
+  return `${signo}${num.toLocaleString('en-US')}`
 }
 
 /** Fecha "YYYY-MM-DD" en hora LOCAL (no UTC). Evita que de noche "hoy" salte a mañana. */
@@ -24,6 +28,27 @@ export function fechaISOLocal(d: Date = new Date()): string {
   const m = String(d.getMonth() + 1).padStart(2, '0')
   const dd = String(d.getDate()).padStart(2, '0')
   return `${y}-${m}-${dd}`
+}
+
+/**
+ * AHORA, CON EL RELOJ DEL LOCAL. El teléfono de quien trabaja de viaje, o con la
+ * hora mal puesta, no puede decidir a qué hora vuelve de la pausa: el servidor
+ * lo compara todo con la hora de la barbería (`turno_negocios.tz`).
+ */
+export function ahoraEn(tz?: string | null): { fecha: string; hora: string } {
+  const d = new Date()
+  const suelta = (n: number) => String(n).padStart(2, '0')
+  const delTelefono = { fecha: fechaISOLocal(d), hora: `${suelta(d.getHours())}:${suelta(d.getMinutes())}:${suelta(d.getSeconds())}` }
+  if (!tz) return delTelefono
+  try {
+    const p: Record<string, string> = {}
+    for (const x of new Intl.DateTimeFormat('en-US', {
+      timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', second: '2-digit',
+    }).formatToParts(d)) p[x.type] = x.value
+    if (!p.year || !p.hour) return delTelefono
+    return { fecha: `${p.year}-${p.month}-${p.day}`, hora: `${p.hour === '24' ? '00' : p.hour}:${p.minute}:${p.second}` }
+  } catch { return delTelefono }
 }
 
 /** "YYYY-MM-DD" → Date LOCAL. `new Date(iso)` lo leería como UTC y en América

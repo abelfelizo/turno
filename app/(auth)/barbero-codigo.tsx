@@ -5,7 +5,7 @@ import { Ionicons } from '@expo/vector-icons'
 import { OnbScreen, Campo, BotonPrimario } from '../../components/onb'
 import { borrador } from '../../lib/onboarding'
 import { getNegocioPorCodigo } from '../../lib/db'
-import { COLORS, FONTS, GLASS, SOBRE } from '../../constants'
+import { COLORS, FONTS, GLASS, SOBRE, RADIO } from '../../constants'
 
 /**
  * Alta del barbero en un local.
@@ -52,7 +52,7 @@ export default function BarberoCodigo() {
 
       {negocio && (
         <View style={s.card}>
-          <Text style={s.cardKicker}>TE VAS A UNIR A</Text>
+          <Text style={s.cardKicker}>Te vas a unir a</Text>
           <Text style={s.cardNombre}>{negocio.nombre}</Text>
           <View style={s.modalidad}>
             <Ionicons name={renta ? 'person' : 'business'} size={16} color={SOBRE.tinta.t2} />
@@ -82,8 +82,8 @@ export default function BarberoCodigo() {
 const s = StyleSheet.create({
   error: { fontFamily: FONTS.regular, fontSize: 13, color: SOBRE.tinta.rojo, marginTop: 10 },
   // Pantalla de entrada = tinta: la tarjeta y su texto salen de SOBRE.tinta (Regla 1).
-  card: { backgroundColor: SOBRE.tinta.elevado, borderWidth: 1, borderColor: SOBRE.tinta.borde, borderRadius: 22, padding: 16, marginTop: 16 },
-  cardKicker: { fontFamily: FONTS.bold, fontSize: 11, color: SOBRE.tinta.t2, letterSpacing: 1.2 },
+  card: { backgroundColor: SOBRE.tinta.elevado, borderWidth: 1, borderColor: SOBRE.tinta.borde, borderRadius: RADIO.tarjeta, padding: 16, marginTop: 16 },
+  cardKicker: { fontFamily: FONTS.semibold, fontSize: 13, color: SOBRE.tinta.t2 },
   cardNombre: { fontFamily: FONTS.bold, fontSize: 24, color: SOBRE.tinta.t1, marginTop: 4 },
   modalidad: { flexDirection: 'row', gap: 8, alignItems: 'flex-start', marginTop: 12 },
   modalidadT: { flex: 1, fontFamily: FONTS.regular, fontSize: 13, color: SOBRE.tinta.t2, lineHeight: 18 },

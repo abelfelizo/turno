@@ -33,7 +33,7 @@ import {
 } from '../../../lib/db'
 import { dinero } from '../../../lib/format'
 import { direccionCompleta } from '../../../lib/paises'
-import { COLORS, FONTS, GLASS, SOBRE, BOTON_CLARO } from '../../../constants'
+import { COLORS, FONTS, GLASS, SOBRE, BOTON_CLARO, RADIO } from '../../../constants'
 import { Avatar, NoCargo } from '../../../components/ui'
 import Resenas from '../../../components/resenas'
 
@@ -197,7 +197,7 @@ export default function MiBarberia() {
               <Text style={s.fidelLbl}>
                 {t.ambito === 'perfil' && t.barbero
                   ? `FIDELIDAD · CON ${String(t.barbero).toUpperCase()}`
-                  : `FIDELIDAD · ${String(negocio?.nombre ?? 'EL LOCAL').toUpperCase()}`}
+                  : `FIDELIDAD · ${String(negocio?.nombre ?? 'El local').toUpperCase()}`}
               </Text>
               <Text style={s.fidelNum}>{enCiclo} / {t.meta}</Text>
             </View>
@@ -292,7 +292,7 @@ function Barbero({ perfil, estado, preferido, abierto, onAbrir, onFila, onAgenda
         <View style={{ flex: 1, minWidth: 0 }}>
           <View style={s.bNombreFila}>
             <Text style={s.bNombre} numberOfLines={1}>{u.nombre ?? 'Barbero'}</Text>
-            {preferido && <Text style={s.bTuyo}>TU BARBERO</Text>}
+            {preferido && <Text style={s.bTuyo}>Tu barbero</Text>}
           </View>
           {/* La nota se toca: era un número suelto y lo que la gente escribió
               no se leía en ningún sitio de la app. */}
@@ -414,13 +414,13 @@ const s = StyleSheet.create({
   marcaS: { fontFamily: FONTS.semibold, fontSize: 13, color: COLORS.textMid, marginTop: 3 },
   marcaD: { fontFamily: FONTS.regular, fontSize: 12, color: COLORS.textLight, marginTop: 4, lineHeight: 17 },
 
-  chipLocal: { height: 36, justifyContent: 'center', paddingHorizontal: 14, borderWidth: 1, borderColor: GLASS.border, borderRadius: 18, backgroundColor: GLASS.fillStrong },
+  chipLocal: { height: 36, justifyContent: 'center', paddingHorizontal: 14, borderWidth: 1, borderColor: GLASS.border, borderRadius: RADIO.caja, backgroundColor: GLASS.fillStrong },
   chipLocalOn: { backgroundColor: COLORS.ink, borderColor: COLORS.ink },
   chipLocalT: { fontFamily: FONTS.semibold, fontSize: 14, color: COLORS.ink },
 
-  fidel: { marginTop: 18, backgroundColor: SOBRE.tinta.fondo, borderRadius: 22, padding: 17 },
+  fidel: { marginTop: 18, backgroundColor: SOBRE.tinta.fondo, borderRadius: RADIO.tarjeta, padding: 17 },
   fidelHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 10 },
-  fidelLbl: { flex: 1, fontFamily: FONTS.bold, fontSize: 11, letterSpacing: 1.2, color: SOBRE.tinta.t2 },
+  fidelLbl: { flex: 1, fontFamily: FONTS.semibold, fontSize: 13, color: SOBRE.tinta.t2 },
   fidelNum: { fontFamily: FONTS.monoBold, fontSize: 22, color: SOBRE.tinta.t1 },
   barra: { height: 10, backgroundColor: SOBRE.tinta.elevado, marginTop: 12, borderRadius: 5 },
   barraFill: { height: 10, backgroundColor: COLORS.red, borderRadius: 5 },
@@ -432,7 +432,7 @@ const s = StyleSheet.create({
   valeN: { fontFamily: FONTS.monoBold, fontSize: 15, color: COLORS.ink },
   valeD: { flex: 1, fontFamily: FONTS.semibold, fontSize: 12, color: COLORS.textMid },
 
-  sec: { fontFamily: FONTS.bold, fontSize: 11, color: COLORS.textMid, letterSpacing: 1.2, marginTop: 10, marginBottom: 10 },
+  sec: { fontFamily: FONTS.semibold, fontSize: 13, color: COLORS.textMid, marginTop: 10, marginBottom: 10 },
   secRegla: { height: 0, marginTop: 4 },
   nota: { fontFamily: FONTS.regular, fontSize: 13, color: COLORS.textMid, marginTop: 11, lineHeight: 18 },
   vacio: { fontFamily: FONTS.regular, fontSize: 13, color: COLORS.textLight, marginTop: 10 },
@@ -441,7 +441,7 @@ const s = StyleSheet.create({
   bHead: { flexDirection: 'row', alignItems: 'center', gap: 11 },
   bNombreFila: { flexDirection: 'row', alignItems: 'center', gap: 7 },
   bNombre: { fontFamily: FONTS.semibold, letterSpacing: -0.2, fontSize: 17, color: COLORS.ink, flexShrink: 1 },
-  bTuyo: { fontFamily: FONTS.bold, fontSize: 11, letterSpacing: 1.2, color: COLORS.onInk, backgroundColor: COLORS.ink, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 999, overflow: 'hidden' },
+  bTuyo: { fontFamily: FONTS.semibold, fontSize: 13, color: COLORS.onInk, backgroundColor: COLORS.ink, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 999, overflow: 'hidden' },
   bMeta: { fontFamily: FONTS.regular, fontSize: 12, color: COLORS.textMid, marginTop: 2 },
   bEstado: { fontFamily: FONTS.semibold, fontSize: 13 },
 
@@ -449,13 +449,13 @@ const s = StyleSheet.create({
   // Botón de icono: círculo de 44 en cristal (Regla 3).
   ico: { width: 44, height: 44, borderWidth: 1, borderColor: GLASS.border, backgroundColor: GLASS.fillStrong, alignItems: 'center', justifyContent: 'center', borderRadius: 22 },
 
-  servicio: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12, backgroundColor: GLASS.fillStrong, borderRadius: 16, padding: 14, marginTop: 8 },
+  servicio: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12, backgroundColor: GLASS.fillStrong, borderRadius: RADIO.caja, padding: 14, marginTop: 8 },
   svN: { fontFamily: FONTS.semibold, fontSize: 15, color: COLORS.ink },
   svD: { fontFamily: FONTS.regular, fontSize: 12, color: COLORS.textMid, marginTop: 1 },
   svP: { fontFamily: FONTS.monoBold, fontSize: 18, color: COLORS.ink },
 
   bAcciones: { flexDirection: 'row', gap: 9, marginTop: 13 },
-  bBtn: { flex: 1, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  bBtn: { flex: 1, height: 44, borderRadius: RADIO.boton, alignItems: 'center', justifyContent: 'center' },
   bBtnRojo: { backgroundColor: COLORS.ink },
   bBtnContorno: { borderWidth: 1, borderColor: GLASS.border, backgroundColor: GLASS.fillStrong },
   bBtnT: { fontFamily: FONTS.semibold, fontSize: 15, color: COLORS.onInk },
@@ -464,7 +464,7 @@ const s = StyleSheet.create({
   plegadoT: { fontFamily: FONTS.semibold, fontSize: 13, color: COLORS.textMid },
 
   // Principal sobre tinta: blanco con texto negro (Regla 3).
-  canjear: { backgroundColor: BOTON_CLARO.fondo, height: 44, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center', marginTop: 14, borderRadius: 22 },
+  canjear: { backgroundColor: BOTON_CLARO.fondo, height: 44, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center', marginTop: 14, borderRadius: RADIO.boton },
   canjearT: { fontFamily: FONTS.semibold, fontSize: 15, color: BOTON_CLARO.texto, letterSpacing: 0 },
   salir: { marginTop: 26, paddingVertical: 13, alignItems: 'center' },
   salirT: { fontFamily: FONTS.semibold, fontSize: 15, color: COLORS.redText },

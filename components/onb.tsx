@@ -3,7 +3,7 @@ import { StatusBar } from 'expo-status-bar'
 import { ReactNode } from 'react'
 import { useRouter } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
-import { COLORS, FONTS, SOBRE, BOTON_CLARO } from '../constants'
+import { COLORS, FONTS, SOBRE, BOTON_CLARO, RADIO } from '../constants'
 import { Display } from './ui'
 
 /**
@@ -94,15 +94,15 @@ const s = StyleSheet.create({
   // tienen que poder subir por encima de él. Con 28 el botón quedaba pegado.
   scroll: { padding: 28, paddingTop: 64, paddingBottom: 56, flexGrow: 1 },
   back: { width: 44, height: 44, borderRadius: 22, backgroundColor: SOBRE.tinta.elevado, borderWidth: 1, borderColor: SOBRE.tinta.borde, alignItems: 'center', justifyContent: 'center', marginBottom: 24 },
-  paso: { fontFamily: FONTS.bold, fontSize: 11, color: SOBRE.tinta.rojo, letterSpacing: 1.2, marginBottom: 10, textTransform: 'uppercase' },
+  paso: { fontFamily: FONTS.semibold, fontSize: 13, color: SOBRE.tinta.rojo, marginBottom: 10 },
   subtitulo: { fontFamily: FONTS.regular, fontSize: 15, color: SOBRE.tinta.t2, lineHeight: 20, marginTop: 8 },
-  opcion: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: SOBRE.tinta.elevado, borderWidth: 1, borderColor: SOBRE.tinta.borde, borderRadius: 22, padding: 18, marginBottom: 12 },
+  opcion: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: SOBRE.tinta.elevado, borderWidth: 1, borderColor: SOBRE.tinta.borde, borderRadius: RADIO.tarjeta, padding: 18, marginBottom: 12 },
   opcionSel: { backgroundColor: SOBRE.tinta.elevado, borderColor: SOBRE.tinta.t1 },
   opcionLabel: { fontFamily: FONTS.semibold, fontSize: 16, color: SOBRE.tinta.t1 },
   opcionDesc: { fontFamily: FONTS.regular, fontSize: 13, color: SOBRE.tinta.t2, marginTop: 3, lineHeight: 18 },
   campoLabel: { fontFamily: FONTS.semibold, fontSize: 13, color: SOBRE.tinta.t2, marginBottom: 7 },
-  input: { backgroundColor: SOBRE.tinta.elevado, borderWidth: 1, borderColor: SOBRE.tinta.borde, borderRadius: 26, height: 52, paddingHorizontal: 18, color: SOBRE.tinta.t1, fontSize: 16, fontFamily: FONTS.regular },
-  btn: { backgroundColor: BOTON_CLARO.fondo, borderRadius: 26, height: 52, justifyContent: 'center', alignItems: 'center', marginTop: 8 },
+  input: { backgroundColor: SOBRE.tinta.elevado, borderWidth: 1, borderColor: SOBRE.tinta.borde, borderRadius: RADIO.boton, height: 52, paddingHorizontal: 18, color: SOBRE.tinta.t1, fontSize: 16, fontFamily: FONTS.regular },
+  btn: { backgroundColor: BOTON_CLARO.fondo, borderRadius: RADIO.boton, height: 52, justifyContent: 'center', alignItems: 'center', marginTop: 8 },
   btnT: { fontFamily: FONTS.semibold, fontSize: 16, color: BOTON_CLARO.texto },
   btnOff: { backgroundColor: 'transparent', borderWidth: 1.5, borderColor: SOBRE.tinta.dis, borderStyle: 'dashed' },
 })

@@ -1,20 +1,12 @@
 /**
- * Sistema visual TURNO — primitivos reutilizables (handoff v3,
- * docs/diseno-turno-v3). Neutros puros dominan; rojo/azul solo acento.
- * Radio 8. Sin sombras. Mantiene la API anterior (Icon, Display,
- * SectionLabel, Card, Button, Avatar, Badge, Chip, Pole, Dot, KV) y suma la
- * del v3 (StatusText, TimeSlot, DayChip, ListRow, QueueNumber, useTheme).
- *
- * El poste y el logo usan `react-native-svg`, que es NATIVA: este código
- * pide el APK 1.3.0. Una actualización por aire no llega a un APK 1.2.0
- * porque `runtimeVersion` sigue a la versión de la app (app.json).
+ * PIEZAS DEL SISTEMA «POSTE» (docs/diseno-turno/REGLAS.md). El poste vive en su
+ * propio fichero, components/poste.tsx, porque solo sirve para medir tiempo.
  */
-import { ReactNode, useEffect, useId, useRef } from 'react'
-import Svg, { Defs, Pattern, Rect } from 'react-native-svg'
+import { ReactNode, useEffect, useRef } from 'react'
 import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, Image, ViewStyle, TextStyle, StyleProp, Animated, Easing, useColorScheme } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import * as Updates from 'expo-updates'
-import { COLORS, THEME, Theme, RADIO, FONTS, TYPE, ESTADO_COLOR, GLASS, POSTE_ROJO, SOBRE } from '../constants'
+import { COLORS, THEME, Theme, RADIO, FONTS, TYPE, ESTADO_COLOR, GLASS, SOBRE, NUMEROS } from '../constants'
 
 type IconName = keyof typeof Ionicons.glyphMap
 
@@ -41,8 +33,7 @@ export function SectionLabel({ children, action, onAction }: { children: ReactNo
   )
 }
 
-/** Card: blanco + borde 1px. `dark` = fondo tinta (ticket/hero). `accent` se
- *  ignora a propósito: el v3 no usa bordes laterales de color. */
+/** Tarjeta blanca con borde fino. `dark` = panel marino: uno por pantalla. */
 export function Card({ children, variant = 'plain', style, onPress }: {
   children: ReactNode; variant?: 'plain' | 'dark' | 'darkEl'; style?: StyleProp<ViewStyle>; onPress?: () => void; accent?: string
 }) {
@@ -52,13 +43,12 @@ export function Card({ children, variant = 'plain', style, onPress }: {
 }
 
 /**
- * Regla 3 · botones sobre cristal.
- * primary = sólido (negro de día, blanco de noche)
- * accent  = rojo (SOLO lo urgente o el paso final: entrar a la fila, confirmar)
- * secondary / outline = cristal fuerte con borde
- * destructive = cristal fuerte + texto rojo («Salir», «Cancelar cita»)
+ * primary = sólido marino (blanco de noche)
+ * accent  = rojo: el que toca pulsar ahora. Uno por pantalla.
+ * secondary / outline = contorno
+ * destructive = contorno con texto rojo («Salir», «Cancelar cita»)
  * apagado = borde punteado y color «Apagado»; nunca opacidad.
- * dark = alias de primary. Alto 52, radio 26.
+ * dark = alias de primary.
  */
 export function Button({ label, onPress, variant = 'primary', icon, iconRight, loading, disabled, style }: {
   label: string; onPress: () => void; variant?: 'primary' | 'accent' | 'secondary' | 'dark' | 'outline' | 'destructive'
@@ -68,9 +58,9 @@ export function Button({ label, onPress, variant = 'primary', icon, iconRight, l
     primary: { bg: COLORS.ink, fg: COLORS.onInk, bd: COLORS.ink },
     dark: { bg: COLORS.ink, fg: COLORS.onInk, bd: COLORS.ink },
     accent: { bg: COLORS.red, fg: '#FFFFFF', bd: COLORS.red },
-    secondary: { bg: GLASS.fillStrong, fg: COLORS.ink, bd: GLASS.border },
-    outline: { bg: GLASS.fillStrong, fg: COLORS.ink, bd: GLASS.border },
-    destructive: { bg: GLASS.fillStrong, fg: COLORS.redText, bd: GLASS.border },
+    secondary: { bg: 'transparent', fg: COLORS.ink, bd: GLASS.contorno },
+    outline: { bg: 'transparent', fg: COLORS.ink, bd: GLASS.contorno },
+    destructive: { bg: 'transparent', fg: COLORS.redText, bd: GLASS.contorno },
   }[variant]
   // Cargando no es «apagado»: conserva su color y enseña el giro.
   const off = disabled && !loading
@@ -92,10 +82,10 @@ export function Button({ label, onPress, variant = 'primary', icon, iconRight, l
  *  `bg` y `color` se aceptan por compatibilidad y se ignoran (v3). */
 export function Avatar({ name, size = 42, uri, selected }: { name?: string; size?: number; uri?: string | null; selected?: boolean; color?: string; bg?: string }) {
   const box = { width: size, height: size, borderRadius: size / 2 }
-  if (uri) return <Image source={{ uri }} style={[box, { backgroundColor: COLORS.surfaceAlt }]} />
+  if (uri) return <Image source={{ uri }} style={[box, { backgroundColor: COLORS.border }]} />
   const ini = (name || 'U').split(' ').filter(Boolean).map(w => w[0]).join('').slice(0, 2).toUpperCase()
   return (
-    <View style={[s.avatar, box, { backgroundColor: selected ? COLORS.bg : COLORS.surfaceAlt }]}>
+    <View style={[s.avatar, box, { backgroundColor: selected ? COLORS.surface : COLORS.border }]}>
       <Text style={{ fontFamily: FONTS.semibold, fontSize: Math.round(size * 0.32), color: COLORS.ink }}>{ini}</Text>
     </View>
   )
@@ -134,7 +124,7 @@ export function TimeSlot({ label, selected, disabled, onPress }: { label: string
   return (
     <TouchableOpacity disabled={disabled} onPress={onPress} activeOpacity={0.8}
       style={[s.slot, selected ? { backgroundColor: COLORS.red, borderColor: COLORS.red } : disabled ? s.apagado : null]}>
-      <Text style={{ fontFamily: FONTS.mono, fontSize: 14, color: selected ? '#FFFFFF' : disabled ? COLORS.disabled : COLORS.ink, textDecorationLine: disabled ? 'line-through' : 'none' }}>{label}</Text>
+      <Text style={{ ...NUMEROS, fontFamily: FONTS.semibold, fontSize: 14, color: selected ? '#FFFFFF' : disabled ? COLORS.disabled : COLORS.ink, textDecorationLine: disabled ? 'line-through' : 'none' }}>{label}</Text>
     </TouchableOpacity>
   )
 }
@@ -146,7 +136,7 @@ export function DayChip({ day, num, selected, disabled, onPress }: { day: string
     <TouchableOpacity disabled={disabled} onPress={onPress} activeOpacity={0.8}
       style={[s.day, selected ? { backgroundColor: COLORS.ink, borderColor: COLORS.ink } : disabled ? s.apagado : null]}>
       <Text style={{ fontFamily: FONTS.semibold, fontSize: 11, color: fg }}>{day}</Text>
-      <Text style={{ fontFamily: FONTS.monoBold, fontSize: 18, color: fg }}>{num}</Text>
+      <Text style={{ ...NUMEROS, fontFamily: FONTS.monoBold, fontSize: 18, color: fg }}>{num}</Text>
     </TouchableOpacity>
   )
 }
@@ -166,92 +156,9 @@ export function ListRow({ leading, title, meta, trailing, onPress }: { leading?:
   return onPress ? <TouchableOpacity onPress={onPress} activeOpacity={0.8}>{body}</TouchableOpacity> : body
 }
 
-/** Puesto en la fila: círculo de 40, mono (el mismo principio de fila que el avatar). */
+/** Puesto en la fila. */
 export function QueueNumber({ n }: { n: number | string }) {
-  return <View style={[s.avatar, { width: 40, height: 40, borderRadius: 20, backgroundColor: GLASS.fillStrong, borderWidth: 1, borderColor: GLASS.border }]}><Text style={{ fontFamily: FONTS.monoBold, fontSize: 14, color: COLORS.ink }}>{n}</Text></View>
-}
-
-/**
- * EL POSTE DE BARBERO: franjas diagonales a −55°, rojo · blanco · azul ·
- * blanco (handoff v3). Solo va en tres sitios: el logo, el talón del ticket y
- * la franja de «en la silla». No es decoración de fondo.
- *
- * `height="auto"` deja que la dé el contenedor (el talón vertical). `ancho` es
- * el ancho de cada banda; `animado` y `radius` se aceptan por compatibilidad.
- */
-export function Pole({ height = 14, radius = 0, style, ancho = 6 }: {
-  height?: number | 'auto'; radius?: number; style?: StyleProp<ViewStyle>
-  animado?: boolean; ancho?: number
-}) {
-  const uid = useId().replace(/[^a-zA-Z0-9]/g, '')
-  const p = ancho * 4
-  return (
-    <View pointerEvents="none" style={[typeof height === 'number' ? { height } : null, { overflow: 'hidden', borderRadius: radius }, style]}>
-      <Svg width="100%" height="100%">
-        <Defs>
-          <Pattern id={`poste${uid}`} width={p} height={p} patternUnits="userSpaceOnUse" patternTransform="rotate(-35)">
-            <Rect width={ancho} height={p} fill={POSTE_ROJO} />
-            <Rect x={ancho} width={ancho} height={p} fill="#FFFFFF" />
-            <Rect x={ancho * 2} width={ancho} height={p} fill="#1E4FD8" />
-            <Rect x={ancho * 3} width={ancho} height={p} fill="#FFFFFF" />
-          </Pattern>
-        </Defs>
-        <Rect width="100%" height="100%" fill={`url(#poste${uid})`} />
-      </Svg>
-    </View>
-  )
-}
-
-/**
- * LA LÍNEA PERFORADA DEL TICKET.
- *
- * Dibujada a mano con segmentos: `borderStyle: 'dashed'` en un solo lado no es
- * fiable entre Android e iOS —se ve continua en uno y a trozos distintos en el
- * otro— y aquí la raya ES el objeto, no un adorno.
- */
-export function Perforacion({ color = COLORS.carbonDash }: { color?: string }) {
-  return (
-    <View style={s.perfFila} pointerEvents="none">
-      {Array.from({ length: 34 }).map((_, i) => (
-        <View key={i} style={{ flex: 1, height: 1.5, backgroundColor: i % 2 === 0 ? color : 'transparent' }} />
-      ))}
-    </View>
-  )
-}
-
-/**
- * EL TICKET DEL TURNO.
- *
- * El único bloque negro de una pantalla clara: el turno es lo que llevas en la
- * mano, y por eso es lo que pesa. Lleva el poste impreso arriba y, cuando hay
- * pie, la perforación con las dos muescas recortadas del color del fondo — las
- * muescas se recortan solas porque el contenedor corta lo que sobresale.
- *
- * `fondo` tiene que ser el color de la pantalla donde se pone, no el del
- * ticket: es lo que hace que el troquel parezca un agujero y no un lunar.
- */
-export function Ticket({ children, pie, fondo = COLORS.bg, style }: {
-  children: ReactNode; pie?: ReactNode; fondo?: string; style?: StyleProp<ViewStyle>
-}) {
-  return (
-    <View style={[s.ticket, style]}>
-      <View style={{ flexDirection: 'row' }}>
-        {/* El talón del poste, 14 de ancho, a la izquierda (handoff § 3). */}
-        <Pole height="auto" style={{ width: 14, alignSelf: 'stretch' }} ancho={6} />
-        <View style={[s.ticketCuerpo, { flex: 1 }]}>{children}</View>
-      </View>
-      {pie != null && (
-        <>
-          <View style={s.ticketPerf}>
-            <Perforacion />
-            <View style={[s.muesca, { left: -9, backgroundColor: fondo }]} />
-            <View style={[s.muesca, { right: -9, backgroundColor: fondo }]} />
-          </View>
-          <View style={s.ticketPie}>{pie}</View>
-        </>
-      )}
-    </View>
-  )
+  return <View style={[s.avatar, { width: 26 }]}><Text style={{ ...NUMEROS, fontFamily: FONTS.monoBold, fontSize: 20, color: COLORS.ink }}>{n}</Text></View>
 }
 
 export function Dot({ color }: { color: string }) {
@@ -316,26 +223,20 @@ const s = StyleSheet.create({
   noCargo: { alignItems: 'center', paddingVertical: 40, paddingHorizontal: 24, gap: 8 },
   noCargoT: { fontFamily: FONTS.semibold, fontSize: 16, color: COLORS.ink, textAlign: 'center', marginTop: 6 },
   noCargoD: { fontFamily: FONTS.regular, fontSize: 13, color: COLORS.textLight, textAlign: 'center', lineHeight: 19 },
-  noCargoBtn: { flexDirection: 'row', alignItems: 'center', gap: 7, backgroundColor: COLORS.ink, height: 44, borderRadius: 22, paddingHorizontal: 20, marginTop: 10 },
+  noCargoBtn: { flexDirection: 'row', alignItems: 'center', gap: 7, backgroundColor: COLORS.ink, height: 44, borderRadius: RADIO.boton, paddingHorizontal: 20, marginTop: 10 },
   noCargoBtnT: { fontFamily: FONTS.semibold, fontSize: 15, color: COLORS.onInk },
   version: { paddingVertical: 14, alignItems: 'center' },
   versionT: { fontFamily: FONTS.regular, fontSize: 12, color: COLORS.textLight, textAlign: 'center' },
   versionD: { fontFamily: FONTS.regular, fontSize: 12, color: COLORS.textLight, textAlign: 'center', marginTop: 2 },
-  perfFila: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 12 },
-  ticket: { backgroundColor: SOBRE.tinta.fondo, borderRadius: RADIO.pintada, overflow: 'hidden' },
-  ticketCuerpo: { paddingVertical: 16, paddingLeft: 22, paddingRight: 18 },
-  ticketPerf: { height: 18, justifyContent: 'center' },
-  muesca: { position: 'absolute', width: 18, height: 18, borderRadius: 9 },
-  ticketPie: { paddingHorizontal: 16, paddingBottom: 14, paddingTop: 2 },
   puntoWrap: { width: 10, height: 10, alignItems: 'center', justifyContent: 'center' },
   puntoHalo: { position: 'absolute', width: 10, height: 10, borderRadius: 5 },
   puntoNucleo: { width: 10, height: 10, borderRadius: 5 },
   sectionRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 6 },
-  section: { fontFamily: FONTS.bold, fontSize: 11, color: COLORS.textMid, letterSpacing: 1.2, textTransform: 'uppercase' },
+  section: { fontFamily: FONTS.semibold, fontSize: 13, color: COLORS.textMid },
   sectionAction: { fontFamily: FONTS.regular, fontSize: 13, color: COLORS.textLight },
   card: { backgroundColor: GLASS.fill, borderRadius: GLASS.radioCard, padding: 14, borderWidth: 1, borderColor: GLASS.border },
   cardDark: { backgroundColor: SOBRE.tinta.fondo, borderColor: SOBRE.tinta.borde, borderRadius: RADIO.tarjeta },
-  btn: { height: 52, borderRadius: 26, paddingHorizontal: 20, alignItems: 'center', justifyContent: 'center', borderWidth: 1 },
+  btn: { minHeight: 52, borderRadius: RADIO.boton, paddingHorizontal: 20, paddingVertical: 8, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5 },
   /** Regla 2: lo apagado lleva borde punteado y el color «Apagado», nunca opacidad. */
   btnOff: { backgroundColor: 'transparent', borderColor: COLORS.disabled, borderStyle: 'dashed' },
   apagado: { backgroundColor: 'transparent', borderColor: COLORS.disabled, borderStyle: 'dashed' },
@@ -344,12 +245,13 @@ const s = StyleSheet.create({
   avatar: { alignItems: 'center', justifyContent: 'center' },
   badge: { borderRadius: 999, borderWidth: 1, borderColor: GLASS.border, paddingHorizontal: 12, paddingVertical: 7, backgroundColor: GLASS.fill },
   badgeT: { fontFamily: FONTS.semibold, fontSize: 13 },
-  chip: { height: 36, borderWidth: 1, borderRadius: 18, paddingHorizontal: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: GLASS.fillStrong, borderColor: GLASS.border },
+  chip: { minHeight: 40, borderWidth: 1.5, borderRadius: RADIO.caja, paddingHorizontal: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: GLASS.fillStrong, borderColor: GLASS.border },
   chipT: { fontFamily: FONTS.semibold, fontSize: 14 },
-  slot: { height: 44, borderRadius: 22, borderWidth: 1, alignItems: 'center', justifyContent: 'center', flex: 1, backgroundColor: GLASS.fillStrong, borderColor: GLASS.border },
+  slot: { height: 46, borderRadius: RADIO.caja, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', flex: 1, backgroundColor: GLASS.fillStrong, borderColor: GLASS.border },
   day: { flex: 1, height: 62, borderRadius: RADIO.caja, borderWidth: 1, alignItems: 'center', justifyContent: 'center', gap: 2, backgroundColor: GLASS.fillStrong, borderColor: GLASS.border },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, backgroundColor: GLASS.fill, borderWidth: 1, borderColor: GLASS.border, borderRadius: GLASS.radioFila, paddingHorizontal: 14, marginBottom: 8 },
-  kv: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 13, backgroundColor: GLASS.fill, borderWidth: 1, borderColor: GLASS.border, borderRadius: GLASS.radioFila, paddingHorizontal: 14, marginBottom: 8 },
+  /** Las listas van sueltas: una raya fina arriba y nada de caja. */
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderTopWidth: 1, borderTopColor: GLASS.border },
+  kv: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 13, borderTopWidth: 1, borderTopColor: GLASS.border },
   kvK: { fontFamily: FONTS.regular, fontSize: 15, color: COLORS.textMid },
   kvV: { fontFamily: FONTS.semibold, fontSize: 15 },
 })
