@@ -172,7 +172,7 @@ function Cobrar({ item, servicios, moneda, sesion, ocupado, acciones, setHoja }:
               onPress={() => setUsarVale(x => !x)} />
           )}
           {fid && item.cliente_id && (
-            <Dato l="Su tarjeta contigo" v={`${fid.disp} → ${fid.disp + 1} de ${fid.meta}`} />
+            <Dato l="Su tarjeta contigo" v={fid.disp >= fid.meta ? `Completa · ${fid.premio ?? 'le toca premio'}` : `Con esta, ${fid.disp + 1} de ${fid.meta}`} />
           )}
         </>
       )}
@@ -558,7 +558,7 @@ function Ficha({ f, sesion, moneda, setHoja }: Props & { f: Extract<HojaSilla, {
             <View style={s.dato}>
               <View style={s.datoFila}>
                 <Text style={s.datoL}>Su tarjeta contigo</Text>
-                <Text style={s.tarjetaN}>{d.fid.disp} / {d.fid.meta}</Text>
+                <Text style={s.tarjetaN}>{d.fid.disp >= d.fid.meta ? 'Completa' : `${d.fid.disp} / ${d.fid.meta}`}</Text>
               </View>
               <View style={s.barra}><View style={[s.barraLlena, { width: `${Math.min(100, (d.fid.disp / Math.max(1, d.fid.meta)) * 100)}%` }]} /></View>
             </View>
