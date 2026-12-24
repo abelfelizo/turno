@@ -3,7 +3,7 @@
 -- El plazo de llegada es para quien no aparece. Quien dijo «ya llegué» antes de
 -- que lo llamaran, o viene de su primer servicio (130), ya está: al llamarlo
 -- volvía a correrle el plazo y perdía el turno estando sentado en la barbería.
--- PENDIENTE DE APLICAR.
+-- APLICADA el 24 dic y comprobada en producción con las cuentas de prueba.
 CREATE OR REPLACE FUNCTION public.turno_expirar_llamados()
  RETURNS integer
  LANGUAGE plpgsql

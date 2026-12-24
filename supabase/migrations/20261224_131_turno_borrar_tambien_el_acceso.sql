@@ -4,7 +4,8 @@
 --
 -- Eliminar la cuenta vaciaba la ficha de Turno, pero el correo seguía en
 -- auth.users. Las tiendas piden que se borre de verdad.
--- PENDIENTE DE APLICAR: toca un registro compartido con otro proyecto.
+-- PENDIENTE: el dueño del producto está revisando qué implica para el otro
+-- proyecto que comparte auth.users. No aplicar sin su visto bueno.
 CREATE OR REPLACE FUNCTION public.turno_eliminar_cuenta()
  RETURNS void
  LANGUAGE plpgsql
