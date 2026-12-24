@@ -262,8 +262,9 @@ export default function Agendar() {
             {(perfil.turno_servicios ?? []).filter((sv: any) => sv.activo).map((sv: any) => {
               const on = servicio?.id === sv.id
               return (
-                <TouchableOpacity key={sv.id} style={[s.serv, on && s.servOn]} onPress={() => { setServicio(sv); setFecha(''); setHora('') }}>
-                  <View><Text style={s.servName}>{sv.nombre}</Text><Text style={s.servMeta}>{sv.duracion_min} min</Text></View>
+                <TouchableOpacity key={sv.id} style={s.serv} accessibilityRole="radio" accessibilityState={{ checked: on }} onPress={() => { setServicio(sv); setFecha(''); setHora('') }}>
+                  <Ionicons name={on ? 'checkmark-circle' : 'ellipse-outline'} size={24} color={on ? COLORS.ink : COLORS.textLight} />
+                  <View style={{ flex: 1, minWidth: 0 }}><Text style={s.servName}>{sv.nombre}</Text><Text style={s.servMeta}>{sv.duracion_min} min</Text></View>
                   <Text style={s.servPrice}>{dinero(sv.precio, negocio?.moneda)}</Text>
                 </TouchableOpacity>
               )
@@ -376,11 +377,10 @@ const s = StyleSheet.create({
   bChipEsp: { fontFamily: FONTS.regular, fontSize: 12, color: COLORS.textLight, textAlign: 'center' },
   bienvenida: { paddingVertical: 4, marginBottom: 20 },
   bienvenidaT: { fontFamily: FONTS.regular, fontSize: 14, color: COLORS.textMid, fontStyle: 'italic' },
-  serv: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 14, paddingHorizontal: 2, backgroundColor: GLASS.fill, borderWidth: 1, borderColor: GLASS.border, borderRadius: GLASS.radioFila, marginBottom: 8 },
-  servOn: { backgroundColor: GLASS.fillStrong, paddingHorizontal: 12 },
+  serv: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12, paddingVertical: 14, borderTopWidth: 1, borderTopColor: GLASS.border },
   servName: { fontFamily: FONTS.semibold, fontSize: 15, color: COLORS.ink },
-  servMeta: { fontFamily: FONTS.regular, fontSize: 12, color: COLORS.textLight, marginTop: 2 },
-  servPrice: { fontFamily: FONTS.monoBold, fontSize: 22, color: COLORS.ink },
+  servMeta: { fontFamily: FONTS.regular, fontSize: 13, color: COLORS.textLight, marginTop: 2 },
+  servPrice: { fontFamily: FONTS.monoBold, fontSize: 17, color: COLORS.ink },
   personas: { flexDirection: 'row', alignItems: 'center', paddingVertical: 16, marginTop: 16, borderTopWidth: 1, borderTopColor: GLASS.hairline },
   personasL: { fontFamily: FONTS.semibold, fontSize: 15, color: COLORS.ink },
   personasD: { fontFamily: FONTS.regular, fontSize: 12, color: COLORS.textLight, marginTop: 2, paddingRight: 10 },

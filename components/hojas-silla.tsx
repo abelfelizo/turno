@@ -571,7 +571,6 @@ function Ficha({ f, sesion, moneda, setHoja }: Props & { f: Extract<HojaSilla, {
                   <Text style={s.visitaF}>{fechaCorta(h.fecha)}</Text>
                   <View style={{ flex: 1, minWidth: 0 }}>
                     <Text style={s.servN} numberOfLines={1}>{h.turno_servicios?.nombre ?? 'Servicio'}</Text>
-                    {h.precio_cobrado != null && <Text style={s.servD}>{dinero(h.precio_cobrado, moneda)}</Text>}
                   </View>
                 </View>
               ))}
