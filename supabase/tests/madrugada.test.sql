@@ -33,7 +33,7 @@ declare
   v_off int; v_tz text; v_tz2 text;
   v_ahora timestamp; v_hoy date; v_ayer date;
   n int := 0; ok int := 0; fallos text := ''; c text; r record;
-  v_txt text; v_date date; v_ini time; v_fin time; v_cruza boolean; v_ts timestamp;
+  v_txt text; v_date date; v_ini time; v_fin time; v_cruza boolean; v_ts timestamp; v_int int;
 begin
   -- ══ EL HUSO QUE PONE EL LOCAL EN LA MADRUGADA ═════════════════════════════
   -- Queremos que en el local sea la 01:xx. Se calcula el desfase contra UTC y

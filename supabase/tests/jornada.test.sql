@@ -441,11 +441,22 @@ begin
 
   -- LA OTRA MITAD. Un cron que no cierra nunca es tan roto como uno que cierra
   -- de más: los turnos olvidados se quedarían vivos para siempre.
-  n:=n+1; c:='extra · pero cuando la jornada DE VERDAD termina, sí cierra';
+  -- Desde la 126 espera 3 h: recién cerrado, nadie está olvidado.
+  n:=n+1; c:='extra · a los 10 min de cerrar NO echa al que espera (126)';
   perform set_config('request.jwt.claims', json_build_object('sub', a_due::text)::text, true);
   update turno_jornadas set hora_fin = (v_ahora - interval '10 min')::time
    where perfil_id = p_due and fecha = v_hoy;
   perform set_config('request.jwt.claims', null, true);
+  perform turno_cerrar_olvidados();
+  select estado into v_txt from turno_cola where id = v_uuid;
+  if v_txt = 'en_fila' then ok:=ok+1;
+  else fallos:=fallos||E'\n  x '||c||' - quedó en "'||coalesce(v_txt,'?')||'"'; end if;
+
+  n:=n+1; c:='extra · pero pasadas las 3 h, sí cierra';
+  insert into turno_jornadas (perfil_id, fecha, hora_inicio, hora_fin)
+  values (p_due, (v_ahora - interval '5 hours')::date, (v_ahora - interval '5 hours')::time, (v_ahora - interval '190 min')::time)
+  on conflict (perfil_id, fecha) do update set hora_inicio = excluded.hora_inicio, hora_fin = excluded.hora_fin;
+  update turno_cola set created_at = now() - interval '4 hours' where id = v_uuid;
   perform turno_cerrar_olvidados();
   select estado into v_txt from turno_cola where id = v_uuid;
   if v_txt = 'expirado' then ok:=ok+1;

@@ -387,22 +387,21 @@ begin
   -- `p_bar` es un empleado APROBADO y SIN el permiso, que es el caso que
   -- importa: aprobado ya está, y aun así el trabajo se lo da la barbería.
   -- Las tres puertas se prueban aquí porque cerrar dos de tres no es cerrar.
-  n:=n+1; c:='empleado · sin permiso NO se sirve de la fila';
+  -- Desde la 126 SÍ llama a quien tiene ASIGNADO; al que no es de nadie, no.
+  n:=n+1; c:='empleado · llama a su asignado, y le toca ese y no el suelto';
   perform set_config('request.jwt.claims', json_build_object('sub', a_bar::text)::text, true);
   begin
-    perform turno_llamar_siguiente(v_neg, p_bar);
-    fallos:=fallos||E'\n  x '||c||' - se llamó al siguiente él solo';
-  exception when others then
-    if sqlerrm like '%te lo asigna la barbería%' then ok:=ok+1;
-    else fallos:=fallos||E'\n  x '||c||' - rebotó por otra cosa: '||sqlerrm; end if;
-  end;
+    select * into r from turno_llamar_siguiente(v_neg, p_bar);
+    if r.id = q_cli then ok:=ok+1; else fallos:=fallos||E'\n  x '||c||' - llamó a otro'; end if;
+    perform turno_devolver_a_fila(q_cli);
+  exception when others then fallos:=fallos||E'\n  x '||c||' - '||sqlerrm; end;
 
-  n:=n+1; c:='empleado · ni por el atajo de llamar a uno concreto';
+  n:=n+1; c:='empleado · pero no se sirve del que no es de nadie';
   begin
-    perform turno_llamar_a(q_cli);
-    fallos:=fallos||E'\n  x '||c||' - EL PERMISO NO VALE NADA: se sirvió llamando por id';
+    perform turno_llamar_a(q_libre);
+    fallos:=fallos||E'\n  x '||c||' - se lo quedó llamando por id';
   exception when others then
-    if sqlerrm like '%te lo asigna la barbería%' then ok:=ok+1;
+    if sqlerrm like '%quien dirige la barbería%' then ok:=ok+1;
     else fallos:=fallos||E'\n  x '||c||' - rebotó por otra cosa: '||sqlerrm; end if;
   end;
 
@@ -1253,7 +1252,8 @@ begin
       'turno_silla_al_dia','turno_trabajo_aqui','turno_capta_por_su_cuenta',
       'turno_stats_periodo_perfil','turno_suscripcion','turno_suscripcion_de',
       'turno_suscripcion_silla','turno_suspender_barbero',
-      'turno_sustituir_ausente','turno_ya_llegue'
+      'turno_sustituir_ausente','turno_ya_llegue',
+      'turno_personas_que_veo','turno_puedo_avisar'
     ];
     -- turno_perfil_acepta y turno_perfil_operable ESTABAN AQUÍ, con el motivo
     -- «viven dentro de una política RLS». Comprobado contra pg_policies y
