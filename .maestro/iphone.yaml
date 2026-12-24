@@ -8,6 +8,7 @@ appId: com.turno.app
 - extendedWaitUntil: { visible: "Enviar código", timeout: 90000 }
 - takeScreenshot: capturas/01-entrada
 - runFlow: { file: entrar.yaml, env: { QUIEN: "Eli Cliente", LISTO: "Mi turno", FOTO: "02-cliente" } }
+- runFlow: { file: reservar.yaml, env: { FOTO: "06-reservar" } }
 - runFlow: { file: entrar.yaml, env: { QUIEN: "Caro Activa", LISTO: "Mi silla", FOTO: "03-empleado" } }
 - runFlow: { file: entrar.yaml, env: { QUIEN: "Gabo Rentado", LISTO: "Mi silla", FOTO: "04-renta" } }
 - runFlow: { file: entrar.yaml, env: { QUIEN: "Ana Admin", LISTO: "Mi local", FOTO: "05-administrador" } }

@@ -57,10 +57,12 @@ jobs:
           curl -fsSL https://get.maestro.mobile.dev | bash
           export PATH="$PATH:$HOME/.maestro/bin" MAESTRO_CLI_NO_ANALYTICS=1 MAESTRO_DRIVER_STARTUP_TIMEOUT=180000
           mkdir -p capturas
-          maestro --device "$SIM" test .maestro/iphone.yaml
+          fallo=0
+          maestro --device "$SIM" test .maestro/iphone.yaml || fallo=1
           # Otra vez con la letra muy grande, que es donde se rompen las pantallas.
           xcrun simctl ui "$SIM" content_size accessibility-large
-          maestro --device "$SIM" test .maestro/letra-grande.yaml
+          maestro --device "$SIM" test .maestro/letra-grande.yaml || fallo=1
+          exit $fallo
 
       - name: Cómo quedó la pantalla
         if: always()
