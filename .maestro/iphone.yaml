@@ -1,0 +1,13 @@
+# Recorre la app en un iPhone simulado y deja capturas. Solo mira: no pide
+# turnos ni cambia nada, porque la base es la de verdad.
+appId: com.turno.app
+---
+- launchApp:
+    clearState: true
+    permissions: { notifications: deny }
+- extendedWaitUntil: { visible: "Enviar código", timeout: 90000 }
+- takeScreenshot: capturas/01-entrada
+- runFlow: { file: entrar.yaml, env: { QUIEN: "Eli Cliente", LISTO: "Mi turno", FOTO: "02-cliente" } }
+- runFlow: { file: entrar.yaml, env: { QUIEN: "Caro Activa", LISTO: "Mi silla", FOTO: "03-empleado" } }
+- runFlow: { file: entrar.yaml, env: { QUIEN: "Gabo Rentado", LISTO: "Mi silla", FOTO: "04-renta" } }
+- runFlow: { file: entrar.yaml, env: { QUIEN: "Ana Admin", LISTO: "Mi local", FOTO: "05-administrador" } }

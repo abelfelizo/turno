@@ -1,0 +1,13 @@
+appId: com.turno.app
+---
+- launchApp: { clearState: true, permissions: { notifications: deny } }
+- extendedWaitUntil: { visible: "Entrar como un perfil de prueba", timeout: 60000 }
+- tapOn: "Entrar como un perfil de prueba"
+- scrollUntilVisible: { element: ".*${QUIEN}.*", direction: DOWN, timeout: 30000 }
+- tapOn: ".*${QUIEN}.*"
+- extendedWaitUntil: { visible: ".*${LISTO}.*", timeout: 45000 }
+- waitForAnimationToEnd: { timeout: 5000 }
+- takeScreenshot: capturas/${FOTO}
+- tapOn: ".*Ajustes.*"
+- waitForAnimationToEnd: { timeout: 5000 }
+- takeScreenshot: capturas/${FOTO}-ajustes
