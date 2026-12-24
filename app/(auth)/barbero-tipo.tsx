@@ -15,8 +15,8 @@ export default function BarberoTipo() {
   }
 
   return (
-    <OnbScreen paso="Tu trabajo · 1 de 4" titulo="¿A qué te dedicas?"
-      subtitulo="Elige el tipo de servicio que ofreces.">
+    <OnbScreen paso="Tu trabajo" avance={0.25} titulo="¿A qué te dedicas?"
+      subtitulo="Elige lo que más haces. Los servicios los pones después.">
       {OFICIOS.map(o => (
         <Opcion key={o.id} label={o.nombre} desc={o.desc}
           seleccionado={tipo === o.id} onPress={() => setTipo(o.id)} />

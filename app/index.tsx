@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useRouter } from 'expo-router'
 import { View, ActivityIndicator } from 'react-native'
 import { getAuthSession } from '../lib/auth'
-import { getMiUsuario, getMisMembresias, getMiPerfil } from '../lib/db'
+import { getMiUsuario, getMisPuestos } from '../lib/db'
 import { guardarSesion, limpiarSesion, getSesion } from '../lib/storage'
 import { registrarPush } from '../lib/notificaciones'
 import { NoCargo } from '../components/ui'
@@ -27,7 +27,15 @@ export default function Index() {
       if (!usuario) { router.replace('/(auth)/welcome'); return }
 
       // 3) Resolver rol/negocio desde membresías
-      const membresias = await getMisMembresias(usuario.id)
+      // Un local cerrado no cuenta: su panel seguía abriéndose como si nada, con
+      // un código que ya no deja entrar a nadie.
+      const todos = await getMisPuestos(usuario.id)
+      const membresias = todos.filter(x => x.abierto)
+      if (todos.length > 0 && membresias.length === 0) {
+        await limpiarSesion()
+        router.replace({ pathname: '/(auth)/welcome', params: { cerrado: todos[0].negocio } } as any)
+        return
+      }
       if (membresias.length === 0) {
         // Registrado pero sin negocio: continuar onboarding
         await limpiarSesion()
@@ -37,16 +45,19 @@ export default function Index() {
       // Se respeta el panel que el usuario eligió con <CambiarRol />; si no hay
       // ninguno guardado, se prefiere el de dueño.
       const previa = await getSesion()
-      const m = membresias.find((x: any) => x.negocio_id === previa?.negocio_id)
-        ?? membresias.find((x: any) => x.rol === 'dueno') ?? membresias[0]
+      const m = membresias.find(x => x.negocio_id === previa?.negocio_id && x.rol === previa?.rol)
+        ?? membresias.find(x => x.negocio_id === previa?.negocio_id)
+        ?? membresias.find(x => x.rol === 'dueno')
+        // Antes la espera que el sitio donde sí puede entrar: una solicitud
+        // pendiente no puede dejarle fuera de la barbería donde es cliente.
+        ?? membresias.find(x => x.dentro) ?? membresias[0]
       const rol = m.rol as RolUsuario
       let perfil_id: string | undefined
       if (rol !== 'cliente') {
-        const perfil = await getMiPerfil(usuario.id, m.negocio_id)
-        perfil_id = perfil?.id
-        // Barbero aún no aprobado por el dueño → pantalla de espera
-        if ((rol === 'empleado' || rol === 'barbero_renta') && perfil && !perfil.aprobado) {
-          router.replace('/(auth)/barbero-pendiente'); return
+        perfil_id = m.perfil?.id
+        // Barbero que todavía no está dentro → esperando, invitado o rechazado.
+        if (rol !== 'dueno' && !m.dentro) {
+          router.replace(`/(auth)/barbero-pendiente?negocio=${m.negocio_id}` as any); return
         }
       }
       // Panel: se conserva el elegido si sigue siendo posible. Un dueño que

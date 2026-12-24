@@ -322,6 +322,30 @@ export async function getMisMembresias(usuario_id: string) {
   return data || []
 }
 
+/**
+ * Dónde está cada quien, para el arranque: sus membresías con el local y con su
+ * silla. `dentro` es que ya puede trabajar (o es cliente); un perfil inactivo
+ * es alguien que se fue o a quien no aceptaron, no alguien aprobado.
+ */
+export async function getMisPuestos(usuario_id: string) {
+  const [mems, perfs] = await Promise.all([
+    supabase.from(T('membresias')).select('rol, negocio_id, turno_negocios(nombre, activo)').eq('usuario_id', usuario_id).eq('activo', true),
+    supabase.from(T('perfiles')).select('id, negocio_id, aprobado, activo, pendiente_de').eq('usuario_id', usuario_id),
+  ])
+  if (mems.error) throw mems.error
+  if (perfs.error) throw perfs.error
+  return ((mems.data ?? []) as any[]).map(m => {
+    const p = ((perfs.data ?? []) as any[]).find(x => x.negocio_id === m.negocio_id) ?? null
+    return {
+      rol: m.rol as string, negocio_id: m.negocio_id as string,
+      negocio: (m.turno_negocios?.nombre ?? 'tu local') as string,
+      abierto: m.turno_negocios?.activo !== false,
+      perfil: p as null | { id: string; aprobado: boolean; activo: boolean; pendiente_de: string | null },
+      dentro: m.rol === 'cliente' || m.rol === 'dueno' || (!!p && p.aprobado && p.activo),
+    }
+  })
+}
+
 export type OpcionPanel = {
   panel: 'cliente' | 'barberia' | 'silla'
   rol: string

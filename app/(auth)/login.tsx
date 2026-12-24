@@ -1,12 +1,20 @@
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, ActivityIndicator, Alert, ScrollView } from 'react-native'
 import { StatusBar } from 'expo-status-bar'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'expo-router'
+import { sinConexion } from '../../lib/onboarding'
 import { enviarCodigo, verificarCodigo } from '../../lib/auth'
 import { ENCENDIDA as PUERTA_PRUEBAS } from '../../lib/pruebas'
 import { COLORS, FONTS, SOBRE, BOTON_CLARO, RADIO } from '../../constants'
 import { Display, VersionBundle } from '../../components/ui'
 import { TurnoLogo } from '../../components/TurnoLogo'
+
+/** El correo contesta en inglés y para programadores. */
+function mensajeDeCorreo(e: any): string {
+  if (sinConexion(e)) return 'No hay conexión. Revisa tu internet e inténtalo otra vez.'
+  if (e?.status === 429 || /rate|seconds/i.test(e?.message ?? '')) return 'Pediste varios códigos seguidos. Espera un minuto y vuelve a intentarlo.'
+  return 'No pudimos enviarlo. Revisa que el correo esté bien escrito e inténtalo otra vez.'
+}
 
 export default function Login() {
   const router = useRouter()
@@ -15,11 +23,19 @@ export default function Login() {
   const [codigo, setCodigo] = useState('')
   const [cargando, setCargando] = useState(false)
 
+  // El servidor no manda dos códigos en menos de un minuto: se dice cuánto falta.
+  const [espera, setEspera] = useState(0)
+  useEffect(() => {
+    if (espera <= 0) return
+    const t = setTimeout(() => setEspera(n => n - 1), 1000)
+    return () => clearTimeout(t)
+  }, [espera])
+
   async function pedirCodigo() {
     if (!/^\S+@\S+\.\S+$/.test(email.trim())) { Alert.alert('Email inválido', 'Escribe un correo válido.'); return }
     setCargando(true)
-    try { await enviarCodigo(email); setPaso('codigo') }
-    catch (e: any) { Alert.alert('No se pudo enviar el código', e.message ?? 'Intenta de nuevo.') }
+    try { await enviarCodigo(email); setCodigo(''); setPaso('codigo'); setEspera(60); if (paso === 'codigo') Alert.alert('Código enviado', `Mira el correo ${email.trim()}. Usa el más nuevo: el anterior ya no sirve.`) }
+    catch (e: any) { Alert.alert('No se pudo enviar el código', mensajeDeCorreo(e)) }
     finally { setCargando(false) }
   }
   async function confirmar() {
@@ -28,7 +44,11 @@ export default function Login() {
     if (codigo.trim().length < 6) { Alert.alert('Código incompleto', 'Escribe el código completo que te enviamos.'); return }
     setCargando(true)
     try { await verificarCodigo(email, codigo); router.replace('/') }
-    catch (e: any) { Alert.alert('Código incorrecto', 'Revisa el código o pide uno nuevo: caducan en unos minutos.') }
+    catch (e: any) {
+      if (sinConexion(e)) { Alert.alert('Sin conexión', 'Revisa tu internet e inténtalo otra vez.'); return }
+      setCodigo('')
+      Alert.alert('Código incorrecto', 'Revisa el código o pide uno nuevo: caducan en unos minutos.')
+    }
     finally { setCargando(false) }
   }
 
@@ -71,14 +91,14 @@ export default function Login() {
       ) : (
         <>
           <Text style={s.sub}>Ingresa el código que enviamos a {email}</Text>
-          <TextInput style={[s.input, s.code]} placeholder="––––––" placeholderTextColor={SOBRE.tinta.t3} keyboardAppearance="dark" selectionColor={SOBRE.tinta.t1}
+          <TextInput style={[s.input, s.code]} accessibilityLabel="Código" autoComplete="one-time-code" textContentType="oneTimeCode" autoFocus placeholder="––––––" placeholderTextColor={SOBRE.tinta.t3} keyboardAppearance="dark" selectionColor={SOBRE.tinta.t1}
             keyboardType="number-pad" maxLength={10} value={codigo}
             onChangeText={t => setCodigo(t.replace(/\D/g, ''))} editable={!cargando} />
           <TouchableOpacity style={s.btn} onPress={confirmar} disabled={cargando}>
             {cargando ? <ActivityIndicator color={BOTON_CLARO.texto} /> : <Text style={s.btnT}>Confirmar</Text>}
           </TouchableOpacity>
-          <TouchableOpacity onPress={() => setPaso('email')} disabled={cargando}><Text style={s.link}>Cambiar correo</Text></TouchableOpacity>
-          <TouchableOpacity onPress={pedirCodigo} disabled={cargando}><Text style={s.link}>Enviarme otro código</Text></TouchableOpacity>
+          <TouchableOpacity onPress={() => { setPaso('email'); setCodigo(''); setEspera(0) }} disabled={cargando}><Text style={s.link}>Cambiar correo</Text></TouchableOpacity>
+          <TouchableOpacity onPress={pedirCodigo} disabled={cargando || espera > 0}><Text style={s.link}>{espera > 0 ? `Enviarme otro código en ${espera} s` : 'Enviarme otro código'}</Text></TouchableOpacity>
           <Text style={s.legal}>Si no llega, mira en la carpeta de spam.</Text>
         </>
       )}

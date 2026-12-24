@@ -1,6 +1,6 @@
 import { BackHandler, View, Text, ScrollView, StyleSheet, ActivityIndicator, TouchableOpacity, Switch, TextInput, Alert } from 'react-native'
 import { useEffect, useState, useCallback } from 'react'
-import { useRouter } from 'expo-router'
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
 import { getSesion, guardarSesion, limpiarSesion } from '../../../lib/storage'
 import { guardarReglasBarbero, getSuscripcionDe, type SuscripcionDe, getConfiguracion, getNegocioById, getMiUsuario, getMiPerfil, getServiciosPerfil, actualizarEstadoPerfil, actualizarPerfil, actualizarIdentidadBarbero, crearServicio, actualizarServicio, getHorariosPerfil, guardarHorario, getMisMembresias, dejarLocal, eliminarCuenta, getBarberoNegocios, unirseProfesional } from '../../../lib/db'
@@ -97,6 +97,12 @@ export default function Config() {
   const [premio, setPremio] = useState('')
   // null = el menú. Cualquier otro valor = esa sección abierta.
   const [seccion, setSeccion] = useState<string | null>(null)
+  // «Te faltan los servicios», en Mi silla, abre directamente esa sección.
+  const { abrir } = useLocalSearchParams<{ abrir?: string }>()
+  useFocusEffect(useCallback(() => {
+    if (!abrir) return
+    setSeccion(abrir); router.setParams({ abrir: undefined } as any)
+  }, [abrir, router]))
 
   async function guardarPremio() {
     if (!sesion?.perfil_id) return
@@ -332,7 +338,7 @@ export default function Config() {
     } catch (e: any) { Alert.alert('Error', e.message) } finally { setBusy(false) }
   }
   function salir() {
-    Alert.alert('Cerrar sesión', '¿Seguro que quieres salir? Necesitarás un código nuevo para volver a entrar.', [
+    Alert.alert('Cerrar sesión', '¿Seguro que quieres salir? Para volver a entrar te mandamos un código a tu correo.', [
       { text: 'Cancelar', style: 'cancel' },
       { text: 'Cerrar sesión', style: 'destructive', onPress: async () => {
         await cerrarSesion(); await limpiarSesion(); router.replace('/(auth)/login')
@@ -361,8 +367,8 @@ export default function Config() {
       const nuevo: any = await unirseProfesional({ codigo: lcCodigo.trim(), tipo_servicio: perfil.tipo_servicio, rol: 'empleado', nombre: usuario.nombre, telefono: usuario.telefono })
       setLocalModal(false); setLcCodigo('')
       Alert.alert(
-        nuevo?.aprobado ? 'Ya estás dentro' : 'Solicitud enviada',
-        nuevo?.aprobado
+        nuevo?.aprobado && nuevo?.activo ? 'Ya estás dentro' : 'Solicitud enviada',
+        nuevo?.aprobado && nuevo?.activo
           ? 'Ese local ya te había invitado, así que con tu solicitud quedas dentro. Lo tienes en "Mis locales".'
           : 'El administrador del local debe aceptarte. Aparecerá en "Mis locales" cuando lo haga.')
       cargar()

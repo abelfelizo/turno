@@ -66,6 +66,7 @@ export default function MiSilla() {
   const [bloqueos, setBloqueos] = useState<any[]>([])
   const [estado, setEstado] = useState<any>(null)
   const [servicios, setServicios] = useState<any[]>([])
+  const [sinServicios, setSinServicios] = useState(false)
   const [captaSolo, setCaptaSolo] = useState(true)
   const [suscripcion, setSuscripcion] = useState<any>(null)
   const [jornada, setJornada] = useState<any>(null)
@@ -99,7 +100,7 @@ export default function MiSilla() {
         getCitasFecha(ss.perfil_id, hoy),
         getEstadoBarbero(ss.perfil_id).catch(() => null),
         getBloqueosFecha(ss.perfil_id, hoy).catch(() => []),
-        getServiciosPerfil(ss.perfil_id).catch(() => []),
+        getServiciosPerfil(ss.perfil_id).catch(() => null),
         getNegocioById(ss.negocio_id).catch(() => null),
         getMiUsuario().catch(() => null),
         // Devuelve false si falla: en la duda no se ofrece llamar ni sentar,
@@ -110,7 +111,7 @@ export default function MiSilla() {
         getJornadaAhora(ss.perfil_id).catch(() => null),
       ])
       setCola(q as any[]); setCitas(c as any[]); setEstado(est); setBloqueos(bl as any[])
-      setServicios(sv as any[]); setNegocio(neg); setUsuario(u); setCaptaSolo(capta as boolean)
+      setServicios((sv ?? []) as any[]); setSinServicios(sv?.length === 0); setNegocio(neg); setUsuario(u); setCaptaSolo(capta as boolean)
       setSuscripcion(sus); setJornada(jo); setEnJornada(!!viva)
       setDesconectado(false); setMedidoEn(Date.now())
       // Aparte y sin esperar: solo decide si la cabecera es conmutador.
@@ -400,6 +401,21 @@ export default function MiSilla() {
           mas={llamado && !desconectado ? { texto: `Más de ${primerNombre(llamado)}`, onPress: () => setHoja({ tipo: 'persona', item: llamado }) } : undefined}
         />
 
+        {/* Sin servicios nadie puede pedirle turno, y la tarjeta dice «libre»
+            igual: sin esto espera clientes que no pueden llegar. */}
+        {sinServicios && (
+          <TouchableOpacity style={s.falta} disabled={sesion?.rol === 'empleado'} accessibilityRole="button"
+            onPress={() => router.push('/(app)/barbero/config?abrir=servicios' as any)}>
+            <View style={{ flex: 1 }}>
+              <Text style={s.faltaT}>Te faltan los servicios</Text>
+              <Text style={s.faltaD}>{sesion?.rol === 'empleado'
+                ? 'Nadie puede pedirte turno todavía. Los pone quien administra el local: avísale.'
+                : 'Hasta que pongas al menos uno, nadie puede pedirte turno.'}</Text>
+            </View>
+            {sesion?.rol !== 'empleado' && <Ionicons name="chevron-forward" size={18} color={COLORS.ink} />}
+          </TouchableOpacity>
+        )}
+
         {enFila.length > 0 && (
           <>
             <Seccion titulo={'La fila'} />
@@ -517,6 +533,9 @@ function Fila({ pos, q, ahoraMs, onMas }: { pos?: number; q: any; ahoraMs: numbe
 }
 
 const s = StyleSheet.create({
+  falta: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: COLORS.surface, borderWidth: 1, borderColor: COLORS.warning, borderRadius: RADIO.tarjeta, padding: 16, marginTop: 16 },
+  faltaT: { fontFamily: FONTS.bold, fontSize: 17, color: COLORS.ink },
+  faltaD: { fontFamily: FONTS.regular, fontSize: 15, lineHeight: 20, color: COLORS.textMid, marginTop: 3 },
   container: { flex: 1, backgroundColor: 'transparent' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: 'transparent' },
   sec: { marginTop: 18, marginBottom: 10 },

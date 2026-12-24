@@ -46,13 +46,13 @@ export default function BarberoDonde() {
   }
 
   return (
-    <OnbScreen paso="Tu trabajo · 2 de 4" titulo="¿Dónde trabajas?"
-      subtitulo="Mandas tú en tus precios y tus horarios en los dos casos. Esto solo decide si te unes a un local que ya está en Turno o si montas el tuyo.">
+    <OnbScreen paso="Tu trabajo" avance={0.5} titulo="¿Dónde trabajas?"
+      subtitulo="Te unes a un local que ya está en Turno, o montas tu propio espacio.">
       <Opcion label="En una barbería que usa Turno"
-        desc="Te piden el código del local. El administrador tiene que aceptarte: entrar a un local lo firman los dos."
+        desc="Necesitas el código del local, y que el administrador te acepte."
         seleccionado={donde === 'local'} onPress={() => setDonde('local')} />
       <Opcion label="Por mi cuenta"
-        desc="Alquilas un sillón, trabajas a domicilio o tienes tu propio espacio. Te montamos tu código, tu fila y tu agenda."
+        desc="Alquilas un sillón, trabajas a domicilio o tienes tu propio espacio. Tienes tu propio código, tu fila y tu agenda, y tus precios los pones tú."
         seleccionado={donde === 'solo'} onPress={() => setDonde('solo')} />
       <BotonPrimario texto="Continuar" onPress={continuar} disabled={!donde} />
     </OnbScreen>

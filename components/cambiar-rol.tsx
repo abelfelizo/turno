@@ -54,7 +54,7 @@ export default function CambiarRol() {
       perfil_id: o.panel === 'cliente' ? undefined : o.perfil_id,
     })
     if (o.panel === 'silla' && o.perfil_id && !o.aprobado) {
-      router.replace('/(auth)/barbero-pendiente'); return
+      router.replace(`/(auth)/barbero-pendiente?negocio=${o.negocio_id}` as any); return
     }
     router.replace(INICIO_DE_PANEL[o.panel] as any)
   }

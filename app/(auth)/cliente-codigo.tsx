@@ -1,10 +1,16 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'expo-router'
-import { Alert, View, Text, TouchableOpacity, StyleSheet } from 'react-native'
-import { OnbScreen, Campo, BotonPrimario } from '../../components/onb'
-import { borrador, resetBorrador } from '../../lib/onboarding'
-import { unirseCliente, getBarberoPorCodigo, getBarberoNegocios, registrarUsuario, seguirBarberoEnNegocio } from '../../lib/db'
-import { COLORS, FONTS, SOBRE, RADIO } from '../../constants'
+import { Share } from 'react-native'
+import { OnbScreen, Campo, BotonPrimario, Enlace, Opcion, Panel } from '../../components/onb'
+import { borrador, resetBorrador, cerrarPaso, mensajeDeAlta, sinConexion, telefonoValido, ERROR_TELEFONO } from '../../lib/onboarding'
+import { unirseCliente, getBarberoPorCodigo, getBarberoNegocios, getNegocioPorCodigo, registrarUsuario, seguirBarberoEnNegocio, getMiUsuario } from '../../lib/db'
+
+/**
+ * EL CLIENTE. Primero el código, y se le dice a dónde entra; después sus datos.
+ * Pedirlo todo junto le hacía escribir nombre y teléfono para enterarse al
+ * final de que el código estaba mal.
+ */
+type Destino = { negocio_id?: string; nombre: string; barbero?: string }
 
 export default function ClienteCodigo() {
   const router = useRouter()
@@ -12,91 +18,101 @@ export default function ClienteCodigo() {
   const [nombre, setNombre] = useState('')
   const [telefono, setTelefono] = useState('')
   const [cargando, setCargando] = useState(false)
+  const [error, setError] = useState<{ campo: 'codigo' | 'nombre' | 'telefono' | 'todo'; t: string } | null>(null)
+  const [destino, setDestino] = useState<Destino | null>(null)
   // Si el código es de un barbero que trabaja en varios locales, hay que elegir.
-  const [barbero, setBarbero] = useState<any>(null)
-  const [opciones, setOpciones] = useState<any[]>([])
+  const [opciones, setOpciones] = useState<{ barbero: string; locales: any[] } | null>(null)
+  const [sinCodigo, setSinCodigo] = useState(false)
 
-  function faltanDatos() {
-    if (!codigo.trim() || !nombre.trim() || !telefono.trim()) {
-      Alert.alert('Faltan datos', 'Completa todos los campos.'); return true
-    }
-    return false
-  }
+  // Quien ya tuvo cuenta no vuelve a escribir lo que ya sabemos.
+  useEffect(() => {
+    getMiUsuario().then((u: any) => {
+      if (!u) return
+      setNombre(v => v || (u.nombre ?? '')); setTelefono(v => v || (u.telefono ?? ''))
+    }).catch(() => {})
+  }, [])
 
-  /** Alta por código de BARBERO: registra al cliente y lo suma al local elegido. */
-  async function entrarConBarbero(n: any) {
-    setCargando(true)
+  async function buscar() {
+    setCargando(true); setError(null)
     try {
-      await registrarUsuario(nombre.trim(), telefono.trim(), 'cliente')
-      await seguirBarberoEnNegocio(n.negocio_id)
-      resetBorrador()
-      borrador.negocioId = n.negocio_id
-      router.push('/(auth)/cliente-prefs')
+      // El mismo campo acepta código de local o de barbero: el cliente casi
+      // siempre llega por su barbero, no por el nombre del negocio.
+      const b: any = await getBarberoPorCodigo(codigo).catch(e => { if (sinConexion(e)) throw e; return null })
+      if (!b) { setDestino({ nombre: (await getNegocioPorCodigo(codigo)).nombre }); return }
+      const locales = await getBarberoNegocios(b.id)
+      const quien = b.nombre ?? 'tu barbero'
+      if (locales.length === 0) setError({ campo: 'codigo', t: `${quien} todavía no atiende en ninguna barbería. Pídele el código de su local.` })
+      else if (locales.length === 1) setDestino({ negocio_id: locales[0].negocio_id, nombre: locales[0].nombre, barbero: quien })
+      else setOpciones({ barbero: quien, locales })
     } catch (e: any) {
-      Alert.alert('No se pudo entrar', e.message ?? 'Intenta de nuevo.')
+      setError({ campo: 'codigo', t: mensajeDeAlta(e) })
     } finally { setCargando(false) }
   }
 
   async function entrar() {
-    if (faltanDatos()) return
-    setCargando(true)
+    if (!destino) return
+    if (nombre.trim().length < 2) { setError({ campo: 'nombre', t: 'Escribe tu nombre: así te llaman cuando te toca.' }); return }
+    if (!telefonoValido(telefono)) { setError({ campo: 'telefono', t: ERROR_TELEFONO }); return }
+    setCargando(true); setError(null)
     try {
-      // El mismo campo acepta código de local o de barbero: el cliente casi
-      // siempre llega por su barbero, no por el nombre del negocio.
-      const b = await getBarberoPorCodigo(codigo.trim()).catch(() => null)
-      if (b) {
-        const negs = await getBarberoNegocios(b.id).catch(() => [])
-        if (negs.length === 0) {
-          Alert.alert('Barbero sin local', `${b.nombre ?? 'Ese barbero'} todavía no atiende en ninguna barbería. Pídele el código de su local.`)
-          return
-        }
-        if (negs.length === 1) { setCargando(false); return entrarConBarbero(negs[0]) }
-        setBarbero(b); setOpciones(negs)   // trabaja en varios → que elija
-        return
+      let id = destino.negocio_id
+      if (id) {
+        await registrarUsuario(nombre.trim(), telefono.trim(), 'cliente')
+        await seguirBarberoEnNegocio(id)
+      } else {
+        id = (await unirseCliente({ codigo, nombre: nombre.trim(), telefono: telefono.trim() }) as any).id
       }
-      // Si no es de barbero, se trata como código de local.
-      const neg = await unirseCliente({ codigo: codigo.trim(), nombre: nombre.trim(), telefono: telefono.trim() })
       resetBorrador()
-      borrador.negocioId = neg.id
-      router.push('/(auth)/cliente-prefs')
+      borrador.negocioId = id
+      cerrarPaso(router, '/(auth)/cliente-prefs')
     } catch (e: any) {
-      Alert.alert('Código inválido', e.message ?? 'Revisa el código de tu barbería o de tu barbero.')
+      setError({ campo: 'todo', t: mensajeDeAlta(e) })
     } finally { setCargando(false) }
   }
 
-  if (opciones.length > 0) {
-    return (
-      <OnbScreen paso="Cliente · 1 de 2" titulo={`¿Dónde ves a ${barbero?.nombre ?? 'tu barbero'}?`}
-        subtitulo="Trabaja en más de un local. Elige en cuál lo visitas.">
-        {opciones.map((n: any) => (
-          <TouchableOpacity key={n.negocio_id} style={s.opcion} onPress={() => entrarConBarbero(n)} disabled={cargando}>
-            <View style={{ flex: 1 }}>
-              <Text style={s.opcionT}>{n.nombre}</Text>
-              <Text style={s.opcionD}>Entrar aquí</Text>
-            </View>
-          </TouchableOpacity>
-        ))}
-        <TouchableOpacity onPress={() => { setOpciones([]); setBarbero(null) }}>
-          <Text style={s.volver}>Usar otro código</Text>
-        </TouchableOpacity>
-      </OnbScreen>
-    )
-  }
+  const de = (c: string) => (error?.campo === c ? error.t : null)
+
+  if (sinCodigo) return (
+    <OnbScreen sinVolver titulo="Pide el código a tu barbero" paso="Cliente"
+      subtitulo="Cada barbería tiene el suyo, y lo da quien te atiende. Con él ves su fila, pides turno y reservas.">
+      <BotonPrimario texto="Pedírselo por mensaje" onPress={() => {
+        Share.share({ message: '¿Me pasas el código de tu barbería en Turno? Es para pedir turno desde la app. Si todavía no la usas, descárgala y crea el tuyo.' }).catch(() => {})
+      }} />
+      <Enlace texto="Ya tengo el código" onPress={() => setSinCodigo(false)} />
+    </OnbScreen>
+  )
+
+  if (opciones && !destino) return (
+    <OnbScreen sinVolver paso="Cliente" avance={0.4} titulo={`¿Dónde ves a ${opciones.barbero}?`}
+      subtitulo="Trabaja en más de un local. Elige en cuál lo visitas.">
+      {opciones.locales.map((n: any) => (
+        <Opcion key={n.negocio_id} label={n.nombre}
+          onPress={() => setDestino({ negocio_id: n.negocio_id, nombre: n.nombre, barbero: opciones.barbero })} />
+      ))}
+      <Enlace texto="Usar otro código" onPress={() => setOpciones(null)} />
+    </OnbScreen>
+  )
+
+  if (destino) return (
+    <OnbScreen sinVolver paso="Cliente" avance={0.66} titulo="Tus datos"
+      subtitulo="Para que sepan a quién llamar cuando te toque.">
+      <Panel kicker={destino.barbero ? `Entras con ${destino.barbero} a` : 'Entras a'} titulo={destino.nombre} />
+      <Campo label="Tu nombre" placeholder="Nombre y apellido" autoComplete="name" textContentType="name" maxLength={60}
+        value={nombre} onChangeText={t => { setNombre(t); setError(null) }} error={de('nombre')} />
+      <Campo label="Tu teléfono" placeholder="809 555 1234" keyboardType="phone-pad" autoComplete="tel" textContentType="telephoneNumber" maxLength={20}
+        value={telefono} onChangeText={t => { setTelefono(t); setError(null) }} error={de('telefono') ?? de('todo')} />
+      <BotonPrimario texto="Entrar" onPress={entrar} cargando={cargando} />
+      <Enlace texto="Usar otro código" onPress={() => { setDestino(null); setOpciones(null); setError(null) }} disabled={cargando} />
+    </OnbScreen>
+  )
 
   return (
-    <OnbScreen paso="Cliente · 1 de 2" titulo="Entra a tu barbería"
-      subtitulo="Usa el código de la barbería o el de tu barbero — con cualquiera de los dos entras.">
-      <Campo label="Código" placeholder="BUE-87OA o ABE-LT5X" autoCapitalize="characters" maxLength={9} value={codigo} onChangeText={setCodigo} />
-      <Campo label="Tu nombre" placeholder="Tu nombre" value={nombre} onChangeText={setNombre} />
-      <Campo label="Tu teléfono" placeholder="+1 809 000 0000" keyboardType="phone-pad" value={telefono} onChangeText={setTelefono} />
-      <BotonPrimario texto="Continuar" onPress={entrar} cargando={cargando} />
+    <OnbScreen paso="Cliente" avance={0.33} titulo="Entra a tu barbería"
+      subtitulo="Escribe el código de la barbería o el de tu barbero. Sirve cualquiera de los dos.">
+      <Campo label="Código" placeholder="ABC-1234" autoCapitalize="characters" autoCorrect={false} maxLength={16}
+        value={codigo} onChangeText={t => { setCodigo(t); setError(null) }} error={de('codigo')} />
+      <BotonPrimario texto="Buscar" onPress={buscar} cargando={cargando} disabled={codigo.replace(/[^A-Za-z0-9]/g, '').length < 4} />
+      <Enlace texto="No tengo código" onPress={() => setSinCodigo(true)} />
     </OnbScreen>
   )
 }
-
-const s = StyleSheet.create({
-  opcion: { flexDirection: 'row', alignItems: 'center', backgroundColor: SOBRE.tinta.elevado, borderWidth: 1, borderColor: SOBRE.tinta.borde, borderRadius: RADIO.tarjeta, padding: 18, marginBottom: 12 },
-  opcionT: { fontFamily: FONTS.semibold, fontSize: 16, color: SOBRE.tinta.t1 },
-  opcionD: { fontFamily: FONTS.regular, fontSize: 13, color: SOBRE.tinta.t2, marginTop: 2 },
-  volver: { fontFamily: FONTS.semibold, fontSize: 15, color: SOBRE.tinta.t2, textAlign: 'center', marginTop: 8 },
-})

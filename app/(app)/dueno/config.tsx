@@ -151,7 +151,7 @@ export default function Config() {
     await updateConfiguracion(negocioId, { [campo]: v }).catch(() => cargar())
   }
   function salir() {
-    Alert.alert('Cerrar sesión', '¿Seguro que quieres salir? Necesitarás un código nuevo para volver a entrar.', [
+    Alert.alert('Cerrar sesión', '¿Seguro que quieres salir? Para volver a entrar te mandamos un código a tu correo.', [
       { text: 'Cancelar', style: 'cancel' },
       { text: 'Cerrar sesión', style: 'destructive', onPress: async () => {
         await cerrarSesion(); await limpiarSesion(); router.replace('/(auth)/login')

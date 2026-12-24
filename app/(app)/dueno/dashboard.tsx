@@ -297,7 +297,7 @@ export default function MiLocal() {
         {/* LAS SILLAS. La del dueño va marcada «tú» y lleva a su panel: es la
             única puerta a su silla, en vez de dos filas sueltas que no decían
             cómo estaba. */}
-        <Rotulo>{conEmpleados ? 'Las sillas' : 'Quienes rentan'}{sillas.length ? ` · ${sillas.length}` : ''}</Rotulo>
+        <Rotulo>{sillas.length === 1 && sillas[0].tu ? 'Tu silla' : `${conEmpleados ? 'Las sillas' : 'Quienes rentan'}${sillas.length ? ` · ${sillas.length}` : ''}`}</Rotulo>
         {sillas.length === 0 && (
           <Text style={s.vacio}>Todavía no trabaja nadie aquí. Invita a alguien desde Equipo.</Text>
         )}
@@ -311,6 +311,7 @@ export default function MiLocal() {
               <Text style={s.meta} numberOfLines={1}>
                 {x.p.suspendido ? ['Suspendido', x.esperan ? `${x.esperan} ${x.esperan === 1 ? 'espera' : 'esperan'}: pásalos a otra silla` : null].filter(Boolean).join(' · ')
                   : !x.alDia ? 'No está al día · no aparece en la app'
+                  : !(x.p.turno_servicios ?? []).some((v: any) => v.activo) ? 'Sin servicios: nadie puede pedirle turno'
                   : [estadoTexto(x.e, x.llamado), x.libreA, x.cerrada ? 'fila cerrada' : null,
                      x.esperan ? `${x.esperan} ${x.esperan === 1 ? 'espera' : 'esperan'}` : null].filter(Boolean).join(' · ')}
               </Text>
