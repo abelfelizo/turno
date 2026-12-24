@@ -404,6 +404,18 @@ begin
     if sqlerrm like '%esperando aquí%' then ok:=ok+1; else fallos:=fallos||E'\n  x '||c||' - '||sqlerrm; end if;
   end;
 
+  n:=n+1; c:='132 · llamado y con el plazo vencido: caduca el ausente, no quien está';
+  begin
+    select id into q_a from turno_cola where negocio_id = v_neg and id <> q and estado = 'en_fila' limit 1;
+    update turno_cola set estado = 'llamado', expira_at = now() - interval '1 min' where id in (q, q_a);
+    update turno_cola set llego_at = now() where id = q;
+    perform turno_expirar_llamados();
+    select string_agg(estado, ',' order by (id = q) desc) into v_txt from turno_cola where id in (q, q_a);
+    raise exception 'dio %', v_txt;
+  exception when others then
+    if sqlerrm = 'dio llamado,expirado' then ok:=ok+1; else fallos:=fallos||E'\n  x '||c||' - '||sqlerrm; end if;
+  end;
+
   raise exception E'\n=== SIN CITA · FILA · RELOJ · % / % casos OK% ===%',
     ok, n,
     case when omitidos = 0 then '' else ' · '||omitidos||' sin evaluar' end,

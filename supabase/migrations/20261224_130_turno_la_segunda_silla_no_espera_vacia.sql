@@ -2,6 +2,7 @@
 -- 130 · LA SEGUNDA SILLA NO ESPERA VACÍA
 -- ═══════════════════════════════════════════════════════════════════════════
 --
+-- APLICADA el 24 dic y comprobada en producción con las cuentas de prueba.
 -- Decidido por el dueño del producto el 24 dic. Doble servicio: mientras el
 -- barbero corta a quien después va con la manicurista, ella SÍ puede atender a
 -- alguien sin cita, si termina antes de que acabe el primer servicio. La 118 se

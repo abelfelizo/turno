@@ -171,7 +171,7 @@ function Ficha() {
         { text: 'Ahora no' },
         { text: 'Reanudar', onPress: async () => {
           setSuspBusy(true)
-          try { await suspenderBarbero(perfil, false); await cargar() }
+          try { await suspenderBarbero(perfil, false); if (perfilRow?.usuario_id) enviarPush(perfilRow.usuario_id, 'Ya puedes atender', 'La barbería te reactivó.', { tipo: 'agenda' }); await cargar() }
           catch (e: any) { Alert.alert('No se pudo', e.message ?? 'Intenta de nuevo.') }
           finally { setSuspBusy(false) }
         } },

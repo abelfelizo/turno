@@ -105,7 +105,7 @@ export default function Equipo() {
       { text: 'Ahora no', style: 'cancel' },
       { text: 'Reactivar', onPress: async () => {
         setOcupado(p.id)
-        try { await suspenderBarbero(p.id, false); await correr() }
+        try { await suspenderBarbero(p.id, false); if (p.usuario_id) enviarPush(p.usuario_id, 'Ya puedes atender', `${negocio?.nombre ?? 'Tu barbería'} te reactivó.`, { tipo: 'agenda' }); await correr() }
         catch (e: any) { Alert.alert('No se pudo', e.message ?? 'Intenta de nuevo.') }
         finally { setOcupado(null) }
       } },
