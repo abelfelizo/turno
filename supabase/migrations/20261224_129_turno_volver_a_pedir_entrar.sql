@@ -8,7 +8,7 @@
 -- Ahora las dos cosas son una solicitud nueva, que acepta el local.
 -- Y quien administra un local no puede pedir entrar en él como empleado.
 --
--- PENDIENTE DE APLICAR EN PRODUCCIÓN.
+-- Aplicada en producción el 24 de diciembre de 2026.
 CREATE OR REPLACE FUNCTION public.turno_unirse_profesional(p_codigo text, p_tipo_servicio text, p_rol text, p_nombre text, p_telefono text)
  RETURNS turno_perfiles
  LANGUAGE plpgsql
