@@ -1,0 +1,78 @@
+# Prueba de iPhone
+#
+# Compila la app para el simulador de iPhone en un Mac de GitHub, la abre, entra
+# con cuatro perfiles de prueba y guarda capturas. No necesita cuenta de Apple:
+# el simulador no exige firma. Por eso mismo NO sirve para instalarla en un
+# iPhone de verdad, ni prueba avisos ni cámara.
+#
+# Corre cuando cambia algo nativo (o este mismo archivo) en la rama de trabajo,
+# y a mano desde Actions cuando el archivo esté en la rama principal.
+
+name: Prueba de iPhone
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/app-status-2o0mdy]
+    paths: ['.github/workflows/iphone.yml', '.maestro/**', 'app.json', 'package-lock.json', 'components/texto.tsx']
+
+concurrency: { group: iphone, cancel-in-progress: true }
+permissions: { contents: read }
+
+jobs:
+  iphone:
+    runs-on: macos-26-intel   # los arm64 se quedaron sin máquinas libres el 24 y 25 dic
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --legacy-peer-deps
+
+      # Las mismas variables que el APK de prueba. Sin ellas la app no arranca.
+      - name: Variables del perfil preview
+        run: node -e 'const e=require("./eas.json").build.preview.env;for(const k in e)console.log(k+"="+e[k])' >> "$GITHUB_ENV"
+
+      - run: npx expo prebuild --platform ios --no-install
+      - run: cd ios && pod install
+
+      - name: Compilar para el simulador
+        run: |
+          set -o pipefail
+          xcodebuild -version
+          xcodebuild -workspace ios/Turno.xcworkspace -scheme Turno -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' ARCHS=x86_64 \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO -quiet 2>&1 | tee xcode.log | grep -E "error:|BUILD|fatal" || true
+          test -d build/Build/Products/Release-iphonesimulator/Turno.app
+
+      - name: Abrir un iPhone e instalarla
+        run: |
+          id=$(xcrun simctl list devices available -j | node -e 'const d=JSON.parse(require("fs").readFileSync(0)).devices;const a=Object.entries(d).filter(([k])=>k.includes("iOS")).flatMap(([,v])=>v).filter(x=>/^iPhone \d+ Pro$/.test(x.name));console.log(a.at(-1).udid)')
+          echo "SIM=$id" >> "$GITHUB_ENV"
+          xcrun simctl boot "$id"; xcrun simctl bootstatus "$id" -b
+          xcrun simctl install "$id" build/Build/Products/Release-iphonesimulator/Turno.app
+
+      - name: Recorrer la app
+        run: |
+          curl -fsSL https://get.maestro.mobile.dev | bash
+          export PATH="$PATH:$HOME/.maestro/bin" MAESTRO_CLI_NO_ANALYTICS=1 MAESTRO_DRIVER_STARTUP_TIMEOUT=180000
+          mkdir -p capturas
+          fallo=0
+          maestro --device "$SIM" test .maestro/iphone.yaml || fallo=1
+          # Otra vez con la letra muy grande, que es donde se rompen las pantallas.
+          xcrun simctl ui "$SIM" content_size accessibility-large
+          maestro --device "$SIM" test .maestro/letra-grande.yaml || fallo=1
+          exit $fallo
+
+      - name: Cómo quedó la pantalla
+        if: always()
+        run: mkdir -p capturas; xcrun simctl io "$SIM" screenshot capturas/99-final.png || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iphone
+          path: |
+            capturas
+            xcode.log
+            ~/.maestro/tests

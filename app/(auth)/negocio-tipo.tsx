@@ -15,8 +15,8 @@ export default function NegocioTipo() {
   }
 
   return (
-    <OnbScreen paso="Tu barbería · 1 de 3" titulo="¿Cómo trabaja tu local?"
-      subtitulo="Define quién decide los precios y los horarios. Se puede cambiar después en Config.">
+    <OnbScreen paso="Tu barbería" avance={0.25} titulo="¿Cómo trabaja tu local?"
+      subtitulo="Define quién decide los precios y los horarios. Se puede cambiar después en Ajustes.">
       <Opcion label="Alquilo asientos"
         desc="Cada barbero trabaja con sus reglas: pone sus servicios, sus precios y su horario, y paga su suscripción."
         seleccionado={tipo === 'espacios_rentados'} onPress={() => setTipo('espacios_rentados')} />

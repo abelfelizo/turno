@@ -12,6 +12,16 @@ function base64ABytes(b64: string): Uint8Array {
   return bytes
 }
 
+/** Borra la foto de una silla. Al eliminar la cuenta, ANTES de perder el acceso. */
+export async function borrarFotos(perfilId: string): Promise<void> {
+  const carpeta = `barberos/${perfilId}`
+  const { data, error } = await supabase.storage.from(BUCKET).list(carpeta)
+  if (error) throw error
+  if (!data?.length) return
+  const { error: e2 } = await supabase.storage.from(BUCKET).remove(data.map(f => `${carpeta}/${f.name}`))
+  if (e2) throw e2
+}
+
 /**
  * Abre la galería, deja recortar en cuadrado y sube la imagen al bucket
  * turno-perfiles. Devuelve la URL pública, o null si el usuario cancela.

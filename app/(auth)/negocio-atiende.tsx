@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { useRouter } from 'expo-router'
-import { OnbScreen, Opcion, BotonPrimario } from '../../components/onb'
+import { OnbScreen, Opcion, BotonPrimario, Seccion } from '../../components/onb'
 import { borrador } from '../../lib/onboarding'
-import type { TipoServicio } from '../../types'
+import { OFICIOS, type TipoServicio } from '../../types'
 
 export default function NegocioAtiende() {
   const router = useRouter()
@@ -18,8 +18,8 @@ export default function NegocioAtiende() {
   const listo = atiende === false || (atiende === true && !!tipoServicio)
 
   return (
-    <OnbScreen paso="Tu barbería · 2 de 3" titulo="¿Tú también atiendes clientes?"
-      subtitulo="Si cortas o atiendes, te crearemos tu propio perfil de trabajo.">
+    <OnbScreen paso="Tu barbería" avance={0.5} titulo="¿Tú también atiendes clientes?"
+      subtitulo="Si atiendes, tendrás también tu propia silla con su fila y su agenda.">
       <Opcion label="Sí, yo también atiendo"
         seleccionado={atiende === true} onPress={() => setAtiende(true)} />
       <Opcion label="No, solo administro"
@@ -27,8 +27,11 @@ export default function NegocioAtiende() {
 
       {atiende === true && (
         <>
-          <Opcion label="Barbería" seleccionado={tipoServicio === 'barbero'} onPress={() => setTipoServicio('barbero')} />
-          <Opcion label="Manicure / Pedicure" seleccionado={tipoServicio === 'manicuri_pedicuri'} onPress={() => setTipoServicio('manicuri_pedicuri')} />
+          <Seccion>¿Qué haces?</Seccion>
+          {OFICIOS.map(o => (
+            <Opcion key={o.id} label={o.nombre}
+              seleccionado={tipoServicio === o.id} onPress={() => setTipoServicio(o.id)} />
+          ))}
         </>
       )}
       <BotonPrimario texto="Continuar" onPress={continuar} disabled={!listo} />

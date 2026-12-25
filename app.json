@@ -3,7 +3,7 @@
     "name": "Turno",
     "slug": "turno",
     "owner": "abelfelizo",
-    "version": "1.2.0",
+    "version": "1.4.0",
     "runtimeVersion": {
       "policy": "appVersion"
     },
@@ -12,24 +12,23 @@
       "fallbackToCacheTimeout": 0
     },
     "orientation": "portrait",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "scheme": "turno",
-    "splash": {
-      "resizeMode": "contain",
-      "backgroundColor": "#16171C"
-    },
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.turno.app",
+      "buildNumber": "5",
       "infoPlist": {
-        "UIBackgroundModes": [
-          "remote-notification"
-        ]
+        "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
       "package": "com.turno.app",
-      "versionCode": 3
+      "versionCode": 5,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0B1628"
+      }
     },
     "plugins": [
       "expo-router",
@@ -37,7 +36,7 @@
       [
         "expo-notifications",
         {
-          "color": "#E5202B"
+          "color": "#B8111F"
         }
       ],
       "expo-asset",
@@ -46,12 +45,22 @@
         {
           "photosPermission": "Turno usa tus fotos para tu foto de perfil y el logo del local."
         }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#0B1628"
+        }
       ]
     ],
     "extra": {
       "eas": {
         "projectId": "267b66a1-2afe-4194-adb1-45855f0dd9e4"
       }
-    }
+    },
+    "icon": "./assets/icon.png"
   }
 }

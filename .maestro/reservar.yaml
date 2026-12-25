@@ -1,0 +1,8 @@
+# Sigue a entrar.yaml con el cliente. Abre la reserva y mira: no confirma nada.
+appId: com.turno.app
+---
+- tapOn: "Mi turno.*"
+- extendedWaitUntil: { visible: "Reservar una cita", timeout: 30000 }
+- tapOn: "Reservar una cita"
+- waitForAnimationToEnd: { timeout: 8000 }
+- takeScreenshot: capturas/${FOTO}

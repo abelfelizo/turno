@@ -3,6 +3,8 @@ import { createClient } from 'jsr:@supabase/supabase-js@2'
 // Envía una notificación push a todos los tokens de un usuario vía Expo Push API.
 // Body: { usuario_id: string, titulo: string, cuerpo: string, data?: object }
 // verify_jwt = true: el llamador (app autenticada) debe pasar un JWT válido.
+// Tener sesión no basta: la base decide si quien llama puede avisar a ESA
+// persona (turno_puedo_avisar, migración 123). Si no se puede preguntar, no sale.
 Deno.serve(async (req: Request) => {
   try {
     if (req.method !== 'POST') {
@@ -10,6 +12,15 @@ Deno.serve(async (req: Request) => {
     }
     const { usuario_id, titulo, cuerpo, data } = await req.json()
     if (!usuario_id || !titulo) return json({ error: 'usuario_id y titulo requeridos' }, 400)
+
+    const comoQuienLlama = createClient(
+      Deno.env.get('SUPABASE_URL')!,
+      Deno.env.get('SUPABASE_ANON_KEY')!,
+      { global: { headers: { Authorization: req.headers.get('Authorization') ?? '' } } },
+    )
+    const { data: puede, error: errPermiso } = await comoQuienLlama
+      .rpc('turno_puedo_avisar', { p_destino: usuario_id })
+    if (errPermiso || puede !== true) return json({ error: 'no puedes avisar a esa persona' }, 403)
 
     const supabase = createClient(
       Deno.env.get('SUPABASE_URL')!,

@@ -1,0 +1,6 @@
+appId: com.turno.app
+---
+- runFlow: { file: entrar.yaml, env: { QUIEN: "Eli Cliente", LISTO: "Mi turno", FOTO: "10-grande-cliente" } }
+- runFlow: { file: reservar.yaml, env: { FOTO: "13-grande-reservar" } }
+- runFlow: { file: entrar.yaml, env: { QUIEN: "Caro Activa", LISTO: "Mi silla", FOTO: "11-grande-empleado" } }
+- runFlow: { file: entrar.yaml, env: { QUIEN: "Ana Admin", LISTO: "Mi local", FOTO: "12-grande-administrador" } }
