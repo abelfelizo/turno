@@ -21,8 +21,8 @@ permissions: { contents: read }
 
 jobs:
   iphone:
-    runs-on: macos-26
-    timeout-minutes: 75
+    runs-on: macos-26-intel   # los arm64 se quedaron sin máquinas libres el 24 y 25 dic
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -41,7 +41,7 @@ jobs:
           set -o pipefail
           xcodebuild -version
           xcodebuild -workspace ios/Turno.xcworkspace -scheme Turno -configuration Release \
-            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' ARCHS=arm64 \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' ARCHS=x86_64 \
             -derivedDataPath build CODE_SIGNING_ALLOWED=NO -quiet 2>&1 | tee xcode.log | grep -E "error:|BUILD|fatal" || true
           test -d build/Build/Products/Release-iphonesimulator/Turno.app
 
